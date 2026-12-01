@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khay ngọc Sudoku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, playful — door 1 of the birthday quest, same world as Anh Bot's chessboard
+   IDEA: a velvet jewellery tray with 81 little compartments; each solved digit is a pearl set in place
+   PICTURE: the 9×9 tray itself; on solve, a heart of compartments lights up gold
+   COLOUR and TYPE: wine velvet ground, pearl cells, blush selection, gold box rails; Dancing Script + Quicksand
+   LAYOUT: Anh Bot speaks on top, tray in the middle, number pad + tools beneath; stacks naturally on phones */
+:root{--bg1:#3a1028;--bg2:#12050d;--ink:#fbeef2;--muted:#d9b3c2;--gold:#f0c37a;--rose:#ff8fb1;--card:rgba(40,10,26,.78);--line:rgba(255,200,220,.18);--pearl:#fbf4ee;--blush:#f6dbe3;--wine:#5a1229;--given:#3a1028;--user:#b23a62;--bad:#e2354f}
+*{box-sizing:border-box;min-width:0}
+html{min-height:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 50% 20%,var(--bg1),var(--bg2) 70%) fixed;color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:10px;align-items:flex-start}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(145deg,#a3304f,#5a1229);border:2px solid var(--gold);display:grid;place-items:center;font:700 20px 'Dancing Script',cursive;color:#fff}
+.bubble{flex:1;background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:15px;line-height:1.35;transition:transform .25s}
+.bubble b{display:block;font-size:12px;color:var(--gold);font-weight:600}
+.bubble.pop{transform:scale(1.03)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1,h2{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8vw,42px)}
+h2{font-size:36px;margin:4px 0 8px}
+.meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.tray{padding:10px;border-radius:20px;background:linear-gradient(145deg,#d9a27a,#a8673f 55%,#c58f6a);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:2px;background:var(--wine);border-radius:12px;padding:3px;aspect-ratio:1;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.cell{position:relative;border:0;padding:0;background:var(--pearl);color:var(--given);display:grid;place-items:center;font-weight:700;font-size:clamp(18px,5.4vw,28px);border-radius:3px;transition:background .15s}
+.cell.c2,.cell.c5{margin-right:3px}
+.cell.r2,.cell.r5{margin-bottom:3px}
+.cell.peer{background:#f3e3e8}
+.cell.same{background:#f5d3df}
+.cell.sel{background:var(--rose);color:#2a0716}
+.cell.user{color:var(--user);font-weight:600}
+.cell.sel.user{color:#2a0716}
+.cell.bad{color:var(--bad);background:#ffd9df}
+.cell.heart{background:linear-gradient(145deg,#ffe3a6,#f0c37a);color:#5a1229;animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 14px #ffd27a}}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(8px,2.2vw,11px);font-weight:600;color:#8a4b62;line-height:1}
+.notes span{display:grid;place-items:center}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.num{min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:22px;font-weight:700;position:relative}
+.num small{position:absolute;bottom:2px;left:0;right:0;font-size:10px;color:var(--muted);font-weight:500}
+.num.doneN{opacity:.3}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tool{min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.tool svg{width:20px;height:20px}
+.tool.on{background:var(--rose);color:#2a0716;border-color:transparent}
+.tool:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:var(--muted);text-align:center}
+.note button{background:none;border:0;color:var(--rose);text-decoration:underline;padding:4px;font-size:13px}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(12,3,8,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .35s}
+.overlay.hide{opacity:0;pointer-events:none}
+.panel{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.eyebrow{font-size:14px;color:var(--gold);font-weight:600}
+.lead{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-weight:600;font-size:15px}
+.btn.main{background:linear-gradient(135deg,#ff8fb1,#e0607e);border:0;color:#2a0716}
+.key svg{width:150px;height:56px}
+.spark{animation:spark 1.6s ease-in-out infinite}
+@keyframes spark{50%{filter:drop-shadow(0 0 12px var(--gold))}}
+@media(prefers-reduced-motion:reduce){.spark,.cell.heart{animation:none}.bubble{transition:none}}
+@media(max-width:400px){.pad{gap:4px}.num{font-size:19px}.tray{padding:7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="avatar">A</div>
+    <div class="bubble" id="bubble"><b>Anh Bot</b><span id="say">Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌</span></div>
+  </div>
+  <div class="head"><h1>Khay ngọc Sudoku</h1><span class="meta" id="meta"></span></div>
+  <div class="tray"><div class="grid" id="grid" role="grid" aria-label="Bảng Sudoku 9 nhân 9"></div></div>
+  <div class="pad" id="pad"></div>
+  <div class="tools">
+    <button class="tool" id="notesBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Ghi chú</button>
+    <button class="tool" id="eraseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 20h11M5 15l8-8 5 5-6 6H8z"/></svg>Xóa</button>
+    <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>Hoàn tác</button>
+    <button class="tool" id="hintBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span id="hintTxt">Trợ giúp (3)</span></button>
+  </div>
+  <div class="note"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,200,220,.25);color:#f0c37a;text-decoration:none;font-weight:600;font-size:13px">← Về hộp quà</a><br><button id="reset">Chơi lại từ đầu</button></div>
+</div>
+
+<div class="overlay hide" id="modal"><div class="panel" id="modalBody"></div></div>
+
+<script>
+{
+const PUZ = [8,0,5,0,4,0,0,7,0,0,0,0,0,0,1,9,0,0,0,6,0,0,0,0,0,0,5,0,0,4,0,3,0,0,8,0,0,0,9,0,0,0,0,0,7,0,3,0,9,0,0,4,1,0,0,0,0,0,6,7,0,3,0,0,4,0,2,0,0,0,0,0,0,0,0,8,0,0,7,0,6];
+const SOL = [8,1,5,6,4,9,2,7,3,4,7,3,5,2,1,9,6,8,9,6,2,3,7,8,1,4,5,1,2,4,7,3,5,6,8,9,6,8,9,4,1,2,3,5,7,5,3,7,9,8,6,4,1,2,2,9,8,1,6,7,5,3,4,7,4,6,2,5,3,8,9,1,3,5,1,8,9,4,7,2,6];
+const HEART = new Set([[1,1],[1,2],[1,6],[1,7],[2,0],[2,3],[2,5],[2,8],[3,0],[3,4],[3,8],[4,0],[4,8],[5,1],[5,7],[6,2],[6,6],[7,3],[7,5],[8,4]].map(([r,c]) => r * 9 + c));
+const LINES = {
+  good: ['Ơ, em điền nhanh vậy 😳', 'Chuẩn luôn!', 'Từng viên ngọc vào đúng chỗ rồi đó ✨', 'Giỏi ghê á.'],
+  bad: ['Hình như hàng này có hai số giống nhau đó em 🤭', 'Ô này đụng hàng rồi nha.', 'Coi lại chỗ màu đỏ thử xem.'],
+  hint: ['Lần này thôi nha 🤭', 'Anh đặt giùm em một viên nè.', 'Đừng nói ai là anh giúp nha.'],
+  unit: ['Xong một khối rồi! 💕', 'Thêm một hàng hoàn hảo.', 'Sắp lấp đầy khay rồi đó.'],
+  back: ['Em quay lại rồi! Mình làm tiếp nha 😌', 'Khay ngọc vẫn chờ em nè.']
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const $ = id => document.getElementById(id);
+const KEY = 'emiu-sudoku-demo';
+
+let S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0 };
+let sel = -1, noteMode = false, undo = [];
+let resumed = false;
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.vals && s.vals.length === 81) { S = s; resumed = true; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const row = i => Math.floor(i / 9), col = i => i % 9, box = i => Math.floor(row(i) / 3) * 3 + Math.floor(col(i) / 3);
+const peers = i => { const o = []; for (let j = 0; j < 81; j++) if (j !== i && (row(j) === row(i) || col(j) === col(i) || box(j) === box(i))) o.push(j); return o; };
+const PEERS = Array.from({ length: 81 }, (_, i) => peers(i));
+const conflict = i => S.vals[i] && PEERS[i].some(j => S.vals[j] === S.vals[i]);
+
+/* grid build */
+const grid = $('grid');
+grid.innerHTML = Array.from({ length: 81 }, (_, i) => `<button class="cell r${row(i)} c${col(i)}" data-i="${i}" aria-label="Hàng ${row(i) + 1} cột ${col(i) + 1}"></button>`).join('');
+const cells = [...grid.children];
+$('pad').innerHTML = Array.from({ length: 9 }, (_, k) => `<button class="num" data-n="${k + 1}">${k + 1}<small></small></button>`).join('');
+const nums = [...$('pad').children];
+
+function render() {
+  const sv = sel >= 0 ? S.vals[sel] : 0;
+  const pr = sel >= 0 ? new Set(PEERS[sel]) : new Set();
+  cells.forEach((c, i) => {
+    const v = S.vals[i], given = PUZ[i] !== 0;
+    c.className = `cell r${row(i)} c${col(i)}` + (given ? '' : ' user') + (S.done && HEART.has(i) ? ' heart' : '') + (i === sel ? ' sel' : pr.has(i) ? ' peer' : '') + (sv && v === sv && i !== sel ? ' same' : '') + (!given && conflict(i) ? ' bad' : '');
+    if (v) c.textContent = v;
+    else if (S.notes[i].length) c.innerHTML = '<span class="notes">' + [1,2,3,4,5,6,7,8,9].map(n => `<span>${S.notes[i].includes(n) ? n : ''}</span>`).join('') + '</span>';
+    else c.textContent = '';
+    c.setAttribute('aria-label', `Hàng ${row(i) + 1} cột ${col(i) + 1}${v ? ', ' + v : ', trống'}`);
+  });
+  nums.forEach((b, k) => { const n = k + 1, left = 9 - S.vals.filter(v => v === n).length; b.classList.toggle('doneN', left <= 0); b.querySelector('small').textContent = left > 0 ? left : ''; });
+  $('hintTxt').textContent = 'Trợ giúp (' + S.hints + ')';
+  $('hintBtn').disabled = S.hints <= 0 || S.done;
+  $('undoBtn').disabled = !undo.length || S.done;
+  $('notesBtn').classList.toggle('on', noteMode); $('notesBtn').setAttribute('aria-pressed', noteMode);
+  const filled = S.vals.filter(v => v).length;
+  $('meta').textContent = filled + '/81 viên ngọc';
+}
+let idle;
+function say(t) {
+  $('say').textContent = t; const b = $('bubble'); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 250);
+}
+const snapshot = () => ({ vals: S.vals.slice(), notes: S.notes.map(n => n.slice()) });
+
+function input(n) {
+  if (sel < 0 || S.done || PUZ[sel] || S.hinted.includes(sel)) return;
+  undo.push(snapshot()); if (undo.length > 200) undo.shift();
+  if (noteMode && !S.vals[sel]) {
+    const a = S.notes[sel]; const k = a.indexOf(n); k >= 0 ? a.splice(k, 1) : a.push(n);
+  } else {
+    S.vals[sel] = S.vals[sel] === n ? 0 : n; S.notes[sel] = [];
+    if (S.vals[sel]) {
+      PEERS[sel].forEach(j => { const k = S.notes[j].indexOf(n); if (k >= 0) S.notes[j].splice(k, 1); });
+      if (conflict(sel)) say(pick(LINES.bad));
+      else if (unitDone(sel)) say(pick(LINES.unit));
+      else if (Math.random() < 0.12) say(pick(LINES.good));
+    }
+  }
+  save(); render(); checkWin();
+}
+function unitDone(i) {
+  const groups = [j => row(j) === row(i), j => col(j) === col(i), j => box(j) === box(i)];
+  return groups.some(f => { const cs = []; for (let j = 0; j < 81; j++) if (f(j)) cs.push(S.vals[j]); return cs.every(v => v) && new Set(cs).size === 9; });
+}
+function erase() {
+  if (sel < 0 || S.done || PUZ[sel] || S.hinted.includes(sel)) return;
+  if (!S.vals[sel] && !S.notes[sel].length) return;
+  undo.push(snapshot()); S.vals[sel] = 0; S.notes[sel] = []; save(); render();
+}
+function checkWin() {
+  if (S.vals.some(v => !v)) return;
+  if (S.vals.every((v, i) => v === SOL[i])) {
+    S.done = true; S.elapsed = Date.now() - S.started; sel = -1; save(); render();
+    say('Anh chịu thua… khay ngọc đầy rồi, và nhìn kìa 💛');
+    setTimeout(winModal, 2200);
+  } else say('Khay đầy rồi nhưng vẫn còn viên chưa đúng chỗ, em soát lại nha.');
+}
+function keySvg() {
+  return `<svg viewBox="0 0 150 56" aria-label="Mảnh chìa khóa"><circle cx="28" cy="28" r="20" fill="none" stroke="#f0c37a" stroke-width="7"/><path d="M28 18c-3-5-11-3-10 3 1 5 10 10 10 10s9-5 10-10c1-6-7-8-10-3z" fill="#ff8fb1"/><rect x="58" y="22" width="80" height="12" rx="3" fill="#f0c37a"/><rect x="112" y="34" width="7" height="12" rx="2" fill="#f0c37a"/><rect x="128" y="34" width="6" height="9" rx="2" fill="#f0c37a"/></svg>`;
+}
+function winModal() {
+  const mins = Math.max(1, Math.round((S.elapsed || 0) / 60000));
+  $('modalBody').innerHTML = `<div class="eyebrow">Ổ khóa vàng đầu tiên đã mở</div><h2>Ổ khóa đầu tiên đã bật mở</h2><div class="key spark">${keySvg()}</div><p class="lead">Em lấp đầy khay ngọc sau khoảng ${mins} phút${S.hints < 3 ? ', dùng ' + (3 - S.hints) + ' lần trợ giúp' : ', không cần anh giúp lần nào'}. Trái tim trong khay là anh gửi em đó.</p><div class="row"><button class="btn" data-a="close">Ngắm trái tim</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+  $('modal').classList.remove('hide');
+}
+function hint() {
+  if (S.done || S.hints <= 0) return;
+  let target = sel >= 0 && S.vals[sel] !== SOL[sel] && !PUZ[sel] ? sel : -1;
+  if (target < 0) {
+    const wrong = S.vals.map((v, i) => v && v !== SOL[i] ? i : -1).filter(i => i >= 0);
+    const empty = S.vals.map((v, i) => !v ? i : -1).filter(i => i >= 0).sort((a, b) => (PEERS[b].filter(j => S.vals[j]).length) - (PEERS[a].filter(j => S.vals[j]).length));
+    target = wrong.length ? wrong[0] : empty[0];
+  }
+  if (target === undefined || target < 0) return;
+  undo.push(snapshot());
+  S.vals[target] = SOL[target]; S.notes[target] = []; S.hinted.push(target); S.hints--;
+  PEERS[target].forEach(j => { const k = S.notes[j].indexOf(SOL[target]); if (k >= 0) S.notes[j].splice(k, 1); });
+  sel = target; say(pick(LINES.hint)); save(); render(); checkWin();
+}
+
+grid.addEventListener('click', e => { const c = e.target.closest('.cell'); if (!c) return; sel = +c.dataset.i; render(); });
+$('pad').addEventListener('click', e => { const b = e.target.closest('.num'); if (b) input(+b.dataset.n); });
+$('notesBtn').addEventListener('click', () => { noteMode = !noteMode; render(); });
+$('eraseBtn').addEventListener('click', erase);
+$('undoBtn').addEventListener('click', () => { const u = undo.pop(); if (!u) return; S.vals = u.vals; S.notes = u.notes; save(); render(); });
+$('hintBtn').addEventListener('click', () => {
+  if (S.hints <= 0 || S.done) return;
+  $('modalBody').innerHTML = `<h2>Gọi anh trợ giúp?</h2><p class="lead">Anh sẽ đặt đúng một viên ngọc${sel >= 0 && !PUZ[sel] && S.vals[sel] !== SOL[sel] ? ' vào ô em đang chọn' : ' vào ô dễ nhất'}. Em còn ${S.hints} lần.</p><div class="row"><button class="btn" data-a="close">Thôi, em tự làm</button><button class="btn main" data-a="hint">Giúp em</button></div>`;
+  $('modal').classList.remove('hide');
+});
+$('reset').addEventListener('click', () => {
+  $('modalBody').innerHTML = `<h2>Chơi lại từ đầu?</h2><p class="lead">Mọi viên ngọc em đã đặt sẽ bị gỡ ra.</p><div class="row"><button class="btn" data-a="close">Thôi</button><button class="btn main" data-a="reset">Chơi lại</button></div>`;
+  $('modal').classList.remove('hide');
+});
+$('modalBody').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  $('modal').classList.add('hide');
+  if (a.dataset.a === 'hint') hint();
+  if (a.dataset.a === 'reset') { S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0 }; undo = []; sel = -1; save(); render(); say('Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌'); }
+});
+document.addEventListener('keydown', e => {
+  if (!$('modal').classList.contains('hide')) return;
+  if (/^[1-9]$/.test(e.key)) input(+e.key);
+  else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') erase();
+  else if (e.key === 'n' || e.key === 'N') { noteMode = !noteMode; render(); }
+  else if (e.key.startsWith('Arrow') && sel >= 0) {
+    const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    const n = sel + d; if (n >= 0 && n < 81 && !(d === 1 && col(sel) === 8) && !(d === -1 && col(sel) === 0)) { sel = n; render(); e.preventDefault(); }
+  }
+});
+if (resumed && !S.done) say(pick(LINES.back));
+if (S.done) say('Khay ngọc này em đã lấp đầy rồi 💛');
+render();
+}
+</script>
+<style>
+#trx{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 45%,#5a1a34,#12050d 72%);clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.25,1)}
+#trx.out{clip-path:circle(0% at var(--x,50%) var(--y,50%))}
+#trx svg{position:absolute;left:50%;top:50%;width:70px;transform:translate(-50%,-50%) scale(1);transition:transform .8s cubic-bezier(.7,0,.25,1),opacity .5s;filter:drop-shadow(0 0 18px rgba(240,195,122,.7))}
+#trx.out svg{transform:translate(-50%,-50%) scale(.3);opacity:0}
+#trx:not(.out) svg{animation:trxb 1s ease-in-out infinite}
+@keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
+</style>
+<div id="trx" aria-hidden="true"><svg viewBox="0 0 100 90"><defs><linearGradient id="trxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f0c37a"/><stop offset="1" stop-color="#c9974a"/></linearGradient></defs><path d="M50 84 C 18 62, 4 38, 20 22 C 32 10, 50 18, 50 32 C 50 18, 68 10, 80 22 C 96 38, 82 62, 50 84Z" fill="url(#trxg)"/></svg></div>
+<script>
+(() => {
+  const t = document.getElementById('trx'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const at = (x, y) => { t.style.setProperty('--x', (x ?? innerWidth / 2) + 'px'); t.style.setProperty('--y', (y ?? innerHeight / 2) + 'px'); };
+  let shown = false; const reveal = () => { if (shown) return; shown = true; at(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('out'))); };
+  if (rm) { t.style.transition = 'none'; t.classList.add('out'); shown = true; }
+  else { addEventListener('DOMContentLoaded', () => setTimeout(reveal, 250)); setTimeout(reveal, 2500); }
+  window.navTo = (href, x, y) => { if (rm) { location.href = href; return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { location.href = href; }, 820); };
+  window.coverThen = (fn, x, y) => { if (rm) { fn(); return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { fn(); setTimeout(() => { t.style.pointerEvents = 'none'; t.classList.add('out'); }, 180); }, 820); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
+  addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+</body>
+</html>

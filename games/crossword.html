@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ô chữ của Mẫn Nhi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and playful — door 4, the last puzzle before the chest
+   IDEA: a newspaper crossword printed on pearl paper, laid in the same wine-velvet box as the other doors
+   PICTURE: the interlocking grid itself; gold cells hide the password
+   COLOUR and TYPE: wine velvet ground, pearl cells, gold password cells, blush selection; Dancing Script + Quicksand
+   LAYOUT: Anh Bot on top, grid, current clue bar + on-screen keyboard on phones; clue lists beside the grid on wide screens */
+:root{--bg1:#3a1028;--bg2:#12050d;--ink:#fbeef2;--muted:#d9b3c2;--gold:#f0c37a;--rose:#ff8fb1;--card:rgba(40,10,26,.78);--line:rgba(255,200,220,.18);--pearl:#fbf4ee;--wine:#4a0f24;--txt:#3a1028;--bad:#e2354f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{min-height:100%;background:#12050d}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 50% 15%,var(--bg1),var(--bg2) 70%) fixed;color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px max(10px,env(safe-area-inset-left)) 24px}
+.top{display:flex;gap:10px;align-items:flex-start;max-width:720px}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(145deg,#a3304f,#5a1229);border:2px solid var(--gold);display:grid;place-items:center;font:700 20px 'Dancing Script',cursive;color:#fff}
+.bubble{flex:1;background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:15px;line-height:1.35}
+.bubble b{display:block;font-size:12px;color:var(--gold);font-weight:600}
+h1,h2{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,7vw,44px);margin:14px 0 4px}
+h2{font-size:34px;margin:4px 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.board{padding:10px;border-radius:18px;background:linear-gradient(145deg,#d9a27a,#a8673f 55%,#c58f6a);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.grid{display:grid;gap:2px;background:var(--wine);padding:3px;border-radius:10px}
+.cell{position:relative;aspect-ratio:1;border:0;padding:0;background:transparent;border-radius:2px}
+.cell.w{background:var(--pearl);color:var(--txt);font-weight:700;font-size:clamp(12px,3.4vw,24px);display:grid;place-items:center;text-transform:uppercase}
+.cell .n{position:absolute;left:2px;top:0;font-size:clamp(7px,1.6vw,11px);font-weight:600;color:#8a4b62;line-height:1.1}
+.cell .k{position:absolute;right:1px;bottom:0;font-size:clamp(7px,1.5vw,10px);font-weight:700;color:#8a5a12;line-height:1.1}
+.cell.gold{background:linear-gradient(145deg,#ffe8b5,#f0c37a)}
+.cell.inword{background:#f6d6e0}
+.cell.gold.inword{background:linear-gradient(145deg,#ffd9c0,#f2b98a)}
+.cell.sel{background:var(--rose)!important;color:#2a0716}
+.cell.bad{color:var(--bad)}
+.cell.rev{color:#1d6b5a}
+.cell.ok{color:#5a1229}
+.bar{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.bar .clue{flex:1;font-size:15px;line-height:1.35;padding:4px 6px}
+.bar .clue b{color:var(--gold);margin-right:6px;white-space:nowrap}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);flex:none}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-weight:600;font-size:14px}
+.btn.main{background:linear-gradient(135deg,#ff8fb1,#e0607e);border:0;color:#2a0716}
+.btn:disabled{opacity:.4;cursor:default}
+.kb{display:none;margin-top:10px;gap:5px;flex-direction:column}
+.kb div{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1;max-width:40px;height:46px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-weight:700;font-size:17px}
+.kb button.wide{max-width:64px;flex:1.6;font-size:14px}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.04em}
+.cl{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px;font-size:14px;line-height:1.4;color:var(--ink)}
+.cl b{color:var(--gold);margin-right:6px}
+.cl.on{background:rgba(255,143,177,.18)}
+.cl.done{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(240,195,122,.6)}
+.pw label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px;line-height:1.45}
+.pwrow{display:flex;gap:8px}
+.pwrow input{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.95);color:#2a0716;font:600 18px Quicksand,sans-serif;padding:0 14px;letter-spacing:.06em;text-transform:uppercase}
+.pwmsg{font-size:14px;margin-top:8px;min-height:20px;color:#ffb3c2}
+.slots{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.slots span{width:26px;height:30px;border-radius:6px;background:rgba(240,195,122,.15);border:1px solid rgba(240,195,122,.45);display:grid;place-items:center;font-size:11px;color:var(--gold);font-weight:700}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+.note button{background:none;border:0;color:var(--rose);text-decoration:underline;padding:4px;font-size:13px}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(12,3,8,.65);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .35s}
+.overlay.hide{opacity:0;pointer-events:none}
+.panel{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);background-color:#2a0a1a}
+.eyebrow{font-size:14px;color:var(--gold);font-weight:600}
+.lead{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.key svg{width:170px;height:64px}
+.spark{animation:spark 1.6s ease-in-out infinite}
+@keyframes spark{50%{filter:drop-shadow(0 0 12px var(--gold))}}
+@media(prefers-reduced-motion:reduce){.spark{animation:none}}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .kb{display:flex}
+  .board{padding:6px;border-radius:14px}
+  .grid{gap:1px;padding:2px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="avatar">A</div>
+    <div class="bubble"><b>Anh Bot</b><span id="say">Ô chữ này toàn là chuyện về em thôi. Em có hiểu bản thân bằng anh không? 😌</span></div>
+  </div>
+  <h1>Ô chữ của Mẫn Nhi</h1>
+  <p class="sub">Đáp án viết không dấu, không khoảng trắng. Các ô vàng ghép theo thứ tự số sẽ thành mật khẩu.</p>
+  <div class="layout">
+    <div>
+      <div class="board"><div class="grid" id="grid" role="grid" aria-label="Ô chữ"></div></div>
+      <div class="bar"><button class="nav" id="prev" aria-label="Câu trước">‹</button><div class="clue" id="clue"></div><button class="nav" id="next" aria-label="Câu sau">›</button></div>
+      <div class="kb" id="kb"></div>
+      <div class="tools">
+        <button class="btn" id="checkBtn">Kiểm tra ô chữ</button>
+        <button class="btn" id="hintBtn">Mở một chữ (còn 3)</button>
+        <button class="btn" id="dirBtn">Đổi chiều ngang/dọc</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card pw">
+        <h3>MẬT KHẨU MỞ KHÓA</h3>
+        <div class="slots" id="slots"></div>
+        <label for="pw">Đọc chữ trong các ô vàng theo thứ tự số rồi nhập vào đây.</label>
+        <div class="pwrow"><input id="pw" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mật khẩu…"><button class="btn main" id="unlock">Mở khóa</button></div>
+        <div class="pwmsg" id="pwmsg" aria-live="polite"></div>
+      </div>
+      <div class="card"><h3>HÀNG NGANG</h3><div id="across"></div></div>
+      <div class="card"><h3>HÀNG DỌC</h3><div id="down"></div></div>
+    </div>
+  </div>
+  <div class="note"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,200,220,.25);color:#f0c37a;text-decoration:none;font-weight:600;font-size:13px">← Về hộp quà</a><br><button id="reset">Chơi lại từ đầu</button></div>
+</div>
+<div class="overlay hide" id="modal"><div class="panel" id="modalBody"></div></div>
+
+<script>
+{
+/* ======= CẤU HÌNH: đổi mật khẩu ở đây ======= */
+const PASSWORD = 'EMIUGIOILAM';
+const PW_SHOW = 'Emiu giỏi lắm';
+/* ============================================ */
+const H = 14, W = 15;
+const ENTRIES = [
+  { w: 'NHATBAN', r: 0, c: 3, d: 0, clue: 'Ở xứ này, tàu điện trễ một phút là nhà ga phải cúi đầu xin lỗi' },
+  { w: 'TRUNGQUOC', r: 0, c: 6, d: 1, clue: 'Bức tường dài nhất thế giới cũng không ngăn được nước này lọt vào danh sách du lịch của em' },
+  { w: 'NHANMA', r: 0, c: 9, d: 1, clue: 'Ngôi sao chiếu mệnh của em: nửa trên giương cung, nửa dưới phi nước đại' },
+  { w: 'CHAUAU', r: 2, c: 1, d: 0, clue: 'Mảnh đất chung của tháp Eiffel, đấu trường Colosseum và tháp nghiêng' },
+  { w: 'MATTHEW', r: 2, c: 8, d: 0, clue: 'Tên thật, không phải tên vai, của chàng trai hay hỏi "Could I BE any more…?"' },
+  { w: 'BIRMINGHAM', r: 4, c: 0, d: 0, clue: 'Thành phố lớn thứ hai nước Anh, quê của băng Peaky Blinders và ngôi trường đại học em chọn' },
+  { w: 'BLACKPINK', r: 4, c: 0, d: 1, clue: 'Pha hai màu em hay mặc nhất sẽ ra bốn cô gái nổi tiếng toàn cầu' },
+  { w: 'HANQUOC', r: 6, c: 2, d: 0, clue: 'Nơi người độc thân có hẳn một ngày để ngồi ăn mì tương đen' },
+  { w: 'CLOVE', r: 6, c: 8, d: 1, clue: 'Cô nàng người Scotland chơi khói, ngã xuống rồi vẫn được thêm một lần "quậy". Em cầm mỗi trận' },
+  { w: 'VALORANT', r: 6, c: 10, d: 1, clue: 'Năm người công, năm người thủ, một bên cài "spike", một bên gỡ: chiến trường em hay ngồi tới khuya' },
+  { w: 'FRIENDS', r: 7, c: 12, d: 1, clue: 'Sáu người, một quán cà phê tên Central Perk, mười mùa vẫn chưa đủ' },
+  { w: 'JENNIE', r: 7, c: 14, d: 1, clue: 'Cô "Chanel người" của nhóm nhạc ở câu 6 dọc' },
+  { w: 'VINSCHOOL', r: 8, c: 2, d: 0, clue: 'Ngôi trường mang tên một tập đoàn, nơi em từng mặc đồng phục' },
+  { w: 'IRENE', r: 10, c: 0, d: 0, clue: 'Trưởng nhóm của bài "Psycho", gương mặt được gọi là chuẩn mực nhan sắc' },
+  { w: 'MANNHI', r: 11, c: 9, d: 0, clue: 'Cái tên chỉ người thân mới gọi: chữ đầu là nhanh nhạy, sáng suốt; chữ sau là nhỏ bé' },
+  { w: 'REDVELVET', r: 13, c: 2, d: 0, clue: 'Chiếc bánh đỏ thẫm phủ kem phô mai, cũng là "nhà" của đáp án 13 ngang' }
+];
+const LINES = {
+  word: ['Đúng luôn! Hiểu bản thân ghê 😳', 'Chuẩn không cần chỉnh.', 'Câu này dễ với em quá ha.', 'Thêm một từ nữa nè ✨'],
+  hint: ['Lần này thôi nha 🤭', 'Anh điền giùm một chữ đó.'],
+  bad: ['Có vài chữ đỏ đỏ kìa em 🤭', 'Soát lại mấy ô màu đỏ nha.'],
+  good: ['Chưa sai chữ nào hết. Giỏi!'],
+  pwBad: ['Chưa đúng rồi, em đọc lại các ô vàng theo thứ tự số xem.', 'Gần lắm rồi đó!', 'Nhớ bỏ dấu và khoảng trắng nha em.']
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').replace(/[^a-z]/gi, '').toUpperCase();
+
+/* solution grid */
+const SOL = Array.from({ length: H }, () => Array(W).fill(null));
+ENTRIES.forEach(e => { for (let i = 0; i < e.w.length; i++) SOL[e.r + (e.d ? i : 0)][e.c + (e.d ? 0 : i)] = e.w[i]; });
+const cellsOf = e => Array.from({ length: e.w.length }, (_, i) => [e.r + (e.d ? i : 0), e.c + (e.d ? 0 : i)]);
+/* numbering */
+const starts = {}; let num = 0;
+for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+  const es = ENTRIES.filter(e => e.r === r && e.c === c);
+  if (es.length) { num++; starts[r + ',' + c] = num; es.forEach(e => e.n = num); }
+}
+/* password cells: pick, in order, a cell with the needed letter, spread across words */
+const GOLD = {}; {
+  const used = new Set(), wordUse = {};
+  const all = []; for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (SOL[r][c]) all.push([r, c]);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  [...PASSWORD].forEach((ch, i) => {
+    const cand = all.filter(([r, c]) => SOL[r][c] === ch && !used.has(r + ',' + c));
+    cand.sort((a, b) => { const wa = ENTRIES.filter(e => cellsOf(e).some(([r, c]) => r === a[0] && c === a[1])).reduce((s, e) => s + (wordUse[e.w] || 0), 0); const wb = ENTRIES.filter(e => cellsOf(e).some(([r, c]) => r === b[0] && c === b[1])).reduce((s, e) => s + (wordUse[e.w] || 0), 0); return wa - wb || rnd() - 0.5; });
+    const p = cand[0]; if (!p) return;
+    used.add(p.join(',')); GOLD[p.join(',')] = i + 1;
+    ENTRIES.filter(e => cellsOf(e).some(([r, c]) => r === p[0] && c === p[1])).forEach(e => wordUse[e.w] = (wordUse[e.w] || 0) + 1);
+  });
+}
+
+/* state */
+const KEY = 'emiu-crossword-demo-v2';
+let S = { fill: Array.from({ length: H }, () => Array(W).fill('')), rev: [], hints: 3, done: false };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.fill && s.fill.length === H) S = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let cur = ENTRIES.findIndex(e => e.d === 0), pos = 0, bad = new Set();
+
+/* build grid */
+const grid = $('grid');
+grid.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`;
+let html = '';
+for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+  const k = r + ',' + c;
+  if (!SOL[r][c]) { html += '<div class="cell"></div>'; continue; }
+  html += `<button class="cell w${GOLD[k] ? ' gold' : ''}" data-r="${r}" data-c="${c}" aria-label="Ô hàng ${r + 1} cột ${c + 1}">${starts[k] ? `<span class="n">${starts[k]}</span>` : ''}<span class="v"></span>${GOLD[k] ? `<span class="k">${GOLD[k]}</span>` : ''}</button>`;
+}
+grid.innerHTML = html;
+const cellEl = (r, c) => grid.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+$('slots').innerHTML = [...PASSWORD].map((_, i) => `<span>${i + 1}</span>`).join('');
+const KB = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+$('kb').innerHTML = KB.map((row, i) => `<div>${[...row].map(ch => `<button data-k="${ch}">${ch}</button>`).join('')}${i === 2 ? '<button class="wide" data-k="BS" aria-label="Xóa">⌫</button>' : ''}</div>`).join('');
+
+const wordOK = e => cellsOf(e).every(([r, c]) => S.fill[r][c] === SOL[r][c]);
+function render() {
+  const e = ENTRIES[cur], cs = cellsOf(e);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    if (!SOL[r][c]) continue;
+    const el = cellEl(r, c), k = r + ',' + c;
+    el.querySelector('.v').textContent = S.fill[r][c];
+    el.classList.toggle('inword', cs.some(([a, b]) => a === r && b === c));
+    el.classList.toggle('sel', cs[pos] && cs[pos][0] === r && cs[pos][1] === c);
+    el.classList.toggle('bad', bad.has(k) && S.fill[r][c] && S.fill[r][c] !== SOL[r][c]);
+    el.classList.toggle('rev', S.rev.includes(k));
+  }
+  $('clue').innerHTML = `<b>${e.n} ${e.d ? 'dọc' : 'ngang'}</b>${e.clue} (${e.w.length})`;
+  const list = d => ENTRIES.map((x, i) => [x, i]).filter(([x]) => x.d === d).sort((a, b) => a[0].n - b[0].n).map(([x, i]) => `<button class="cl ${i === cur ? 'on' : ''} ${wordOK(x) ? 'done' : ''}" data-i="${i}"><b>${x.n}.</b>${x.clue} (${x.w.length})</button>`).join('');
+  $('across').innerHTML = list(0); $('down').innerHTML = list(1);
+  $('hintBtn').textContent = `Mở một chữ (còn ${S.hints})`; $('hintBtn').disabled = S.hints <= 0;
+}
+function say(t) { $('say').textContent = t; }
+function select(r, c, toggle) {
+  const here = ENTRIES.map((e, i) => [e, i]).filter(([e]) => cellsOf(e).some(([a, b]) => a === r && b === c));
+  if (!here.length) return;
+  let choice = here.find(([e, i]) => i === cur);
+  if (toggle && choice && here.length > 1) choice = here.find(([e, i]) => i !== cur);
+  if (!choice) choice = here.find(([e]) => e.d === ENTRIES[cur].d) || here[0];
+  cur = choice[1]; pos = cellsOf(choice[0]).findIndex(([a, b]) => a === r && b === c); render();
+}
+function type(ch) {
+  if (S.done) return;
+  const e = ENTRIES[cur], cs = cellsOf(e), [r, c] = cs[pos], k = r + ',' + c;
+  if (S.rev.includes(k)) { if (pos < cs.length - 1) pos++; return render(); }
+  const was = wordOK(e);
+  S.fill[r][c] = ch; bad.delete(k);
+  if (pos < cs.length - 1) pos++;
+  save(); render();
+  if (!was && wordOK(e)) say(pick(LINES.word));
+  ENTRIES.forEach(x => { if (x !== e && cellsOf(x).some(([a, b]) => a === r && b === c) && wordOK(x)) {} });
+  if (ENTRIES.every(wordOK)) say('Cả ô chữ đúng hết rồi! Giờ đọc các ô vàng theo thứ tự số nha em 💛');
+}
+function back() {
+  const e = ENTRIES[cur], cs = cellsOf(e); let [r, c] = cs[pos];
+  if (!S.fill[r][c] || S.rev.includes(r + ',' + c)) { if (pos > 0) pos--; [r, c] = cs[pos]; }
+  if (!S.rev.includes(r + ',' + c)) S.fill[r][c] = '';
+  save(); render();
+}
+function move(dir) {
+  const order = ENTRIES.map((e, i) => i).sort((a, b) => ENTRIES[a].d - ENTRIES[b].d || ENTRIES[a].n - ENTRIES[b].n);
+  const k = order.indexOf(cur); cur = order[(k + dir + order.length) % order.length]; pos = 0; render();
+}
+
+grid.addEventListener('click', e => { const b = e.target.closest('.cell.w'); if (b) select(+b.dataset.r, +b.dataset.c, b.classList.contains('sel')); });
+$('kb').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; b.dataset.k === 'BS' ? back() : type(b.dataset.k); });
+$('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+$('dirBtn').onclick = () => { const [r, c] = cellsOf(ENTRIES[cur])[pos]; select(r, c, true); };
+document.querySelector('.side').addEventListener('click', e => { const b = e.target.closest('.cl'); if (b) { cur = +b.dataset.i; pos = 0; render(); grid.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'pw' || !$('modal').classList.contains('hide')) return;
+  if (/^[a-z]$/i.test(e.key)) { type(e.key.toUpperCase()); e.preventDefault(); }
+  else if (e.key === 'Backspace') { back(); e.preventDefault(); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { move(e.shiftKey ? -1 : 1); e.preventDefault(); }
+  else if (e.key.startsWith('Arrow')) {
+    const [r, c] = cellsOf(ENTRIES[cur])[pos], d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    let nr = r + d[0], nc = c + d[1];
+    while (nr >= 0 && nr < H && nc >= 0 && nc < W && !SOL[nr][nc]) { nr += d[0]; nc += d[1]; }
+    if (nr >= 0 && nr < H && nc >= 0 && nc < W) select(nr, nc, false);
+    e.preventDefault();
+  }
+});
+$('checkBtn').onclick = () => {
+  bad = new Set(); let n = 0;
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (SOL[r][c] && S.fill[r][c] && S.fill[r][c] !== SOL[r][c]) { bad.add(r + ',' + c); n++; }
+  render(); say(n ? pick(LINES.bad) : pick(LINES.good));
+};
+$('hintBtn').onclick = () => {
+  if (S.hints <= 0) return;
+  const cs = cellsOf(ENTRIES[cur]);
+  let t = cs.find(([r, c]) => S.fill[r][c] !== SOL[r][c]);
+  if (!t) { for (let r = 0; r < H && !t; r++) for (let c = 0; c < W && !t; c++) if (SOL[r][c] && S.fill[r][c] !== SOL[r][c]) t = [r, c]; }
+  if (!t) return;
+  const [r, c] = t; S.fill[r][c] = SOL[r][c]; S.rev.push(r + ',' + c); S.hints--; save(); render(); say(pick(LINES.hint));
+};
+let pwTries = 0;
+function unlock() {
+  const v = norm($('pw').value);
+  if (!v) { $('pwmsg').textContent = 'Em nhập mật khẩu trước đã nha.'; return; }
+  if (v === norm(PASSWORD)) { S.done = true; save(); win(); }
+  else { $('pwmsg').textContent = LINES.pwBad[pwTries++ % LINES.pwBad.length]; }
+}
+$('unlock').onclick = unlock;
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+function win() {
+  $('modalBody').innerHTML = `<div class="eyebrow">Ổ khóa cuối cùng đã bật mở</div><h2>${PW_SHOW}!</h2><div class="key spark"><svg viewBox="0 0 170 64" aria-label="Chìa khóa"><path d="M34 52 C 8 36, 4 18, 18 12 C 27 8, 34 15, 34 20 C 34 15, 41 8, 50 12 C 64 18, 60 36, 34 52Z" fill="none" stroke="#f0c37a" stroke-width="6" stroke-linejoin="round"/><rect x="56" y="24" width="104" height="9" rx="3" fill="#f0c37a"/><rect x="128" y="32" width="8" height="15" rx="2" fill="#f0c37a"/><rect x="144" y="32" width="7" height="11" rx="2" fill="#f0c37a"/></svg></div><p class="lead">Bốn ổ khóa đã mở hết. Ngăn 15 sẽ chờ em vào đúng ngày sinh nhật 💕</p><div class="row"><button class="btn" data-a="close">Ngắm lại ô chữ</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+  $('modal').classList.remove('hide');
+}
+$('modalBody').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  $('modal').classList.add('hide');
+  if (a.dataset.a === 'reset') { S = { fill: Array.from({ length: H }, () => Array(W).fill('')), rev: [], hints: 3, done: false }; save(); bad = new Set(); $('pw').value = ''; $('pwmsg').textContent = ''; render(); }
+});
+$('reset').onclick = () => { $('modalBody').innerHTML = `<h2>Chơi lại từ đầu?</h2><p class="lead">Mọi chữ em đã điền sẽ bị xóa.</p><div class="row"><button class="btn" data-a="close">Thôi</button><button class="btn main" data-a="reset">Chơi lại</button></div>`; $('modal').classList.remove('hide'); };
+render();
+if (S.done) say('Ô chữ này em giải xong rồi 💛');
+}
+</script>
+<style>
+#trx{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 45%,#5a1a34,#12050d 72%);clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.25,1)}
+#trx.out{clip-path:circle(0% at var(--x,50%) var(--y,50%))}
+#trx svg{position:absolute;left:50%;top:50%;width:70px;transform:translate(-50%,-50%) scale(1);transition:transform .8s cubic-bezier(.7,0,.25,1),opacity .5s;filter:drop-shadow(0 0 18px rgba(240,195,122,.7))}
+#trx.out svg{transform:translate(-50%,-50%) scale(.3);opacity:0}
+#trx:not(.out) svg{animation:trxb 1s ease-in-out infinite}
+@keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
+</style>
+<div id="trx" aria-hidden="true"><svg viewBox="0 0 100 90"><defs><linearGradient id="trxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f0c37a"/><stop offset="1" stop-color="#c9974a"/></linearGradient></defs><path d="M50 84 C 18 62, 4 38, 20 22 C 32 10, 50 18, 50 32 C 50 18, 68 10, 80 22 C 96 38, 82 62, 50 84Z" fill="url(#trxg)"/></svg></div>
+<script>
+(() => {
+  const t = document.getElementById('trx'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const at = (x, y) => { t.style.setProperty('--x', (x ?? innerWidth / 2) + 'px'); t.style.setProperty('--y', (y ?? innerHeight / 2) + 'px'); };
+  let shown = false; const reveal = () => { if (shown) return; shown = true; at(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('out'))); };
+  if (rm) { t.style.transition = 'none'; t.classList.add('out'); shown = true; }
+  else { addEventListener('DOMContentLoaded', () => setTimeout(reveal, 250)); setTimeout(reveal, 2500); }
+  window.navTo = (href, x, y) => { if (rm) { location.href = href; return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { location.href = href; }, 820); };
+  window.coverThen = (fn, x, y) => { if (rm) { fn(); return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { fn(); setTimeout(() => { t.style.pointerEvents = 'none'; t.classList.add('out'); }, 180); }, 820); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
+  addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+</body>
+</html>

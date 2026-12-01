@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bàn cờ của Anh Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, playful, a little dramatic — a birthday quest, door 2 of the journey
+   IDEA: a velvet jewellery box opened at night; the chessboard sits inside it
+   PICTURE: real 3D board — pearl pieces (hers) vs garnet pieces (Anh Bot), her king crowned with a heart
+   COLOUR and TYPE: deep wine ground, pearl + blush squares, gold accent; Dancing Script titles + Quicksand (same as last year's card)
+   LAYOUT: board fills the screen; slim HUD top (Anh Bot speaks) and bottom (actions); menus float as cards */
+:root{--bg1:#3a1028;--bg2:#12050d;--ink:#fbeef2;--muted:#d9b3c2;--gold:#f0c37a;--rose:#ff8fb1;--card:rgba(40,10,26,.78);--line:rgba(255,200,220,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 20%,var(--bg1),var(--bg2) 70%);color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hud{position:fixed;left:0;right:0;display:flex;gap:10px;align-items:center;padding:12px max(14px,env(safe-area-inset-left));pointer-events:none;z-index:2}
+.hud>*{pointer-events:auto}
+.top{top:0;background:linear-gradient(rgba(18,5,13,.85),rgba(18,5,13,0))}
+.bottom{bottom:0;justify-content:center;flex-wrap:wrap;padding-bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(18,5,13,0),rgba(18,5,13,.9))}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center;flex:none}
+.bot{display:flex;gap:10px;align-items:flex-start;flex:1}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(145deg,#a3304f,#5a1229);border:2px solid var(--gold);display:grid;place-items:center;font:700 20px 'Dancing Script',cursive;color:#fff}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:15px;line-height:1.35;max-width:520px;transition:transform .25s}
+.bubble b{display:block;font-size:12px;color:var(--gold);font-weight:600}
+.bubble.pop{transform:scale(1.04)}
+.status{width:100%;text-align:center;font-size:14px;color:var(--muted);min-height:20px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-weight:600;font-size:15px}
+.btn.main{background:linear-gradient(135deg,#ff8fb1,#e0607e);border:0;color:#2a0716}
+.btn:disabled{opacity:.4;cursor:default}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(12,3,8,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .35s}
+.overlay.hide{opacity:0;pointer-events:none}
+.panel{width:min(460px,100%);max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.eyebrow{font-size:14px;color:var(--gold);font-weight:600}
+h1,h2{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.05;margin:4px 0 8px;text-wrap:balance}
+h1{font-size:clamp(34px,9vw,46px)}
+h2{font-size:36px}
+.lead{color:var(--muted);margin:0 0 16px}
+.levels{display:grid;gap:10px;margin:16px 0}
+.lv{display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);width:100%}
+.lv .n{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(255,143,177,.16);color:var(--rose)}
+.lv .t{flex:1}
+.lv .t strong{display:block;font-size:17px}
+.lv .t span{font-size:13px;color:var(--muted)}
+.lv .s{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+.lv.done .n{background:var(--gold);color:#3a1028}
+.lv.locked{opacity:.45;cursor:not-allowed}
+.key{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 2px}
+.key svg{width:150px;height:56px}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.note button{background:none;border:0;color:var(--rose);text-decoration:underline;padding:4px;font-size:13px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.spark{animation:spark 1.6s ease-in-out infinite}
+@keyframes spark{50%{filter:drop-shadow(0 0 12px var(--gold))}}
+@media(prefers-reduced-motion:reduce){.spark{animation:none}.bubble{transition:none}}
+@media(max-width:600px){.bubble{font-size:14px}.btn{padding:0 14px;font-size:14px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="hud top">
+  <button class="icon" id="back" aria-label="Về chọn cấp độ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="bot">
+    <div class="avatar">A</div>
+    <div class="bubble" id="bubble"><b id="botname">Anh Bot</b><span id="say">Chọn cấp độ để bắt đầu nha em.</span></div>
+  </div>
+</div>
+
+<div class="hud bottom">
+  <div class="status" id="status"></div>
+  <button class="btn" id="undo">Đi lại (0)</button>
+  <button class="btn" id="hint">Gọi anh trợ giúp (3)</button>
+  <button class="btn" id="view">Đổi góc nhìn</button>
+  <button class="btn" id="restart">Ván mới</button>
+</div>
+
+<div class="overlay" id="menu">
+  <div class="panel">
+    <div class="eyebrow">Ngăn 11 · trò lớn</div>
+    <h1>Bàn cờ của Anh Bot</h1>
+    <p class="lead">Hạ Anh Bot ở cả 3 cấp độ để mở ổ khóa vàng thứ hai.</p>
+    <div class="key" id="keyart"></div>
+    <div class="levels" id="levels"></div>
+    <div class="note"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,200,220,.25);color:#f0c37a;text-decoration:none;font-weight:600;font-size:13px">← Về hộp quà</a><br><button id="reset">Đặt lại tiến độ</button></div>
+  </div>
+</div>
+
+<div class="overlay hide" id="modal">
+  <div class="panel" id="modalBody"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+function ChessEngineFactory() {
+  const VAL = { p: 100, n: 320, b: 335, r: 500, q: 950, k: 0 };
+  const lower = p => p.toLowerCase();
+  const colorOf = p => (p ? (p === p.toUpperCase() ? 'w' : 'b') : null);
+  const KN = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+  const KG = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const RD = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const BD = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+  function fromFEN(fen) {
+    const [pos, turn, cast, ep, half] = fen.split(' ');
+    const board = new Array(64).fill(null);
+    const rows = pos.split('/');
+    for (let i = 0; i < 8; i++) {
+      let f = 0; const r = 7 - i;
+      for (const ch of rows[i]) {
+        if (/\d/.test(ch)) f += +ch; else { board[r * 8 + f] = ch; f++; }
+      }
+    }
+    const c = cast || '-';
+    return {
+      board, turn: turn || 'w',
+      castle: { K: c.includes('K'), Q: c.includes('Q'), k: c.includes('k'), q: c.includes('q') },
+      ep: ep && ep !== '-' ? (ep.charCodeAt(0) - 97) + (+ep[1] - 1) * 8 : -1,
+      half: +(half || 0)
+    };
+  }
+  function toFEN(st) {
+    const rows = [];
+    for (let r = 7; r >= 0; r--) {
+      let s = '', e = 0;
+      for (let f = 0; f < 8; f++) {
+        const p = st.board[r * 8 + f];
+        if (!p) e++; else { if (e) { s += e; e = 0; } s += p; }
+      }
+      if (e) s += e; rows.push(s);
+    }
+    let c = (st.castle.K ? 'K' : '') + (st.castle.Q ? 'Q' : '') + (st.castle.k ? 'k' : '') + (st.castle.q ? 'q' : '');
+    const ep = st.ep >= 0 ? String.fromCharCode(97 + (st.ep & 7)) + ((st.ep >> 3) + 1) : '-';
+    return rows.join('/') + ' ' + st.turn + ' ' + (c || '-') + ' ' + ep + ' ' + st.half + ' 1';
+  }
+
+  function attacked(st, sq, by) {
+    const b = st.board, f = sq & 7, r = sq >> 3;
+    const pr = by === 'w' ? r - 1 : r + 1, pawn = by === 'w' ? 'P' : 'p';
+    if (pr >= 0 && pr < 8) {
+      if (f > 0 && b[pr * 8 + f - 1] === pawn) return true;
+      if (f < 7 && b[pr * 8 + f + 1] === pawn) return true;
+    }
+    const kn = by === 'w' ? 'N' : 'n', kg = by === 'w' ? 'K' : 'k';
+    for (const [df, dr] of KN) { const ff = f + df, rr = r + dr; if (ff >= 0 && ff < 8 && rr >= 0 && rr < 8 && b[rr * 8 + ff] === kn) return true; }
+    for (const [df, dr] of KG) { const ff = f + df, rr = r + dr; if (ff >= 0 && ff < 8 && rr >= 0 && rr < 8 && b[rr * 8 + ff] === kg) return true; }
+    const R = by === 'w' ? 'R' : 'r', B = by === 'w' ? 'B' : 'b', Q = by === 'w' ? 'Q' : 'q';
+    for (const [df, dr] of RD) {
+      let ff = f + df, rr = r + dr;
+      while (ff >= 0 && ff < 8 && rr >= 0 && rr < 8) { const p = b[rr * 8 + ff]; if (p) { if (p === R || p === Q) return true; break; } ff += df; rr += dr; }
+    }
+    for (const [df, dr] of BD) {
+      let ff = f + df, rr = r + dr;
+      while (ff >= 0 && ff < 8 && rr >= 0 && rr < 8) { const p = b[rr * 8 + ff]; if (p) { if (p === B || p === Q) return true; break; } ff += df; rr += dr; }
+    }
+    return false;
+  }
+  const kingSq = (st, c) => st.board.indexOf(c === 'w' ? 'K' : 'k');
+  const inCheck = (st, c) => attacked(st, kingSq(st, c), c === 'w' ? 'b' : 'w');
+
+  function pseudo(st, capturesOnly) {
+    const b = st.board, us = st.turn, them = us === 'w' ? 'b' : 'w', out = [];
+    const add = (from, to, piece, flag, promo) => {
+      const cap = flag === 'ep' ? (us === 'w' ? 'p' : 'P') : b[to];
+      if (capturesOnly && !cap && !promo) return;
+      out.push({ from, to, piece, captured: cap || null, flag: flag || null, promo: promo || null });
+    };
+    for (let s = 0; s < 64; s++) {
+      const p = b[s]; if (!p || colorOf(p) !== us) continue;
+      const t = lower(p), f = s & 7, r = s >> 3;
+      if (t === 'p') {
+        const dir = us === 'w' ? 1 : -1, start = us === 'w' ? 1 : 6, last = us === 'w' ? 7 : 0;
+        const promoC = us === 'w' ? 'Q' : 'q';
+        const r1 = r + dir;
+        if (r1 >= 0 && r1 < 8) {
+          const fw = r1 * 8 + f;
+          if (!b[fw]) {
+            add(s, fw, p, null, r1 === last ? promoC : null);
+            if (r === start && !b[(r + 2 * dir) * 8 + f]) add(s, (r + 2 * dir) * 8 + f, p, 'double');
+          }
+          for (const df of [-1, 1]) {
+            const ff = f + df; if (ff < 0 || ff > 7) continue;
+            const to = r1 * 8 + ff;
+            if (b[to] && colorOf(b[to]) === them) add(s, to, p, null, r1 === last ? promoC : null);
+            else if (to === st.ep) add(s, to, p, 'ep');
+          }
+        }
+      } else if (t === 'n' || t === 'k') {
+        for (const [df, dr] of (t === 'n' ? KN : KG)) {
+          const ff = f + df, rr = r + dr; if (ff < 0 || ff > 7 || rr < 0 || rr > 7) continue;
+          const to = rr * 8 + ff; if (!b[to] || colorOf(b[to]) === them) add(s, to, p);
+        }
+        if (t === 'k' && !capturesOnly) {
+          const home = us === 'w' ? 4 : 60;
+          if (s === home && !attacked(st, home, them)) {
+            const ks = us === 'w' ? 'K' : 'k', qs = us === 'w' ? 'Q' : 'q', rook = us === 'w' ? 'R' : 'r';
+            if (st.castle[ks] && !b[home + 1] && !b[home + 2] && b[home + 3] === rook && !attacked(st, home + 1, them) && !attacked(st, home + 2, them)) add(s, home + 2, p, 'castle');
+            if (st.castle[qs] && !b[home - 1] && !b[home - 2] && !b[home - 3] && b[home - 4] === rook && !attacked(st, home - 1, them) && !attacked(st, home - 2, them)) add(s, home - 2, p, 'castle');
+          }
+        }
+      } else {
+        const dirs = t === 'r' ? RD : t === 'b' ? BD : RD.concat(BD);
+        for (const [df, dr] of dirs) {
+          let ff = f + df, rr = r + dr;
+          while (ff >= 0 && ff < 8 && rr >= 0 && rr < 8) {
+            const to = rr * 8 + ff;
+            if (b[to]) { if (colorOf(b[to]) === them) add(s, to, p); break; }
+            add(s, to, p); ff += df; rr += dr;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function make(st, m) {
+    const b = st.board, u = { castle: Object.assign({}, st.castle), ep: st.ep, half: st.half };
+    b[m.from] = null;
+    b[m.to] = m.promo || m.piece;
+    if (m.flag === 'ep') b[m.to + (st.turn === 'w' ? -8 : 8)] = null;
+    if (m.flag === 'castle') {
+      if (m.to > m.from) { b[m.to - 1] = b[m.to + 1]; b[m.to + 1] = null; }
+      else { b[m.to + 1] = b[m.to - 2]; b[m.to - 2] = null; }
+    }
+    const c = st.castle;
+    if (m.piece === 'K') c.K = c.Q = false;
+    if (m.piece === 'k') c.k = c.q = false;
+    for (const sq of [m.from, m.to]) {
+      if (sq === 0) c.Q = false; if (sq === 7) c.K = false;
+      if (sq === 56) c.q = false; if (sq === 63) c.k = false;
+    }
+    st.ep = m.flag === 'double' ? (m.from + m.to) / 2 : -1;
+    st.half = (lower(m.piece) === 'p' || m.captured) ? 0 : st.half + 1;
+    st.turn = st.turn === 'w' ? 'b' : 'w';
+    return u;
+  }
+  function unmake(st, m, u) {
+    const b = st.board;
+    st.turn = st.turn === 'w' ? 'b' : 'w';
+    b[m.from] = m.piece;
+    b[m.to] = m.flag === 'ep' ? null : m.captured;
+    if (m.flag === 'ep') b[m.to + (st.turn === 'w' ? -8 : 8)] = m.captured;
+    if (m.flag === 'castle') {
+      if (m.to > m.from) { b[m.to + 1] = b[m.to - 1]; b[m.to - 1] = null; }
+      else { b[m.to - 2] = b[m.to + 1]; b[m.to + 1] = null; }
+    }
+    st.castle = u.castle; st.ep = u.ep; st.half = u.half;
+  }
+  function legal(st) {
+    const us = st.turn, them = us === 'w' ? 'b' : 'w';
+    return pseudo(st).filter(m => { const u = make(st, m); const ok = !attacked(st, kingSq(st, us), them); unmake(st, m, u); return ok; });
+  }
+  function status(st) {
+    const moves = legal(st);
+    const check = inCheck(st, st.turn);
+    if (!moves.length) return check ? 'checkmate' : 'stalemate';
+    if (st.half >= 100) return 'draw';
+    const rest = st.board.filter(p => p && lower(p) !== 'k');
+    if (!rest.length || (rest.length === 1 && 'nb'.includes(lower(rest[0])))) return 'draw';
+    return check ? 'check' : 'play';
+  }
+
+  // piece-square tables (white's view, index r*8+f with r=0 rank 1)
+  const PST = {
+    p: [0,0,0,0,0,0,0,0, 5,10,10,-20,-20,10,10,5, 5,-5,-10,0,0,-10,-5,5, 0,0,0,20,20,0,0,0, 5,5,10,25,25,10,5,5, 10,10,20,30,30,20,10,10, 50,50,50,50,50,50,50,50, 0,0,0,0,0,0,0,0],
+    n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,5,5,0,-20,-40, -30,5,10,15,15,10,5,-30, -30,0,15,20,20,15,0,-30, -30,5,15,20,20,15,5,-30, -30,0,10,15,15,10,0,-30, -40,-20,0,0,0,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,5,0,0,0,0,5,-10, -10,10,10,10,10,10,10,-10, -10,0,10,10,10,10,0,-10, -10,5,5,10,10,5,5,-10, -10,0,5,10,10,5,0,-10, -10,0,0,0,0,0,0,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r: [0,0,0,5,5,0,0,0, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 5,10,10,10,10,10,10,5, 0,0,0,0,0,0,0,0],
+    q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,5,0,0,0,0,-10, -10,5,5,5,5,5,0,-10, 0,0,5,5,5,5,0,-5, -5,0,5,5,5,5,0,-5, -10,0,5,5,5,5,0,-10, -10,0,0,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k: [20,30,10,0,0,10,30,20, 20,20,0,0,0,0,20,20, -10,-20,-20,-20,-20,-20,-20,-10, -20,-30,-30,-40,-40,-30,-30,-20, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30]
+  };
+  function evaluate(st) { // from side to move
+    let s = 0;
+    for (let i = 0; i < 64; i++) {
+      const p = st.board[i]; if (!p) continue;
+      const t = lower(p);
+      if (p === t) s -= VAL[t] + PST[t][(7 - (i >> 3)) * 8 + (i & 7)];
+      else s += VAL[t] + PST[t][i];
+    }
+    return st.turn === 'w' ? s : -s;
+  }
+  const order = ms => ms.sort((a, z) => ((z.captured ? VAL[lower(z.captured)] * 10 - VAL[lower(z.piece)] : 0) + (z.promo ? 900 : 0)) - ((a.captured ? VAL[lower(a.captured)] * 10 - VAL[lower(a.piece)] : 0) + (a.promo ? 900 : 0)));
+
+  let nodes = 0, deadline = 0, stop = false;
+  function quiesce(st, alpha, beta, qd) {
+    nodes++;
+    const stand = evaluate(st);
+    if (stand >= beta) return beta;
+    if (alpha < stand) alpha = stand;
+    if (qd <= 0) return alpha;
+    const us = st.turn, them = us === 'w' ? 'b' : 'w';
+    for (const m of order(pseudo(st, true))) {
+      const u = make(st, m);
+      if (attacked(st, kingSq(st, us), them)) { unmake(st, m, u); continue; }
+      const sc = -quiesce(st, -beta, -alpha, qd - 1);
+      unmake(st, m, u);
+      if (sc >= beta) return beta;
+      if (sc > alpha) alpha = sc;
+    }
+    return alpha;
+  }
+  function search(st, depth, alpha, beta, ply) {
+    if ((++nodes & 1023) === 0 && Date.now() > deadline) stop = true;
+    if (stop) return 0;
+    if (depth <= 0) return quiesce(st, alpha, beta, 4);
+    const us = st.turn, them = us === 'w' ? 'b' : 'w';
+    let any = false;
+    for (const m of order(pseudo(st))) {
+      const u = make(st, m);
+      if (attacked(st, kingSq(st, us), them)) { unmake(st, m, u); continue; }
+      any = true;
+      const sc = -search(st, depth - 1, -beta, -alpha, ply + 1);
+      unmake(st, m, u);
+      if (stop) return 0;
+      if (sc >= beta) return beta;
+      if (sc > alpha) alpha = sc;
+    }
+    if (!any) return inCheck(st, us) ? -100000 + ply : 0;
+    return alpha;
+  }
+  // opts: {depth, timeMs, noise, blunder}
+  function bestMove(st, opts) {
+    const o = Object.assign({ depth: 3, timeMs: 1500, noise: 0, blunder: 0 }, opts);
+    const moves = order(legal(st));
+    if (!moves.length) return null;
+    nodes = 0; stop = false; deadline = Date.now() + o.timeMs;
+    let scored = moves.map(m => ({ m, s: 0 }));
+    for (let d = 1; d <= o.depth; d++) {
+      const cur = [];
+      for (const x of scored) {
+        const u = make(st, x.m);
+        const sc = -search(st, d - 1, -1e6, 1e6, 1);
+        unmake(st, x.m, u);
+        if (stop) break;
+        cur.push({ m: x.m, s: sc });
+      }
+      if (stop && cur.length < scored.length) {
+        // keep partial info: merge
+        const done = new Set(cur.map(c => c.m));
+        scored = cur.concat(scored.filter(x => !done.has(x.m)));
+        break;
+      }
+      scored = cur.sort((a, z) => z.s - a.s);
+      if (stop) break;
+    }
+    let pick = scored.map(x => ({ m: x.m, s: x.s + (o.noise ? (Math.random() * 2 - 1) * o.noise : 0) })).sort((a, z) => z.s - a.s);
+    if (o.blunder && Math.random() < o.blunder && pick.length > 2) {
+      const k = 1 + Math.floor(Math.random() * Math.min(10, pick.length - 1));
+      return { move: pick[k].m, score: scored[0].s };
+    }
+    return { move: pick[0].m, score: scored[0].s };
+  }
+
+  function perft(st, d) {
+    if (d === 0) return 1;
+    let n = 0;
+    for (const m of legal(st)) { const u = make(st, m); n += perft(st, d - 1); unmake(st, m, u); }
+    return n;
+  }
+  return { fromFEN, toFEN, legal, make, unmake, status, inCheck, bestMove, evaluate, perft, colorOf };
+}
+
+
+</script>
+<script>
+{
+const E = ChessEngineFactory();
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const LEVELS = [
+  { name: 'Dễ thương', tag: 'Khởi động · Anh Bot hay đi hớ', undo: 0, base: { depth: 1, timeMs: 300, noise: 320, blunder: 0.5 } },
+  { name: 'Nghiêm túc', tag: 'Tập trung một chút là thắng', undo: 1, base: { depth: 2, timeMs: 600, noise: 160, blunder: 0.3 } },
+  { name: 'Trùm cuối', tag: 'Ván cuối, Anh Bot sẽ cố hết sức', undo: 3, base: { depth: 3, timeMs: 900, noise: 70, blunder: 0.15 } }
+];
+const LINES = {
+  start: ['Anh sẵn sàng rồi, em đi trước đi 😌', 'Hôm nay anh không nhường đâu nha.', 'Mời quý cô ra quân ♟️'],
+  think: ['Để anh nghĩ chút…', 'Hmm… nước này khó à nha.', 'Anh đang tính kế đây 🤔'],
+  pCapture: ['Ơ… quân của anh 😳', 'Em ăn quân anh không thương tiếc luôn!', 'Mất quân rồi, đau lòng ghê 💔'],
+  bCapture: ['Hehe, cảm ơn em đã tặng quân 😏', 'Quân này anh xin nha~', 'Em sơ hở rồi đó 😎'],
+  pCheck: ['Chiếu anh luôn hả?! 😱', 'Bình tĩnh… anh vẫn ổn… chắc vậy.'],
+  bCheck: ['Chiếu! Coi chừng vua của em 👑', 'Vua em đang gặp nguy đó nha.'],
+  losing: ['Thôi anh đầu hàng trong lòng rồi đó 🏳️', 'Sao em giỏi vậy trời…', 'Anh bắt đầu thấy sợ rồi đó.'],
+  winning: ['Lần này anh nắm chắc rồi nha 😏', 'Em có muốn xin anh trợ giúp không? 🤭'],
+  idle: ['Đi đi em, anh đợi nè.', 'Em đi nước nào cũng đẹp hết á.', 'Từ từ suy nghĩ, không vội đâu 💕'],
+  undo: ['Rút lại hả? Lần này anh cho đó 😌', 'Được rồi, coi như nước vừa rồi chưa có gì.', 'Đi lại cũng được, miễn em vui 💕'],
+  hint: ['Lần này thôi nha 🤭', 'Anh chỉ cho nè, đừng nói ai biết.', 'Đi chỗ sáng sáng đó em.']
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const $ = id => document.getElementById(id);
+
+/* ---------- progress ---------- */
+let prog = { cleared: [false, false, false], losses: [0, 0, 0], game: null };
+try { const s = JSON.parse(localStorage.getItem('emiu-chess-demo') || 'null'); if (s && s.cleared) prog = s; } catch (e) {}
+const save = () => { try { localStorage.setItem('emiu-chess-demo', JSON.stringify(prog)); } catch (e) {} };
+function cfg(i) {
+  const b = LEVELS[i].base, l = prog.losses[i] || 0;
+  return { depth: Math.max(1, b.depth - l), timeMs: b.timeMs, noise: b.noise + l * 70, blunder: Math.min(0.7, b.blunder + l * 0.12) };
+}
+
+/* ---------- engine worker ---------- */
+let worker = null, reqId = 0; const pending = {};
+try {
+  const src = 'const E=(' + ChessEngineFactory.toString() + ')();onmessage=e=>{const d=e.data;postMessage({id:d.id,r:E.bestMove(E.fromFEN(d.fen),d.opts)})}';
+  worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  worker.onmessage = e => { const p = pending[e.data.id]; delete pending[e.data.id]; if (p) p.res(e.data.r); };
+  worker.onerror = () => { worker = null; for (const k in pending) { const p = pending[k]; delete pending[k]; p.res(E.bestMove(E.fromFEN(p.fen), p.opts)); } };
+} catch (e) { worker = null; }
+function think(fen, opts) {
+  return new Promise(res => {
+    if (worker) { const id = ++reqId; pending[id] = { res, fen, opts }; worker.postMessage({ id, fen, opts }); }
+    else setTimeout(() => res(E.bestMove(E.fromFEN(fen), opts)), 40);
+  });
+}
+
+/* ---------- three.js scene ---------- */
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight(0xffe6ef, 0x2a0b1c, 0.75));
+const sun = new THREE.DirectionalLight(0xfff0e4, 1.15);
+sun.position.set(5, 12, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 });
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+const roseLight = new THREE.PointLight(0xff6f9c, 0.7, 30); roseLight.position.set(-6, 5, -6); scene.add(roseLight);
+const goldLight = new THREE.PointLight(0xffc98a, 0.45, 30); goldLight.position.set(6, 4, 6); scene.add(goldLight);
+
+const M = {
+  light: new THREE.MeshStandardMaterial({ color: 0xf7e6dc, roughness: 0.55 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0xc27d8c, roughness: 0.5 }),
+  frame: new THREE.MeshStandardMaterial({ color: 0xc58f6a, roughness: 0.32, metalness: 0.7 }),
+  plinth: new THREE.MeshStandardMaterial({ color: 0x3d0f24, roughness: 0.6 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xfbf4ee, roughness: 0.28, metalness: 0.05 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x7d1c3c, roughness: 0.26, metalness: 0.3 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xf0c37a, roughness: 0.25, metalness: 0.85 }),
+  dot: new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb347, emissiveIntensity: 0.6, transparent: true, opacity: 0.9 }),
+  sel: new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.45, depthWrite: false }),
+  last: new THREE.MeshBasicMaterial({ color: 0xffc0d4, transparent: true, opacity: 0.35, depthWrite: false }),
+  check: new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0.55, depthWrite: false }),
+  hint: new THREE.MeshBasicMaterial({ color: 0x7fe6cf, transparent: true, opacity: 0.6, depthWrite: false })
+};
+const sqPos = s => new THREE.Vector3((s & 7) - 3.5, 0.07, 3.5 - (s >> 3));
+const squares = [];
+const boardGroup = new THREE.Group(); scene.add(boardGroup);
+const sqGeo = new THREE.BoxGeometry(1, 0.14, 1);
+for (let s = 0; s < 64; s++) {
+  const m = new THREE.Mesh(sqGeo, ((s & 7) + (s >> 3)) % 2 === 0 ? M.dark : M.light);
+  const p = sqPos(s); m.position.set(p.x, 0, p.z); m.receiveShadow = true; m.userData.sq = s;
+  squares.push(m); boardGroup.add(m);
+}
+const frame = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.3, 9.0), M.frame); frame.position.y = -0.12; frame.receiveShadow = true; boardGroup.add(frame);
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.35, 9.8), M.plinth); plinth.position.y = -0.4; plinth.receiveShadow = true; boardGroup.add(plinth);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48), new THREE.ShadowMaterial({ opacity: 0.35 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.58; floor.receiveShadow = true; scene.add(floor);
+// little heart studs on the frame corners
+function heartShape(sz) {
+  const h = new THREE.Shape(), k = sz;
+  h.moveTo(0, -1.0 * k);
+  h.bezierCurveTo(-0.2 * k, -0.55 * k, -1.2 * k, -0.25 * k, -1.05 * k, 0.4 * k);
+  h.bezierCurveTo(-0.9 * k, 1.05 * k, -0.15 * k, 1.05 * k, 0, 0.5 * k);
+  h.bezierCurveTo(0.15 * k, 1.05 * k, 0.9 * k, 1.05 * k, 1.05 * k, 0.4 * k);
+  h.bezierCurveTo(1.2 * k, -0.25 * k, 0.2 * k, -0.55 * k, 0, -1.0 * k);
+  return h;
+}
+const heartGeo = new THREE.ExtrudeGeometry(heartShape(0.12), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3 });
+heartGeo.center();
+for (const [x, z] of [[-4.25, -4.25], [4.25, -4.25], [-4.25, 4.25], [4.25, 4.25]]) {
+  const h = new THREE.Mesh(heartGeo, M.gold); h.rotation.x = -Math.PI / 2; h.position.set(x, 0.07, z); h.castShadow = true; boardGroup.add(h);
+}
+
+/* ---------- pieces ---------- */
+const V = (a) => a.map(([x, y]) => new THREE.Vector2(x, y));
+const arc = (cy, r, from, to, n) => { const out = []; for (let i = 0; i <= n; i++) { const a = from + (to - from) * i / n; out.push([Math.max(0.0001, Math.cos(a) * r), cy + Math.sin(a) * r]); } return out; };
+const BASE = [[0, 0], [0.37, 0], [0.38, 0.045], [0.34, 0.09], [0.28, 0.11], [0.3, 0.145], [0.24, 0.17]];
+const lathe = pts => new THREE.LatheGeometry(V(pts), 40);
+const G = {
+  p: lathe(BASE.concat([[0.17, 0.24], [0.12, 0.36], [0.11, 0.44], [0.2, 0.47], [0.2, 0.5], [0.11, 0.53]], arc(0.66, 0.15, -1.2, Math.PI / 2, 10))),
+  r: lathe(BASE.concat([[0.23, 0.26], [0.2, 0.62], [0.27, 0.67], [0.28, 0.84], [0.2, 0.84], [0.2, 0.78], [0.0001, 0.78]])),
+  nBody: lathe(BASE.concat([[0.25, 0.25], [0.22, 0.33], [0.0001, 0.34]])),
+  b: lathe(BASE.concat([[0.21, 0.26], [0.13, 0.52], [0.12, 0.62], [0.21, 0.65], [0.21, 0.68], [0.12, 0.71], [0.15, 0.76], [0.17, 0.84], [0.14, 0.93], [0.07, 1.0], [0.0001, 1.02]])),
+  q: lathe(BASE.concat([[0.25, 0.27], [0.15, 0.62], [0.14, 0.8], [0.25, 0.84], [0.25, 0.88], [0.16, 0.9], [0.23, 1.04], [0.25, 1.08], [0.12, 1.06], [0.0001, 1.05]])),
+  k: lathe(BASE.concat([[0.26, 0.27], [0.16, 0.66], [0.15, 0.86], [0.26, 0.9], [0.26, 0.94], [0.17, 0.96], [0.22, 1.1], [0.23, 1.14], [0.0001, 1.16]])),
+  ball: new THREE.SphereGeometry(1, 20, 14),
+  crenel: new THREE.BoxGeometry(0.11, 0.11, 0.13),
+  crossV: new THREE.BoxGeometry(0.07, 0.28, 0.07),
+  crossH: new THREE.BoxGeometry(0.22, 0.07, 0.07)
+};
+const head = new THREE.Shape();
+[[-0.21, 0.3], [0.17, 0.3], [0.12, 0.47], [0.32, 0.6], [0.31, 0.72], [0.12, 0.86], [0.07, 0.99], [-0.02, 0.9], [-0.15, 0.84], [-0.23, 0.6]].forEach(([x, y], i) => i ? head.lineTo(x, y) : head.moveTo(x, y));
+G.nHead = new THREE.ExtrudeGeometry(head, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.035, bevelSegments: 3 });
+G.nHead.translate(0, 0, -0.11);
+G.heart = new THREE.ExtrudeGeometry(heartShape(0.11), { depth: 0.05, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3 });
+G.heart.center();
+
+function makePiece(p) {
+  const white = p === p.toUpperCase(), t = p.toLowerCase(), mat = white ? M.white : M.black;
+  const g = new THREE.Group();
+  const add = (geo, m, x, y, z, s) => { const o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); if (s) o.scale.setScalar(s); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
+  if (t === 'n') {
+    add(G.nBody, mat);
+    const h = add(G.nHead, mat); h.rotation.y = white ? Math.PI / 2 : -Math.PI / 2;
+  } else add(G[t], mat);
+  if (t === 'r') for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const c = add(G.crenel, mat, Math.cos(a) * 0.22, 0.89, Math.sin(a) * 0.22); c.rotation.y = -a; }
+  if (t === 'b') add(G.ball, mat, 0, 1.06, 0, 0.05);
+  if (t === 'q') { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; add(G.ball, M.gold, Math.cos(a) * 0.22, 1.1, Math.sin(a) * 0.22, 0.04); } add(G.ball, M.gold, 0, 1.15, 0, 0.07); }
+  if (t === 'k') {
+    if (white) { const h = add(G.heart, M.gold, 0, 1.3, 0); h.rotation.y = 0; }
+    else { add(G.crossV, M.gold, 0, 1.3, 0); add(G.crossH, M.gold, 0, 1.33, 0); }
+  }
+  g.userData.piece = p;
+  return g;
+}
+
+/* ---------- game state & visuals ---------- */
+let st = E.fromFEN(START), level = -1, hints = 3, undos = 0, history = [], busy = false, over = false, selected = -1, targets = [], lastMove = null, prevScore = 0, hintMv = null;
+const pieceAt = new Array(64).fill(null);
+const piecesGroup = new THREE.Group(); scene.add(piecesGroup);
+const marks = new THREE.Group(); scene.add(marks);
+const overlayGeo = new THREE.PlaneGeometry(0.96, 0.96);
+const dotGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.04, 24);
+const ringGeo = new THREE.TorusGeometry(0.4, 0.04, 8, 40);
+const tweens = [];
+function tween(obj, to, dur, lift, done) {
+  tweens.push({ obj, from: obj.position.clone(), to: to.clone(), t0: performance.now(), dur, lift: lift || 0, done });
+}
+function setPiece(s, mesh) {
+  pieceAt[s] = mesh;
+  if (mesh) { mesh.userData.sq = s; mesh.traverse(o => { o.userData.sq = s; }); }
+}
+function rebuild() {
+  while (piecesGroup.children.length) piecesGroup.remove(piecesGroup.children[0]);
+  pieceAt.fill(null);
+  st.board.forEach((p, s) => { if (!p) return; const m = makePiece(p); m.position.copy(sqPos(s)); piecesGroup.add(m); setPiece(s, m); });
+  drawMarks();
+}
+function overlay(s, mat, y) { const o = new THREE.Mesh(overlayGeo, mat); o.rotation.x = -Math.PI / 2; const p = sqPos(s); o.position.set(p.x, (y || 0.075), p.z); marks.add(o); return o; }
+function drawMarks() {
+  while (marks.children.length) marks.remove(marks.children[0]);
+  if (lastMove) { overlay(lastMove[0], M.last); overlay(lastMove[1], M.last); }
+  if (hintMv) { overlay(hintMv[0], M.hint, 0.078); overlay(hintMv[1], M.hint, 0.078); }
+  if (E.inCheck(st, st.turn)) overlay(st.board.indexOf(st.turn === 'w' ? 'K' : 'k'), M.check, 0.079);
+  if (selected >= 0) {
+    overlay(selected, M.sel, 0.08);
+    for (const m of targets) {
+      const p = sqPos(m.to);
+      if (m.captured) { const r = new THREE.Mesh(ringGeo, M.dot); r.rotation.x = -Math.PI / 2; r.position.set(p.x, 0.1, p.z); marks.add(r); }
+      else { const d = new THREE.Mesh(dotGeo, M.dot); d.position.set(p.x, 0.1, p.z); marks.add(d); }
+    }
+  }
+}
+function animateMove(m) {
+  const mesh = pieceAt[m.from];
+  let capSq = m.flag === 'ep' ? m.to + (E.colorOf(m.piece) === 'w' ? -8 : 8) : m.to;
+  const victim = m.captured ? pieceAt[capSq] : null;
+  if (victim) {
+    pieceAt[capSq] = null;
+    const t0 = performance.now();
+    tweens.push({ custom: now => { const k = Math.min(1, (now - t0) / 420); victim.scale.setScalar(1 - k); victim.position.y = 0.07 + k * 0.6; if (k >= 1) piecesGroup.remove(victim); return k >= 1; } });
+  }
+  pieceAt[m.from] = null;
+  if (mesh) { setPiece(m.to, mesh); tween(mesh, sqPos(m.to), 380, lower(m.piece) === 'n' ? 0.9 : 0.35, () => {
+    if (m.promo) { piecesGroup.remove(mesh); const q = makePiece(m.promo); q.position.copy(sqPos(m.to)); piecesGroup.add(q); setPiece(m.to, q); }
+  }); }
+  if (m.flag === 'castle') {
+    const rf = m.to > m.from ? m.to + 1 : m.to - 2, rt = m.to > m.from ? m.to - 1 : m.to + 1;
+    const rook = pieceAt[rf]; pieceAt[rf] = null; if (rook) { setPiece(rt, rook); tween(rook, sqPos(rt), 420, 0.5); }
+  }
+}
+const lower = s => s.toLowerCase();
+
+/* ---------- camera / orbit ---------- */
+const view = { theta: 0, phi: 0.95, r: 13, userZoom: false };
+const VIEWS = [{ theta: 0, phi: 0.95 }, { theta: 0, phi: 1.45 }, { theta: 0.7, phi: 0.7 }];
+let viewIdx = 0, spin = true;
+function fitR() { const a = camera.aspect; return a < 1 ? 5.3 / (Math.tan(camera.fov * Math.PI / 360) * a) : 12.5; }
+function placeCam() {
+  const { theta, phi, r } = view;
+  camera.position.set(Math.sin(theta) * Math.cos(phi) * r, Math.sin(phi) * r, Math.cos(theta) * Math.cos(phi) * r);
+  camera.lookAt(0, camera.aspect < 1 ? -0.6 : -0.3, 0);
+}
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.fov = camera.aspect < 1 ? 50 : 38; camera.updateProjectionMatrix(); VIEWS[0].phi = camera.aspect < 1 ? 1.12 : 0.95;
+  if (!view.userZoom) view.r = fitR();
+  placeCam();
+}
+new ResizeObserver(resize).observe(stage);
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const ptrs = new Map(); let downAt = null, pinch0 = 0, r0 = 0;
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) downAt = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); r0 = view.r; downAt = null; }
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) { view.r = Math.min(40, Math.max(8, r0 * pinch0 / d)); view.userZoom = true; placeCam(); } return; }
+  if (downAt) { downAt.moved += Math.abs(dx) + Math.abs(dy); if (downAt.moved > 8) { spin = false; view.theta -= dx * 0.008; view.phi = Math.min(1.5, Math.max(0.35, view.phi + dy * 0.006)); placeCam(); } }
+});
+const up = e => {
+  const wasTap = downAt && downAt.moved <= 8 && ptrs.size === 1 && performance.now() - downAt.t < 600;
+  ptrs.delete(e.pointerId);
+  if (wasTap) tap(e.clientX, e.clientY);
+  if (!ptrs.size) downAt = null;
+};
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); downAt = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); view.r = Math.min(40, Math.max(8, view.r * (1 + e.deltaY * 0.001))); view.userZoom = true; placeCam(); }, { passive: false });
+
+function tap(x, y) {
+  if (level < 0 || busy || over || st.turn !== 'w') return;
+  const rect = cv.getBoundingClientRect();
+  ndc.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(piecesGroup.children.concat(squares), true).find(h => h.object.userData.sq !== undefined);
+  if (!hit) return clearSel();
+  const s = hit.object.userData.sq;
+  const mv = targets.find(m => m.to === s);
+  if (selected >= 0 && mv) return playerMove(mv);
+  if (st.board[s] && E.colorOf(st.board[s]) === 'w') {
+    clearSel(true);
+    selected = s; targets = E.legal(st).filter(m => m.from === s);
+    const pm = pieceAt[s]; if (pm) tween(pm, sqPos(s).add(new THREE.Vector3(0, 0.25, 0)), 150);
+    drawMarks();
+  } else clearSel();
+}
+function clearSel(keep) {
+  if (selected >= 0 && pieceAt[selected]) tween(pieceAt[selected], sqPos(selected), 150);
+  selected = -1; targets = [];
+  if (!keep) drawMarks();
+}
+
+/* ---------- talk ---------- */
+let idleTimer = null;
+function say(t) {
+  $('say').textContent = t;
+  const b = $('bubble'); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 250);
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (level >= 0 && !over && !busy && st.turn === 'w') say(pick(LINES.idle)); }, 45000);
+}
+const setStatus = t => { $('status').textContent = t; };
+function updateUndoBtn() { const u = $('undo'); u.style.display = level >= 0 && LEVELS[level].undo > 0 ? '' : 'none'; u.textContent = 'Đi lại (' + undos + ')'; u.disabled = undos <= 0 || busy || over || !history.length; }
+function updateHintBtn() { updateUndoBtn(); $('hint').textContent = 'Gọi anh trợ giúp (' + hints + ')'; $('hint').disabled = hints <= 0 || busy || over; }
+
+/* ---------- flow ---------- */
+function persistGame() { prog.game = over ? null : { level, fen: E.toFEN(st), hints, undos, history, last: lastMove }; save(); }
+function startLevel(i, resume) {
+  level = i; over = false; busy = false; selected = -1; targets = []; hintMv = null; prevScore = 0;
+  if (resume && prog.game && prog.game.level === i) { st = E.fromFEN(prog.game.fen); hints = prog.game.hints; lastMove = prog.game.last; undos = prog.game.undos ?? LEVELS[i].undo; history = prog.game.history || []; }
+  else { st = E.fromFEN(START); hints = 3; lastMove = null; undos = LEVELS[i].undo; history = []; }
+  $('botname').textContent = 'Anh Bot · ' + LEVELS[i].name;
+  rebuild(); hide('menu'); spin = false;
+  Object.assign(view, VIEWS[0]); viewIdx = 0; placeCam();
+  say(resume ? 'Mình đánh tiếp ván dở nha 😌' : pick(LINES.start));
+  setStatus(st.turn === 'w' ? 'Lượt của em · chạm vào quân để chọn' : '');
+  updateHintBtn(); persistGame();
+  if (st.turn === 'b') botMove();
+}
+function playerMove(m) {
+  const mesh = pieceAt[m.from]; if (mesh) mesh.position.y = 0.07;
+  selected = -1; targets = []; hintMv = null;
+  history.push({ fen: E.toFEN(st), last: lastMove }); if (history.length > 6) history.shift();
+  E.make(st, m); lastMove = [m.from, m.to]; animateMove(m); drawMarks();
+  const s = E.status(st);
+  if (s === 'check') say(pick(LINES.pCheck)); else if (m.captured) say(pick(LINES.pCapture));
+  if (end(s)) return;
+  botMove();
+}
+async function botMove() {
+  busy = true; updateHintBtn(); setStatus('Anh Bot đang nghĩ…');
+  const t0 = performance.now();
+  const r = await think(E.toFEN(st), cfg(level));
+  await new Promise(res => setTimeout(res, Math.max(0, 650 - (performance.now() - t0))));
+  if (level < 0 || !r) { busy = false; return; }
+  const m = E.legal(st).find(x => x.from === r.move.from && x.to === r.move.to);
+  if (!m) { busy = false; return; }
+  E.make(st, m); lastMove = [m.from, m.to]; animateMove(m); drawMarks();
+  busy = false;
+  const s = E.status(st);
+  if (s === 'check') say(pick(LINES.bCheck));
+  else if (m.captured) say(pick(LINES.bCapture));
+  else if (r.score < -350 && prevScore >= -350) say(pick(LINES.losing));
+  else if (r.score > 350 && prevScore <= 350) say(pick(LINES.winning));
+  else if (Math.random() < 0.25) say(pick(LINES.think));
+  prevScore = r.score;
+  if (end(s)) return;
+  setStatus('Lượt của em'); updateHintBtn(); persistGame();
+}
+function end(s) {
+  if (s === 'play' || s === 'check') return false;
+  over = true; busy = false; updateHintBtn();
+  const won = s === 'checkmate' && st.turn === 'b';
+  const lost = s === 'checkmate' && st.turn === 'w';
+  if (won) prog.cleared[level] = true; else prog.losses[level] = (prog.losses[level] || 0) + 1;
+  prog.game = null; save();
+  setStatus(won ? 'Em thắng rồi!' : lost ? 'Anh Bot thắng ván này' : 'Hòa cờ');
+  say(won ? 'Anh thua tâm phục khẩu phục 🏳️' : lost ? 'Ván này anh may thôi, thử lại nha em 💕' : 'Hòa rồi… nhưng anh vẫn muốn thua em cơ.');
+  setTimeout(() => showResult(won, lost), 1300);
+  return true;
+}
+function showResult(won, lost) {
+  const all = prog.cleared.every(Boolean);
+  let html;
+  if (won && all) html = `<div class="eyebrow">Cả 3 cấp độ đã bị hạ</div><h2>Ổ khóa thứ hai đã bật mở</h2><div class="key spark">${keySvg(3)}</div><p class="lead">Anh Bot xin chịu thua hoàn toàn. Cửa tiếp theo đang chờ em đó.</p><div class="row"><button class="btn" data-a="menu">Bảng cấp độ</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+  else if (won) html = `<div class="eyebrow">Đã hạ cấp ${LEVELS[level].name}</div><h2>Giỏi quá em ơi!</h2><div class="key">${keySvg(prog.cleared.filter(Boolean).length)}</div><p class="lead">Cấp tiếp theo đã mở khóa.</p><div class="row"><button class="btn" data-a="menu">Về bảng cấp độ</button>${level < 2 ? `<button class="btn main" data-a="next">Đấu cấp ${LEVELS[level + 1].name}</button>` : ''}</div>`;
+  else html = `<div class="eyebrow">${lost ? 'Anh Bot thắng ván này' : 'Ván hòa'}</div><h2>Làm lại nha em</h2><p class="lead">Không sao hết, ván sau anh sẽ… cố gắng không thắng 🤭</p><div class="row"><button class="btn" data-a="menu">Về bảng cấp độ</button><button class="btn main" data-a="retry">Đấu lại</button></div>`;
+  modal(html);
+}
+function modal(html) { $('modalBody').innerHTML = html; show('modal'); }
+$('modalBody').addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  const act = a.dataset.a; hide('modal');
+  if (act === 'menu') openMenu();
+  if (act === 'next') startLevel(level + 1);
+  if (act === 'retry') startLevel(level);
+  if (act === 'restart') startLevel(level);
+  if (act === 'doreset') { prog = { cleared: [false, false, false], losses: [0, 0, 0], game: null }; save(); openMenu(); }
+});
+const show = id => $(id).classList.remove('hide');
+const hide = id => $(id).classList.add('hide');
+
+function keySvg(n) {
+  const seg = i => `<rect x="${58 + i * 28}" y="22" width="24" height="12" rx="3" fill="${i < n ? '#f0c37a' : 'rgba(255,255,255,.15)'}"/>`;
+  return `<svg viewBox="0 0 150 56" aria-label="Mảnh chìa khóa: ${n}/3"><circle cx="28" cy="28" r="20" fill="none" stroke="${n >= 3 ? '#f0c37a' : 'rgba(255,255,255,.35)'}" stroke-width="7"/><path d="M28 18c-3-5-11-3-10 3 1 5 10 10 10 10s9-5 10-10c1-6-7-8-10-3z" fill="${n >= 3 ? '#ff8fb1' : 'rgba(255,255,255,.2)'}"/>${[0, 1, 2].map(seg).join('')}<rect x="128" y="34" width="6" height="10" rx="2" fill="${n >= 3 ? '#f0c37a' : 'rgba(255,255,255,.15)'}"/></svg>`;
+}
+function openMenu() {
+  level = -1; over = false; busy = false; hintMv = null; selected = -1; targets = [];
+  $('botname').textContent = 'Anh Bot';
+  say(prog.cleared.every(Boolean) ? 'Em hạ anh cả 3 cấp rồi… anh phục em thật sự 🏳️' : 'Chọn cấp độ để bắt đầu nha em.');
+  setStatus('');
+  $('keyart').innerHTML = keySvg(prog.cleared.filter(Boolean).length);
+  $('levels').innerHTML = LEVELS.map((L, i) => {
+    const done = prog.cleared[i], locked = i > 0 && !prog.cleared[i - 1];
+    const resume = prog.game && prog.game.level === i;
+    const s = done ? 'Đã hạ ✓' : locked ? 'Đang khóa' : resume ? 'Đánh tiếp' : 'Vào đấu';
+    return `<button class="lv ${done ? 'done' : ''} ${locked ? 'locked' : ''}" data-i="${i}" ${locked ? 'aria-disabled="true"' : ''}><span class="n">${i + 1}</span><span class="t"><strong>${L.name}</strong><span>${locked ? 'Hạ cấp ' + LEVELS[i - 1].name + ' để mở' : L.tag}</span></span><span class="s">${s}</span></button>`;
+  }).join('');
+  st = E.fromFEN(START); lastMove = null; rebuild();
+  spin = true; Object.assign(view, VIEWS[0]); placeCam();
+  show('menu'); updateHintBtn();
+}
+$('levels').addEventListener('click', e => {
+  const b = e.target.closest('.lv'); if (!b || b.classList.contains('locked')) return;
+  const i = +b.dataset.i; startLevel(i, !!(prog.game && prog.game.level === i));
+});
+$('back').addEventListener('click', () => { if (level >= 0) { persistGame(); openMenu(); } });
+$('view').addEventListener('click', () => { viewIdx = (viewIdx + 1) % VIEWS.length; spin = false; const v = VIEWS[viewIdx]; camAnim = { from: { theta: view.theta, phi: view.phi }, to: v, t0: performance.now() }; });
+$('restart').addEventListener('click', () => { if (level < 0) return; modal(`<h2>Bắt đầu ván mới?</h2><p class="lead">Ván đang đánh sẽ bị bỏ.</p><div class="row"><button class="btn" data-a="cancel">Đánh tiếp</button><button class="btn main" data-a="restart">Ván mới</button></div>`); });
+$('reset').addEventListener('click', () => modal(`<h2>Đặt lại tiến độ?</h2><p class="lead">Dành cho anh khi test: xóa các cấp đã hạ và ván dở.</p><div class="row"><button class="btn" data-a="menu">Thôi</button><button class="btn main" data-a="doreset">Đặt lại</button></div>`));
+$('hint').addEventListener('click', async () => {
+  if (level < 0 || busy || over || hints <= 0 || st.turn !== 'w') return;
+  hints--; busy = true; updateHintBtn(); setStatus('Anh đang tìm nước cho em…');
+  const r = await think(E.toFEN(st), { depth: 4, timeMs: 1500 });
+  busy = false; clearSel(true);
+  if (r && r.move) { hintMv = [r.move.from, r.move.to]; say(pick(LINES.hint)); }
+  setStatus('Lượt của em'); drawMarks(); updateHintBtn(); persistGame();
+});
+$('undo').addEventListener('click', () => {
+  if (level < 0 || busy || over || undos <= 0 || !history.length || st.turn !== 'w') return;
+  const h = history.pop(); undos--;
+  st = E.fromFEN(h.fen); lastMove = h.last; selected = -1; targets = []; hintMv = null;
+  rebuild(); say(pick(LINES.undo)); setStatus('Lượt của em'); updateHintBtn(); persistGame();
+});
+let camAnim = null;
+
+/* ---------- loop ---------- */
+function loop(now) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i];
+    if (tw.custom) { if (tw.custom(now)) tweens.splice(i, 1); continue; }
+    const k = Math.min(1, (now - tw.t0) / tw.dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    tw.obj.position.lerpVectors(tw.from, tw.to, e);
+    tw.obj.position.y += Math.sin(Math.PI * k) * tw.lift;
+    if (k >= 1) { tweens.splice(i, 1); if (tw.done) tw.done(); }
+  }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / 600), e = 1 - Math.pow(1 - k, 3);
+    view.theta = camAnim.from.theta + (camAnim.to.theta - camAnim.from.theta) * e;
+    view.phi = camAnim.from.phi + (camAnim.to.phi - camAnim.from.phi) * e;
+    placeCam(); if (k >= 1) camAnim = null;
+  }
+  if (spin && !matchMedia('(prefers-reduced-motion: reduce)').matches) { view.theta += 0.0018; placeCam(); }
+  if (hintMv) M.hint.opacity = 0.4 + 0.25 * Math.sin(now / 250);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+resize(); openMenu();
+if (prog.game) say('Em còn một ván đang dở đó nha 😌');
+requestAnimationFrame(loop);
+}
+</script>
+<style>
+#trx{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 45%,#5a1a34,#12050d 72%);clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.25,1)}
+#trx.out{clip-path:circle(0% at var(--x,50%) var(--y,50%))}
+#trx svg{position:absolute;left:50%;top:50%;width:70px;transform:translate(-50%,-50%) scale(1);transition:transform .8s cubic-bezier(.7,0,.25,1),opacity .5s;filter:drop-shadow(0 0 18px rgba(240,195,122,.7))}
+#trx.out svg{transform:translate(-50%,-50%) scale(.3);opacity:0}
+#trx:not(.out) svg{animation:trxb 1s ease-in-out infinite}
+@keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
+</style>
+<div id="trx" aria-hidden="true"><svg viewBox="0 0 100 90"><defs><linearGradient id="trxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f0c37a"/><stop offset="1" stop-color="#c9974a"/></linearGradient></defs><path d="M50 84 C 18 62, 4 38, 20 22 C 32 10, 50 18, 50 32 C 50 18, 68 10, 80 22 C 96 38, 82 62, 50 84Z" fill="url(#trxg)"/></svg></div>
+<script>
+(() => {
+  const t = document.getElementById('trx'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const at = (x, y) => { t.style.setProperty('--x', (x ?? innerWidth / 2) + 'px'); t.style.setProperty('--y', (y ?? innerHeight / 2) + 'px'); };
+  let shown = false; const reveal = () => { if (shown) return; shown = true; at(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('out'))); };
+  if (rm) { t.style.transition = 'none'; t.classList.add('out'); shown = true; }
+  else { addEventListener('DOMContentLoaded', () => setTimeout(reveal, 250)); setTimeout(reveal, 2500); }
+  window.navTo = (href, x, y) => { if (rm) { location.href = href; return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { location.href = href; }, 820); };
+  window.coverThen = (fn, x, y) => { if (rm) { fn(); return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { fn(); setTimeout(() => { t.style.pointerEvents = 'none'; t.classList.add('out'); }, 180); }, 820); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
+  addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+</body>
+</html>

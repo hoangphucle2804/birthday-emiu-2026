@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hồ sơ 03 · Chiếc đồng hồ dừng lúc 9 giờ 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: noir police dossier, quiet tension — door 3 of a birthday journey, still tender at the end
+   IDEA: an investigator's desk at night under one lamp; every document is a real-looking paper
+   PICTURE: a cracked gold pocket watch stopped at 9:10 on the title; papers, stamps and a shop floor plan inside
+   COLOUR and TYPE: wine-black dark, lamp gold, kraft paper, stamp red; Anton headlines + IBM Plex Mono typewriter
+   LAYOUT: documents left, paper in the middle, notebook + captain's radio right; tabs at the bottom on phones */
+:root{--ink:#efe4d2;--muted:#a8968a;--gold:#f0c37a;--red:#b3202f;--redb:#d8394a;--paper:#ede2c9;--paper2:#e1d1b0;--type:#2b2420;--line:rgba(240,195,122,.18);--bg:#0b0508}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Mono','DejaVu Sans Mono',monospace;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cond{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em}
+.view{position:fixed;inset:0;display:none}
+.view.on{display:block}
+.grain:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px)}
+
+/* ---------- title ---------- */
+#title{background:radial-gradient(60% 70% at 72% 45%,#4a1a22 0%,#1d070f 45%,#07030a 100%);overflow:hidden}
+#title .lamp{position:absolute;right:4%;top:-10%;width:62%;height:120%;background:radial-gradient(40% 35% at 50% 42%,rgba(255,196,120,.28),transparent 70%)}
+#title .wwrap{position:absolute;right:5%;top:50%;transform:translateY(-50%) rotate(-7deg);width:min(44vw,560px)}
+#title .wwrap svg{width:100%;height:auto;display:block}
+#title .left{position:absolute;left:7%;top:13%;width:min(54%,720px);z-index:2}
+.brand{display:flex;align-items:center;gap:12px;font-size:26px}
+.brand i{width:15px;height:15px;background:var(--red);transform:rotate(45deg);display:block}
+.torn{position:relative;margin:34px 0 44px;padding:44px 54px 48px;background:linear-gradient(180deg,#efe2c6,#dfcba6);color:#1d1512;transform:rotate(-3deg);clip-path:polygon(0 6%,4% 2%,9% 5%,15% 1%,22% 4%,30% 0,38% 3%,47% 1%,55% 4%,63% 0,71% 3%,80% 1%,88% 4%,95% 1%,100% 5%,99% 40%,100% 70%,98% 96%,92% 99%,84% 96%,75% 100%,66% 97%,57% 100%,48% 96%,39% 99%,30% 96%,21% 100%,12% 97%,4% 100%,1% 95%,0 60%)}
+.torn:before,.torn:after{content:"";position:absolute;left:7%;right:7%;height:3px;background:var(--red);opacity:.85}
+.torn:before{top:22px}.torn:after{bottom:24px}
+.torn h1{font-size:clamp(34px,4.6vw,62px);line-height:1.02;margin:0;text-transform:uppercase}
+.stamp{position:absolute;right:26px;top:12px;border:4px solid var(--red);color:var(--red);padding:2px 10px;font:400 38px/1 Anton,Impact,sans-serif;transform:rotate(8deg)}
+.menu button{display:block;font:400 36px/1.2 Anton,Impact,sans-serif;color:#cdbfae;margin:10px 0;padding:2px 0 2px 18px;text-transform:uppercase;border-left:5px solid transparent;text-align:left}
+.menu button:hover,.menu button.on{color:#fff;border-left-color:var(--red)}
+.sub{font-size:12px;letter-spacing:.22em;color:var(--muted);margin-top:28px;text-transform:uppercase}
+.meta{position:absolute;left:7%;bottom:5%;font-size:11px;letter-spacing:.2em;color:#8b6f63;text-transform:uppercase}
+
+/* ---------- desk ---------- */
+#desk{background:radial-gradient(70% 80% at 55% 35%,#36131d 0%,#17060d 55%,#080306 100%)}
+.topbar{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:20px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(8,3,6,.75);z-index:3}
+.topbar .t{font-size:19px;text-transform:uppercase;line-height:1.1}
+.topbar small{display:block;font:11px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:var(--muted)}
+.steps{display:flex;gap:6px;margin-left:auto}
+.step{font-size:12px;padding:7px 11px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.step.done{background:rgba(240,195,122,.12);color:var(--gold);border-color:rgba(240,195,122,.4)}
+.step.cur{background:var(--red);color:#fff;border-color:var(--red)}
+.home{width:40px;height:40px;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.cols{position:absolute;top:64px;bottom:0;left:0;right:0;display:grid;grid-template-columns:290px minmax(0,1fr) 340px}
+.panel{overflow:auto;padding:18px 16px 28px}
+#docsP{border-right:1px solid var(--line);background:rgba(8,3,6,.55)}
+#readP{position:relative;padding:28px clamp(14px,3vw,40px) 90px}
+#readP:before{content:"";position:fixed;left:30%;top:0;width:45%;height:70%;background:radial-gradient(closest-side,rgba(255,200,130,.13),transparent);pointer-events:none}
+#noteP{border-left:1px solid var(--line);background:rgba(8,3,6,.6)}
+.grp{font-size:11px;letter-spacing:.24em;color:var(--gold);font-weight:600;margin:16px 0 6px;text-transform:uppercase}
+.grp:first-child{margin-top:0}
+.doc{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-size:13.5px;padding:8px 10px;border-radius:3px;color:#dccfbf;line-height:1.35}
+.doc:hover{background:rgba(255,255,255,.04)}
+.doc.on{background:rgba(240,195,122,.13);color:#fff}
+.doc em{font-style:normal;font-size:10px;letter-spacing:.1em;color:#fff;background:var(--red);padding:2px 6px;flex:none}
+.doc .pinned{color:var(--gold);flex:none;font-size:12px}
+.sealbox{margin-top:16px;padding:12px;border:1px dashed rgba(179,32,47,.6);font-size:12.5px;color:#c9a6a0;line-height:1.5}
+.sealbox b{color:#ff8a8a;display:block;font-size:11px;letter-spacing:.16em;margin-bottom:4px}
+
+/* paper */
+.paper{position:relative;max-width:780px;margin:0 auto;background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--type);padding:44px 52px;box-shadow:0 30px 80px rgba(0,0,0,.7);font-size:14px;line-height:1.75}
+.paper.tilt{transform:rotate(-.4deg)}
+.paper p{margin:0 0 10px}
+.paper b{font-weight:700}
+.hdr{display:flex;justify-content:space-between;gap:16px;font-size:11px;text-align:center;line-height:1.45;margin-bottom:18px;text-transform:uppercase}
+.hdr div:last-child{font-weight:700}
+.paper h2{text-align:center;font:400 25px/1.15 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:6px 0 4px}
+.paper .no{text-align:center;font-size:12px;margin-bottom:20px}
+.sig{margin-top:20px;text-align:right;font-size:12.5px}
+.seal{position:absolute;width:120px;opacity:.82;transform:rotate(-12deg);pointer-events:none}
+.hl{background:linear-gradient(transparent 55%,rgba(240,195,122,.8) 55%)}
+.receipt{max-width:340px;margin:0 auto;background:#f6f1e7;color:#26211c;padding:26px 24px 34px;font-size:13px;line-height:1.6;box-shadow:0 30px 70px rgba(0,0,0,.7);clip-path:polygon(0 0,100% 0,100% 98%,95% 100%,90% 98%,85% 100%,80% 98%,75% 100%,70% 98%,65% 100%,60% 98%,55% 100%,50% 98%,45% 100%,40% 98%,35% 100%,30% 98%,25% 100%,20% 98%,15% 100%,10% 98%,5% 100%,0 98%)}
+.receipt .c{text-align:center}
+.receipt hr{border:0;border-top:1px dashed #8a7f72;margin:10px 0}
+.receipt .r{display:flex;justify-content:space-between;gap:10px}
+.phone{max-width:420px;margin:0 auto;background:#141318;border-radius:30px;padding:16px 14px 22px;border:6px solid #2a2830;box-shadow:0 30px 70px rgba(0,0,0,.7);font-family:'Inter','Segoe UI',system-ui,sans-serif}
+.phone .ph{color:#c9c6d1;font-size:12px;text-align:center;margin-bottom:10px}
+.chat{background:#e9eef6;border-radius:16px;padding:12px;margin-bottom:12px}
+.chat h4{margin:0 0 8px;font-size:13px;color:#1b4f9c}
+.bub{max-width:82%;padding:7px 11px;border-radius:14px;font-size:13.5px;line-height:1.4;margin:6px 0;color:#1d1d1f;background:#fff;word-wrap:break-word}
+.bub.me{margin-left:auto;background:#cfe3ff}
+.bub small{display:block;font-size:10.5px;color:#6b7280;margin-top:2px}
+.day{text-align:center;font-size:11px;color:#6b7280;margin:8px 0}
+.cam{max-width:780px;margin:0 auto;background:#121212;color:#d8e0d4;padding:18px;box-shadow:0 30px 70px rgba(0,0,0,.7);font-size:13px}
+.cam svg{width:100%;height:auto;display:block;margin-bottom:12px}
+.cam table{width:100%;border-collapse:collapse}
+.cam td{padding:7px 8px;border-top:1px solid #2c2c2c;vertical-align:top}
+.cam td:first-child{color:#9fe39f;white-space:nowrap;width:92px}
+.cam .cap{font-size:11.5px;color:#8a938a;margin-top:10px}
+.photo{max-width:640px;margin:0 auto;background:#f3ede4;padding:14px 14px 54px;box-shadow:0 30px 70px rgba(0,0,0,.7);position:relative;color:#3a2a26;transform:rotate(.6deg)}
+.photo svg{display:block;width:100%;height:auto}
+.photo .cap{position:absolute;left:16px;right:16px;bottom:14px;font-size:13px}
+.fb{max-width:560px;margin:0 auto;background:#fff;color:#1c1e21;border-radius:10px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.7);font-family:'Inter','Segoe UI',system-ui,sans-serif}
+.fb .h{display:flex;gap:10px;align-items:center;padding:12px 14px}
+.fb .av{width:40px;height:40px;border-radius:50%;background:#c9ccd1}
+.fb .h b{display:block;font-size:14px}.fb .h small{font-size:12px;color:#65676b}
+.fb p{margin:0;padding:0 14px 10px;font-size:14px}
+.fb svg{display:block;width:100%;height:auto}
+.hand{font-family:'Dancing Script',cursive;font-size:21px;line-height:1.5;color:#22305a}
+.ledger{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45}
+.ledger th,.ledger td{border:1px solid #9c8a6c;padding:6px 7px;text-align:left;vertical-align:top}
+.ledger th{background:rgba(0,0,0,.06)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #9c8a6c;font-size:11.5px}
+.cal div{min-height:68px;border:1px solid rgba(156,138,108,.5);padding:4px 5px;line-height:1.3}
+.cal .dn{font-weight:700}
+.cal .hw{font-family:'Dancing Script',cursive;font-size:15px;color:#22305a;line-height:1.15}
+.plan svg{width:100%;height:auto;display:block}
+.docact{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);font-size:13px;letter-spacing:.06em;background:rgba(12,4,8,.85);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#2a0a17;border-color:var(--gold);font-weight:700}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff;font:400 19px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* notebook */
+.radio{display:flex;gap:12px;padding:13px;border:1px solid var(--line);background:rgba(42,10,23,.75);margin-bottom:16px;font-size:13px;line-height:1.5}
+.radio .av{width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(145deg,#a3304f,#5a1229);border:2px solid var(--gold);display:grid;place-items:center;font:16px Anton,sans-serif}
+.radio b{display:block;font-size:11px;letter-spacing:.14em;color:var(--gold)}
+.pins{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.pin{text-align:left;font-size:12.5px;padding:8px 10px;background:rgba(236,224,200,.06);border-left:3px solid var(--gold);line-height:1.4}
+.empty{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+textarea{width:100%;min-height:150px;resize:vertical;background:rgba(236,224,200,.06);border:1px solid var(--line);color:var(--ink);font:14px/1.55 'IBM Plex Mono',monospace;padding:10px}
+.wide{width:100%;margin-top:10px}
+
+/* answer + overlays */
+.ov{position:fixed;inset:0;z-index:10;display:none;overflow:auto;background:radial-gradient(60% 70% at 50% 30%,#3a1520,#0a0306 80%)}
+.ov.on{display:block}
+.ovin{max-width:860px;margin:0 auto;padding:clamp(24px,6vh,70px) 20px 60px}
+.kick{font-size:12px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+.ov h2{font:400 clamp(30px,5vw,50px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:10px 0 12px;text-wrap:balance}
+.ov p.l{color:#d9ccbd;font-size:15px;line-height:1.65;max-width:680px}
+.field{margin:22px 0}
+.field label{display:block;font-size:12px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.time{display:flex;gap:10px;align-items:center}
+.time input{width:96px;height:86px;text-align:center;background:var(--paper);color:var(--type);border:0;font:400 54px Anton,Impact,sans-serif}
+.time span{font:400 50px Anton,sans-serif;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 14px;border:1px solid var(--line);font-size:13.5px;text-align:left;line-height:1.35}
+.opt.on{background:var(--gold);color:#2a0a17;border-color:var(--gold);font-weight:700}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ev{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:9px 11px;border:1px dashed rgba(240,195,122,.35);font-size:12.5px;line-height:1.35;min-height:44px}
+.ev.on{border-style:solid;border-color:var(--gold);background:rgba(240,195,122,.1)}
+.ev i{width:14px;height:14px;border:1.5px solid var(--gold);flex:none;margin-top:2px;font-style:normal;display:grid;place-items:center;font-size:10px}
+.ev.on i:after{content:"✓";color:var(--gold)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.fb2{margin-top:18px;padding:14px;border-left:3px solid var(--redb);background:rgba(179,32,47,.12);font-size:14px;line-height:1.55;display:none}
+.fb2.on{display:block}
+.hintbox{margin-top:12px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(240,195,122,.08);font-size:13.5px}
+.mapwrap svg{width:100%;height:auto;display:block;background:var(--paper);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.spot{cursor:pointer}
+.spot:hover .hit,.spot.on .hit{fill:rgba(179,32,47,.28);stroke:var(--red);stroke-width:2.5}
+.scene p{font-size:16px;line-height:1.8;color:#e6d9c8;opacity:0;transform:translateY(6px);animation:in .7s forwards;max-width:700px}
+.scene p.cap{font-size:12px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.scene blockquote{margin:16px 0;padding:14px 18px;border-left:3px solid var(--red);background:rgba(0,0,0,.25);font-style:italic;color:#f0e3d0;opacity:0;animation:in .7s forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.unlock{margin:18px 0;padding:14px;border:1px dashed var(--gold);font-size:13.5px;opacity:0;animation:in .7s forwards}
+.unlock b{color:var(--gold);display:block;font-size:11px;letter-spacing:.18em;margin-bottom:6px}
+.keyart{display:block;width:min(360px,80%);margin:10px auto 0;filter:drop-shadow(0 0 24px rgba(240,195,122,.45))}
+.tabs{display:none}
+
+@media(max-width:980px){
+  .cols{grid-template-columns:minmax(0,1fr);bottom:62px}
+  .panel{display:none}
+  .panel.show{display:block}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--line);background:#0b0508;z-index:4}
+  .tabs button{font-size:12px;letter-spacing:.06em;color:var(--muted);border-top:3px solid transparent}
+  .tabs button.on{color:var(--gold);border-top-color:var(--gold)}
+  .tabs button em{font-style:normal;background:var(--red);color:#fff;font-size:10px;padding:1px 5px;margin-left:4px}
+  .steps .step:not(.cur){display:none}
+  .topbar{gap:10px;padding:0 12px}
+  .topbar .t{font-size:15px}
+  #readP{padding:18px 10px 40px}
+  .paper{padding:26px 20px;font-size:13.5px}
+  .paper h2{font-size:20px}
+  .hdr{font-size:9.5px}
+  .seal{width:86px}
+  #title .wwrap{position:absolute;right:-12%;top:auto;bottom:-6%;transform:rotate(-7deg);width:78vw;opacity:.9}
+  #title .left{left:6%;right:6%;width:auto;top:6%}
+  .torn{padding:34px 26px 38px;margin:24px 0 30px}
+  .stamp{font-size:26px;right:14px}
+  .menu button{font-size:28px}
+  .meta{display:none}
+  .ev{font-size:12px;min-height:40px;padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){.scene p,.scene blockquote,.unlock{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<section class="view on grain" id="title">
+  <div class="lamp"></div>
+  <div class="wwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" class="watch">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c4"/><stop offset=".18" stop-color="#e2b866"/><stop offset=".38" stop-color="#9a6a2a"/>
+      <stop offset=".55" stop-color="#f6d99a"/><stop offset=".75" stop-color="#a87632"/><stop offset="1" stop-color="#4f3110"/>
+    </linearGradient>
+    <linearGradient id="goldR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe3a8"/><stop offset=".3" stop-color="#b8863c"/><stop offset=".6" stop-color="#ffeab5"/><stop offset="1" stop-color="#6a4417"/>
+    </linearGradient>
+    <radialGradient id="dial" cx="42%" cy="36%" r="75%">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f1e6cf"/><stop offset="1" stop-color="#cdb98f"/>
+    </radialGradient>
+    <radialGradient id="sub" cx="50%" cy="40%"><stop offset="0" stop-color="#efe3c8"/><stop offset="1" stop-color="#d4c29a"/></radialGradient>
+    <radialGradient id="shade" cx="50%" cy="50%" r="50%"><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3b2408" stop-opacity=".45"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="blued" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".5" stop-color="#2b4a9a"/><stop offset="1" stop-color="#0b1430"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#000" flood-opacity=".75"/></filter>
+    <pattern id="knurl" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b8873e"/><rect width="3" height="6" fill="#f3d595"/></pattern>
+    <clipPath id="face"><circle cx="260" cy="330" r="176"/></clipPath>
+  </defs>
+
+  <!-- chain -->
+  <g fill="none" stroke="url(#goldR)" stroke-width="5" opacity=".95">
+    <path d="M260 60 C 330 40, 390 10, 470 -10" stroke-dasharray="14 6"/>
+    <path d="M260 60 C 330 40, 390 10, 470 -10" stroke="#5a3a12" stroke-width="2" stroke-dasharray="4 16" stroke-dashoffset="5"/>
+  </g>
+
+  <g filter="url(#drop)">
+    <!-- bow -->
+    <ellipse cx="260" cy="66" rx="34" ry="30" fill="none" stroke="url(#gold)" stroke-width="10"/>
+    <ellipse cx="260" cy="66" rx="34" ry="30" fill="none" stroke="#fff3cc" stroke-opacity=".5" stroke-width="2"/>
+    <!-- pendant + crown (crown pulled out: gap) -->
+    <rect x="238" y="104" width="44" height="30" rx="8" fill="url(#gold)"/>
+    <rect x="232" y="84" width="56" height="18" rx="6" fill="url(#knurl)" stroke="#6a4417" stroke-width="1.5"/>
+    <rect x="248" y="100" width="24" height="10" fill="#4a2f0e"/>
+    <rect x="250" y="130" width="20" height="26" rx="4" fill="url(#goldR)"/>
+    <!-- case -->
+    <circle cx="260" cy="330" r="214" fill="url(#gold)"/>
+    <circle cx="260" cy="330" r="214" fill="none" stroke="#3d2509" stroke-width="2"/>
+    <circle cx="260" cy="330" r="200" fill="url(#goldR)"/>
+    <circle cx="260" cy="330" r="190" fill="url(#gold)"/>
+    <circle cx="260" cy="330" r="182" fill="#3a2408"/>
+  </g>
+  <!-- bezel coin edge -->
+  <circle cx="260" cy="330" r="207" fill="none" stroke="#fff0c0" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 3"/>
+
+  <!-- dial -->
+  <circle cx="260" cy="330" r="176" fill="url(#dial)"/>
+  <g clip-path="url(#face)">
+    <!-- guilloché rings -->
+    <g fill="none" stroke="#b9a274" stroke-opacity=".18">
+      <circle cx="260" cy="330" r="110"/><circle cx="260" cy="330" r="104"/><circle cx="260" cy="330" r="98"/><circle cx="260" cy="330" r="92"/><circle cx="260" cy="330" r="86"/><circle cx="260" cy="330" r="80"/>
+    </g>
+    <!-- minute track -->
+    <circle cx="260" cy="330" r="160" fill="none" stroke="#2b2116" stroke-width="1.2"/>
+    <circle cx="260" cy="330" r="150" fill="none" stroke="#2b2116" stroke-width="1"/>
+    <g id="ticks" stroke="#2b2116"><line x1="260.0" y1="182.0" x2="260.0" y2="168.0" stroke-width="3"/><line x1="275.8" y1="179.8" x2="276.9" y2="168.9" stroke-width="1"/><line x1="291.4" y1="182.3" x2="293.7" y2="171.5" stroke-width="1"/><line x1="306.7" y1="186.4" x2="310.1" y2="175.9" stroke-width="1"/><line x1="321.4" y1="192.1" x2="325.9" y2="182.0" stroke-width="1"/><line x1="334.0" y1="201.8" x2="341.0" y2="189.7" stroke-width="3"/><line x1="348.8" y1="207.8" x2="355.2" y2="198.9" stroke-width="1"/><line x1="361.0" y1="217.8" x2="368.4" y2="209.6" stroke-width="1"/><line x1="372.2" y1="229.0" x2="380.4" y2="221.6" stroke-width="1"/><line x1="382.2" y1="241.2" x2="391.1" y2="234.8" stroke-width="1"/><line x1="388.2" y1="256.0" x2="400.3" y2="249.0" stroke-width="3"/><line x1="397.9" y1="268.6" x2="408.0" y2="264.1" stroke-width="1"/><line x1="403.6" y1="283.3" x2="414.1" y2="279.9" stroke-width="1"/><line x1="407.7" y1="298.6" x2="418.5" y2="296.3" stroke-width="1"/><line x1="410.2" y1="314.2" x2="421.1" y2="313.1" stroke-width="1"/><line x1="408.0" y1="330.0" x2="422.0" y2="330.0" stroke-width="3"/><line x1="410.2" y1="345.8" x2="421.1" y2="346.9" stroke-width="1"/><line x1="407.7" y1="361.4" x2="418.5" y2="363.7" stroke-width="1"/><line x1="403.6" y1="376.7" x2="414.1" y2="380.1" stroke-width="1"/><line x1="397.9" y1="391.4" x2="408.0" y2="395.9" stroke-width="1"/><line x1="388.2" y1="404.0" x2="400.3" y2="411.0" stroke-width="3"/><line x1="382.2" y1="418.8" x2="391.1" y2="425.2" stroke-width="1"/><line x1="372.2" y1="431.0" x2="380.4" y2="438.4" stroke-width="1"/><line x1="361.0" y1="442.2" x2="368.4" y2="450.4" stroke-width="1"/><line x1="348.8" y1="452.2" x2="355.2" y2="461.1" stroke-width="1"/><line x1="334.0" y1="458.2" x2="341.0" y2="470.3" stroke-width="3"/><line x1="321.4" y1="467.9" x2="325.9" y2="478.0" stroke-width="1"/><line x1="306.7" y1="473.6" x2="310.1" y2="484.1" stroke-width="1"/><line x1="291.4" y1="477.7" x2="293.7" y2="488.5" stroke-width="1"/><line x1="275.8" y1="480.2" x2="276.9" y2="491.1" stroke-width="1"/><line x1="260.0" y1="478.0" x2="260.0" y2="492.0" stroke-width="3"/><line x1="244.2" y1="480.2" x2="243.1" y2="491.1" stroke-width="1"/><line x1="228.6" y1="477.7" x2="226.3" y2="488.5" stroke-width="1"/><line x1="213.3" y1="473.6" x2="209.9" y2="484.1" stroke-width="1"/><line x1="198.6" y1="467.9" x2="194.1" y2="478.0" stroke-width="1"/><line x1="186.0" y1="458.2" x2="179.0" y2="470.3" stroke-width="3"/><line x1="171.2" y1="452.2" x2="164.8" y2="461.1" stroke-width="1"/><line x1="159.0" y1="442.2" x2="151.6" y2="450.4" stroke-width="1"/><line x1="147.8" y1="431.0" x2="139.6" y2="438.4" stroke-width="1"/><line x1="137.8" y1="418.8" x2="128.9" y2="425.2" stroke-width="1"/><line x1="131.8" y1="404.0" x2="119.7" y2="411.0" stroke-width="3"/><line x1="122.1" y1="391.4" x2="112.0" y2="395.9" stroke-width="1"/><line x1="116.4" y1="376.7" x2="105.9" y2="380.1" stroke-width="1"/><line x1="112.3" y1="361.4" x2="101.5" y2="363.7" stroke-width="1"/><line x1="109.8" y1="345.8" x2="98.9" y2="346.9" stroke-width="1"/><line x1="112.0" y1="330.0" x2="98.0" y2="330.0" stroke-width="3"/><line x1="109.8" y1="314.2" x2="98.9" y2="313.1" stroke-width="1"/><line x1="112.3" y1="298.6" x2="101.5" y2="296.3" stroke-width="1"/><line x1="116.4" y1="283.3" x2="105.9" y2="279.9" stroke-width="1"/><line x1="122.1" y1="268.6" x2="112.0" y2="264.1" stroke-width="1"/><line x1="131.8" y1="256.0" x2="119.7" y2="249.0" stroke-width="3"/><line x1="137.8" y1="241.2" x2="128.9" y2="234.8" stroke-width="1"/><line x1="147.8" y1="229.0" x2="139.6" y2="221.6" stroke-width="1"/><line x1="159.0" y1="217.8" x2="151.6" y2="209.6" stroke-width="1"/><line x1="171.2" y1="207.8" x2="164.8" y2="198.9" stroke-width="1"/><line x1="186.0" y1="201.8" x2="179.0" y2="189.7" stroke-width="3"/><line x1="198.6" y1="192.1" x2="194.1" y2="182.0" stroke-width="1"/><line x1="213.3" y1="186.4" x2="209.9" y2="175.9" stroke-width="1"/><line x1="228.6" y1="182.3" x2="226.3" y2="171.5" stroke-width="1"/><line x1="244.2" y1="179.8" x2="243.1" y2="168.9" stroke-width="1"/></g>
+    <!-- numerals -->
+    <g id="nums" fill="#211a12" font-family="'Cormorant Garamond','Playfair Display',Georgia,serif" font-weight="700" font-size="26" text-anchor="middle" dominant-baseline="central"><text x="260.0" y="204.0">XII</text><text x="323.0" y="220.9">I</text><text x="369.1" y="267.0">II</text><text x="386.0" y="330.0">III</text><text x="369.1" y="393.0">IIII</text><text x="323.0" y="439.1">V</text><text x="197.0" y="439.1">VII</text><text x="150.9" y="393.0">VIII</text><text x="134.0" y="330.0">IX</text><text x="150.9" y="267.0">X</text><text x="197.0" y="220.9">XI</text></g>
+    <!-- sub seconds -->
+    <circle cx="260" cy="420" r="38" fill="url(#sub)" stroke="#2b2116" stroke-width="1"/>
+    <g id="subticks" stroke="#2b2116"><line x1="260.0" y1="390.0" x2="260.0" y2="384.0" stroke-width="1"/><line x1="275.0" y1="394.0" x2="278.0" y2="388.8" stroke-width="1"/><line x1="286.0" y1="405.0" x2="291.2" y2="402.0" stroke-width="1"/><line x1="290.0" y1="420.0" x2="296.0" y2="420.0" stroke-width="1"/><line x1="286.0" y1="435.0" x2="291.2" y2="438.0" stroke-width="1"/><line x1="275.0" y1="446.0" x2="278.0" y2="451.2" stroke-width="1"/><line x1="260.0" y1="450.0" x2="260.0" y2="456.0" stroke-width="1"/><line x1="245.0" y1="446.0" x2="242.0" y2="451.2" stroke-width="1"/><line x1="234.0" y1="435.0" x2="228.8" y2="438.0" stroke-width="1"/><line x1="230.0" y1="420.0" x2="224.0" y2="420.0" stroke-width="1"/><line x1="234.0" y1="405.0" x2="228.8" y2="402.0" stroke-width="1"/><line x1="245.0" y1="394.0" x2="242.0" y2="388.8" stroke-width="1"/></g>
+    <line x1="260" y1="420" x2="276" y2="390" stroke="#1b130c" stroke-width="2"/>
+    <circle cx="260" cy="420" r="3" fill="#1b130c"/>
+    <text x="260" y="268" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="15" letter-spacing="3" fill="#3a2c1c">VĨNH PHÁT</text>
+    <text x="260" y="286" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="10" letter-spacing="2" fill="#6a5636">· 1972 ·</text>
+    <circle cx="260" cy="330" r="176" fill="url(#shade)"/>
+  </g>
+
+  <!-- hands: 9:10 (hour ~ 275deg, minute 60deg) -->
+  <g transform="rotate(275 260 330)">
+    <path d="M260 345 L254 330 L256 262 C 248 254, 248 240, 260 232 C 272 240, 272 254, 264 262 L266 330 Z" fill="url(#blued)"/>
+    <circle cx="260" cy="247" r="7" fill="url(#dial)"/>
+  </g>
+  <g transform="rotate(60 260 330)">
+    <path d="M260 352 L255 330 L257 200 C 252 194, 252 186, 260 180 C 268 186, 268 194, 263 200 L265 330 Z" fill="url(#blued)"/>
+    <circle cx="260" cy="190" r="4.5" fill="url(#dial)"/>
+    <path d="M258 180 L260 158 L262 180 Z" fill="#0d1a3a"/>
+  </g>
+  <circle cx="260" cy="330" r="10" fill="url(#gold)"/>
+  <circle cx="260" cy="330" r="4" fill="#3a2408"/>
+
+  <!-- glass, highlight, cracks -->
+  <g clip-path="url(#face)">
+    <ellipse cx="200" cy="230" rx="170" ry="110" fill="url(#glass)" transform="rotate(-30 200 230)"/>
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#000" stroke-opacity=".28" stroke-width="2.4" filter="url(#soft)" transform="translate(2 3)">
+        <path d="M318 248 L356 196 L380 150 M318 248 L384 262 L440 300 M318 248 L296 320 L266 392 L238 470 M318 248 L246 226 L170 246 L100 236 M318 248 L340 330 L392 372 L430 440"/>
+      </g>
+      <g stroke="#fff" stroke-opacity=".9" stroke-width="1.4">
+        <path d="M318 248 L356 196 L380 150 M318 248 L384 262 L440 300 M318 248 L296 320 L266 392 L238 470 M318 248 L246 226 L170 246 L100 236 M318 248 L340 330 L392 372 L430 440"/>
+        <path d="M356 196 L330 186 M384 262 L392 292 M296 320 L262 312 M246 226 L236 196 M340 330 L312 352 M266 392 L292 410 M170 246 L176 276"/>
+        <path d="M318 248 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0" stroke-opacity=".6"/>
+      </g>
+    </g>
+  </g>
+  <circle cx="260" cy="330" r="178" fill="none" stroke="#fff6da" stroke-opacity=".35" stroke-width="2"/>
+</svg></div>
+  <div class="left">
+    <div class="brand cond"><i></i>HỒ SƠ</div>
+    <div class="torn"><div class="stamp">03</div><h1 class="cond">Chiếc đồng hồ<br>dừng lúc 9 giờ 10</h1></div>
+    <nav class="menu">
+      <button class="on" id="goStart">Bắt đầu điều tra</button>
+      <button id="goHelp">Hướng dẫn chơi</button>
+      <button id="goReset" hidden>Điều tra lại từ đầu</button>
+      <button onclick="navTo('../index.html')">Về hộp quà</button>
+    </nav>
+    <div class="sub">Ngăn 12 · khoảng 45–60 phút</div>
+  </div>
+  <div class="meta">Tổ điều tra hình sự · Công an thị trấn Vĩnh Lạc (hư cấu)</div>
+</section>
+
+<!-- DESK -->
+<section class="view grain" id="desk">
+  <div class="topbar">
+    <button class="home" id="toTitle" aria-label="Về màn hình chính"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t cond">Vụ án tiệm đồng hồ Vĩnh Phát<small>Hồ sơ 03 · đêm 14/12</small></div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="cols">
+    <aside class="panel show" id="docsP"></aside>
+    <main class="panel show" id="readP"></main>
+    <aside class="panel show" id="noteP">
+      <div class="radio"><div class="av">A</div><div><b>ĐỘI TRƯỞNG ANH · BỘ ĐÀM</b><span id="radio"></span></div></div>
+      <button class="btn red wide" id="openAns">Nộp kết luận</button>
+      <button class="btn wide" id="hintBtn">Xin gợi ý</button>
+      <div id="hints"></div>
+      <div class="grp" style="margin-top:22px">Tài liệu đã ghim</div>
+      <div class="pins" id="pins"></div>
+      <div class="grp">Sổ tay của em</div>
+      <textarea id="notes" placeholder="Ghi lại mốc giờ, mâu thuẫn, nghi vấn…"></textarea>
+    </aside>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-p="docsP">Tài liệu</button>
+    <button data-p="readP" class="on">Đang đọc</button>
+    <button data-p="noteP">Sổ tay</button>
+    <button data-p="ans">Kết luận</button>
+  </nav>
+</section>
+
+<div class="ov" id="ansOv"><div class="ovin" id="ansIn"></div></div>
+<div class="ov" id="sceneOv"><div class="ovin scene" id="sceneIn"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------------- shared bits ---------------- */
+const HDR = `<div class="hdr"><div>Công an huyện Hòa Lạc<br>Công an thị trấn Vĩnh Lạc<br>—————</div><div>Cộng hòa xã hội chủ nghĩa Việt Nam<br>Độc lập – Tự do – Hạnh phúc<br>—————</div></div>`;
+const SEAL = (r, b) => `<svg class="seal" style="right:${r}px;bottom:${b}px" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#b3202f" stroke-width="4"/><circle cx="60" cy="60" r="40" fill="none" stroke="#b3202f" stroke-width="2"/><path id="sa" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0" fill="none"/><text font-size="9.5" fill="#b3202f" font-family="IBM Plex Mono,monospace" font-weight="700" letter-spacing="1"><textPath href="#sa">CÔNG AN THỊ TRẤN VĨNH LẠC • HƯ CẤU •</textPath></text><path d="M60 40l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#b3202f"/></svg>`;
+const police = (title, no, body, signer) => `<div class="paper tilt">${HDR}<h2>${title}</h2><div class="no">${no}</div>${body}<div class="sig">${signer || 'Điều tra viên<br><br><i>(đã ký)</i><br>Phạm Văn Lộc'}</div>${SEAL(60, 36)}</div>`;
+const statement = (name, info, time, lines) => police('Biên bản ghi lời khai', time, `<p><b>Người khai:</b> ${name}</p><p><b>Thông tin:</b> ${info}</p>${lines.map(l => `<p>${l}</p>`).join('')}<p><i>Biên bản đã đọc lại cho người khai nghe, người khai đồng ý và ký tên.</i></p>`);
+
+function shopPlan(interactive) {
+  const clocks = [[150, 46], [220, 46], [290, 46], [360, 46], [430, 46], [592, 120], [592, 190], [592, 260], [592, 330]];
+  const spot = (id, inner, label) => interactive ? `<g class="spot" data-id="${id}" role="button" tabindex="0" aria-label="${label}">${inner}</g>` : inner;
+  const c = clocks.map(([x, y], i) => spot('c' + (i + 1), `<circle class="hit" cx="${x}" cy="${y}" r="17" fill="#f7efdc" stroke="#3a2c22" stroke-width="2"/><text x="${x}" y="${y + 4}" font-size="12" text-anchor="middle" font-weight="700" fill="#3a2c22">#${i + 1}</text>`, 'Đồng hồ số ' + (i + 1))).join('');
+  return `<svg viewBox="0 0 640 450" font-family="IBM Plex Mono,monospace" fill="#3a2c22">
+  <rect x="20" y="20" width="600" height="380" fill="#efe5cf" stroke="#3a2c22" stroke-width="6"/>
+  <rect x="230" y="396" width="180" height="10" fill="#efe5cf"/><line x1="230" y1="400" x2="410" y2="400" stroke="#3a2c22" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="320" y="428" font-size="12" text-anchor="middle">CỬA CUỐN → ĐƯỜNG TRẦN PHÚ (CAM01 đối diện)</text>
+  <rect x="500" y="14" width="64" height="12" fill="#efe5cf"/><path d="M500 20 A60 60 0 0 1 560 76" fill="none" stroke="#3a2c22" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="600" y="11" font-size="10.5" text-anchor="end" font-weight="700">CỬA SAU → hẻm 27 (CAM02) → lối ra đường Hồ Sen</text>
+  ${spot('safe', `<rect class="hit" x="34" y="34" width="70" height="62" fill="#cfc2a6" stroke="#3a2c22" stroke-width="2"/><text x="69" y="70" font-size="12" text-anchor="middle" font-weight="700">KÉT SẮT</text>`, 'Két sắt')}
+  ${spot('cab', `<rect class="hit" x="30" y="140" width="52" height="170" fill="#e2d4b6" stroke="#3a2c22" stroke-width="2"/><text x="56" y="225" font-size="11" text-anchor="middle" transform="rotate(-90 56 225)">TỦ HỘP NHẠC (12)</text>`, 'Tủ hộp nhạc')}
+  ${spot('bench', `<rect class="hit" x="190" y="170" width="200" height="62" fill="#d8c7a4" stroke="#3a2c22" stroke-width="2"/><text x="290" y="206" font-size="12" text-anchor="middle" font-weight="700">BÀN LÀM VIỆC</text>`, 'Bàn làm việc')}
+  <path d="M214 246 q10 -8 22 -2 l46 4 q12 2 10 12 l-30 4 l-10 20 l-10 -2 l4 -18 l-26 -4 q-12 -4 -6 -14z" fill="none" stroke="#b3202f" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="300" y="262" font-size="10.5" fill="#b3202f">vị trí nạn nhân</text>
+  <circle cx="356" cy="222" r="9" fill="#b3202f"/><text x="356" y="226" font-size="9" text-anchor="middle" fill="#fff">07</text>
+  ${spot('counter', `<rect class="hit" x="60" y="330" width="150" height="40" fill="#d8c7a4" stroke="#3a2c22" stroke-width="2"/><text x="135" y="355" font-size="12" text-anchor="middle">QUẦY</text>`, 'Quầy')}
+  ${spot('trash', `<rect class="hit" x="452" y="40" width="34" height="34" rx="4" fill="#cfc2a6" stroke="#3a2c22" stroke-width="2"/><text x="469" y="90" font-size="10" text-anchor="middle">rác</text>`, 'Thùng rác')}
+  ${spot('door', `<rect class="hit" x="500" y="28" width="62" height="40" fill="rgba(0,0,0,0)" stroke="none"/>`, 'Khu cửa sau')}
+  <rect x="420" y="300" width="110" height="60" fill="none" stroke="#3a2c22" stroke-width="1.5"/><text x="475" y="334" font-size="11" text-anchor="middle">bàn trà</text>
+  ${c}
+  <text x="300" y="122" font-size="10.5" text-anchor="middle">đồng hồ khách gửi sửa: #1–#5 tường trong, #6–#9 tường phải</text>
+  </svg>`;
+}
+
+/* ---------------- illustrations ---------------- */
+const CAM2 = `<svg viewBox="0 0 640 300"><rect width="640" height="300" fill="#1a1a1a"/><path d="M0 300 L250 120 L390 120 L640 300Z" fill="#262423"/><rect x="250" y="40" width="140" height="80" fill="#1f1d1c"/><rect x="455" y="160" width="18" height="110" fill="#2e2b29"/><rect x="380" y="70" width="60" height="120" fill="#33302c" stroke="#4a4540"/><text x="410" y="64" font-size="10" fill="#777" text-anchor="middle" font-family="monospace">cửa sau 27</text><g fill="#0b0a0a"><path d="M300 270 l-10 -80 l14 -40 l22 4 l8 40 l-6 76z"/><circle cx="312" cy="138" r="14"/><rect x="298" y="122" width="28" height="7"/></g><g><rect x="40" y="210" width="80" height="40" rx="10" fill="#5a1515"/><circle cx="52" cy="254" r="12" fill="#111"/><circle cx="110" cy="254" r="12" fill="#111"/></g><text x="12" y="22" fill="#e8e0d0" font-size="14" font-family="monospace">CAM02  14-12-2026  20:52:17</text><text x="628" y="290" fill="#e8e0d0" font-size="11" text-anchor="end" font-family="monospace">TẠP HÓA THU CÚC</text></svg>`;
+const FBPIC = `<svg viewBox="0 0 560 320"><rect width="560" height="320" fill="#3b2b1f"/><rect y="200" width="560" height="120" fill="#5b3e26"/><ellipse cx="280" cy="230" rx="230" ry="46" fill="#8a6a45"/><g fill="#2a1d14">${[90, 170, 250, 330, 410, 480].map((x, i) => `<circle cx="${x}" cy="${130 - (i % 2) * 10}" r="24"/><rect x="${x - 30}" y="${150 - (i % 2) * 10}" width="60" height="70" rx="20"/>`).join('')}</g><g fill="#d9a441" opacity=".9">${[140, 220, 300, 380].map(x => `<rect x="${x}" y="200" width="14" height="30" rx="3"/>`).join('')}</g><circle cx="470" cy="50" r="30" fill="#ffd27a" opacity=".5"/><text x="12" y="306" fill="#fff" font-size="13" font-family="Inter,sans-serif" opacity=".85">Quán nhậu Bờ Hồ</text></svg>`;
+const CLIP = `<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#d9d2c4"/><rect x="40" y="290" width="170" height="16" fill="#fff" stroke="#999"/><g stroke="#000" stroke-width="1">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<line x1="${40 + i * 20}" y1="290" x2="${40 + i * 20}" y2="${i % 5 ? 298 : 306}"/>`).join('')}</g><text x="40" y="324" font-size="12" font-family="monospace">0       5 cm</text><g transform="translate(300 160) rotate(-12)"><path d="M-170 -10 C-150 -60,-60 -70,0 -40 C60 -70,150 -60,170 -10 C150 0,60 -20,0 4 C-60 -20,-150 0,-170 -10Z" fill="#7a1022"/><path d="M-170 -10 C-150 -60,-60 -70,0 -40" fill="none" stroke="#b33a4f" stroke-width="5" opacity=".6"/>${[-150, -120, -90, -60, -30, 30, 60, 90, 120, 150].map((x, i) => i === 2 ? `<path d="M${x} -6 l6 22 l6 -4 z" fill="#7a1022"/>` : `<path d="M${x} -6 q4 50 14 70 q4 -26 -2 -70z" fill="#6a0d1c"/>`).join('')}<rect x="-14" y="-30" width="28" height="22" rx="6" fill="#3b0710"/></g><circle cx="410" cy="60" r="20" fill="#b3202f"/><text x="410" y="66" font-size="16" fill="#fff" text-anchor="middle" font-family="monospace">07</text></svg>`;
+const TET = `<svg viewBox="0 0 600 380"><rect width="600" height="380" fill="#a3242b"/><rect y="260" width="600" height="120" fill="#7a1a1f"/><g fill="#f2c14e">${[60, 140, 470, 540].map(x => `<circle cx="${x}" cy="60" r="22"/><rect x="${x - 2}" y="82" width="4" height="40"/>`).join('')}</g><g fill="#f6e2b0" opacity=".2"><circle cx="300" cy="70" r="60"/></g><g fill="#2b1612"><circle cx="150" cy="150" r="34"/><rect x="104" y="184" width="92" height="140" rx="30"/><circle cx="250" cy="146" r="38"/><rect x="200" y="184" width="100" height="150" rx="30"/><circle cx="350" cy="152" r="34"/><rect x="306" y="186" width="90" height="140" rx="30"/><circle cx="440" cy="200" r="26"/><rect x="408" y="226" width="64" height="100" rx="22"/></g><path d="M322 128 C330 116,358 114,370 126 C360 124,346 128,334 136Z" fill="#7a1022" stroke="#b33a4f" stroke-width="1.5"/><text x="150" y="350" fill="#f6e2b0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">Huy</text><text x="250" y="352" fill="#f6e2b0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">ông Phát</text><text x="350" y="350" fill="#f6e2b0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">Ngọc</text><text x="440" y="350" fill="#f6e2b0" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">bé Khang</text></svg>`;
+const HEARTKEY = `<svg class="keyart" viewBox="0 0 360 140"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".35" stop-color="#d6a24e"/><stop offset=".6" stop-color="#f6d99a"/><stop offset="1" stop-color="#7a4f1c"/></linearGradient></defs><path d="M70 104 C 20 70, 10 34, 40 22 C 58 15, 70 28, 70 38 C 70 28, 82 15, 100 22 C 130 34, 120 70, 70 104Z" fill="none" stroke="url(#kg)" stroke-width="12" stroke-linejoin="round"/><rect x="112" y="52" width="210" height="16" rx="6" fill="url(#kg)"/><rect x="268" y="66" width="14" height="30" rx="3" fill="url(#kg)"/><rect x="292" y="66" width="12" height="22" rx="3" fill="url(#kg)"/><rect x="310" y="66" width="12" height="34" rx="3" fill="url(#kg)"/><circle cx="70" cy="52" r="6" fill="#b3202f"/></svg>`;
+
+/* ---------------- documents ---------------- */
+// phase: 0 from start, 2 after step 2, 3 after step 3
+const DOCS = [
+ { id: 'D0', g: 'Chỉ đạo', t: 'Phiếu giao nhiệm vụ', ph: 0, html: () => police('Phiếu giao nhiệm vụ điều tra', 'Số: 03/PGNV · 22:30 ngày 14/12/2026', `
+<p><b>Gửi:</b> Điều tra viên trực ban.</p>
+<p>Lúc 21:42 ngày 14/12/2026, bà Đặng Thu Cúc báo tin phát hiện ông <b>Lâm Vĩnh Phát</b> (68 tuổi), chủ tiệm sửa đồng hồ Vĩnh Phát, số 27 đường Trần Phú, tử vong trong tiệm. Két sắt bị mở. Theo người nhà, mất <b>01 chiếc chìa khóa đồng hình trái tim</b>, chìa của chiếc hộp nhạc cổ mà nạn nhân giữ nhiều năm.</p>
+<p><b>Nhiệm vụ của đồng chí:</b></p>
+<p>1. Xác định chính xác thời điểm nạn nhân tử vong.<br>2. Làm rõ người đã đến tiệm sau thời điểm đó.<br>3. Xác định hung thủ và động cơ.<br>4. Thu hồi chiếc chìa khóa.</p>
+<p>Mỗi kết luận phải kèm tài liệu chứng minh. Hồ sơ bổ sung sẽ được chuyển tới khi đồng chí hoàn thành từng phần.</p>`, 'Đội trưởng<br><br><i>(đã ký)</i><br>Lâm Anh') },
+ { id: 'D1', g: 'Hiện trường', t: 'Biên bản khám nghiệm hiện trường', ph: 0, html: () => police('Biên bản khám nghiệm hiện trường', 'Số: 211/BB-KNHT · Bắt đầu 22:10 ngày 14/12/2026', `
+<p><b>Địa điểm:</b> tiệm sửa đồng hồ Vĩnh Phát, số 27 Trần Phú, khu phố 3, thị trấn Vĩnh Lạc. Nhà một tầng, mặt tiền là cửa cuốn, phía sau có cửa gỗ thông ra hẻm 27; từ hẻm có lối đi bộ thông ra đường Hồ Sen.</p>
+<p><b>Cửa cuốn mặt tiền:</b> đóng, khóa bên trong.<br><b>Cửa sau:</b> khép hờ, không khóa. Then cài phía trong ở trạng thái mở. Không có dấu hiệu cạy phá.</p>
+<p><b>Nạn nhân:</b> nằm ngửa cạnh bàn làm việc, đầu hướng về phía két sắt. Cạnh bàn có vết máu.</p>
+<p><b>Két sắt</b> (khóa số 6 chữ số): đang mở, không có dấu hiệu cạy phá. Bên trong còn 41.500.000 đồng tiền mặt, giấy chứng nhận quyền sử dụng đất và 02 nhẫn vàng. Theo người nhà, mất 01 chìa khóa đồng hình trái tim, dài khoảng 6 cm.</p>
+<p><b>Bàn trà:</b> 02 tách trà đã nguội, ấm trà còn khoảng nửa.</p>
+<p><b>Vật chứng 07:</b> dưới gầm bàn làm việc có 01 kẹp tóc càng cua bằng nhựa màu đỏ đô, gãy 01 răng.</p>
+<p><b>Tủ kính hộp nhạc:</b> cửa tủ đóng, bên trong 12 hộp nhạc, một số hộp bị xê dịch khỏi vị trí cũ.</p>
+<p><b>Đồng hồ khách gửi sửa:</b> treo tường, đánh số từ #1 đến #9. Tám chiếc đang chạy đúng giờ. <span>Riêng chiếc #7 (đồng hồ quả lắc, treo tường bên phải) không chạy, kim chỉ 8 giờ 44 phút.</span></p>`) },
+ { id: 'D2', g: 'Hiện trường', t: 'Sơ đồ tiệm', ph: 0, html: () => `<div class="paper plan">${HDR}<h2>Sơ đồ hiện trường</h2><div class="no">Kèm theo biên bản số 211/BB-KNHT · không theo tỉ lệ</div>${shopPlan(false)}<p style="font-size:12px;margin-top:10px">● 07: vị trí vật chứng 07 (kẹp tóc). Nét đứt đỏ: vị trí nạn nhân.</p></div>` },
+ { id: 'D3', g: 'Hiện trường', t: 'Kết luận pháp y sơ bộ', ph: 0, html: () => police('Kết luận giám định pháp y sơ bộ', 'Số: 117/KL-PY · Ngày 15/12/2026', `
+<p><b>Nạn nhân:</b> Lâm Vĩnh Phát, sinh năm 1958, chủ tiệm sửa đồng hồ Vĩnh Phát. Góa vợ từ năm 2011, sống một mình tại tiệm.</p>
+<p><b>Nguyên nhân tử vong:</b> chấn thương vùng chẩm do va đập với cạnh bàn làm việc bằng gỗ. Vết bầm ở hai cánh tay trên phù hợp với việc bị xô mạnh. Không phát hiện vết thương do hung khí.</p>
+<p><b>Thời gian tử vong ước tính:</b> trong khoảng từ 20:00 đến 22:00 ngày 14/12.</p>
+<p><b>Vật chứng 04:</b> đồng hồ cơ đeo tay hiệu Orient trên cổ tay trái nạn nhân, mặt kính vỡ, kim dừng ở 21 giờ 10 phút. Núm vặn đang ở nấc kéo ra hoàn toàn (vị trí chỉnh giờ). Bộ máy còn nguyên vẹn, dây cót còn khoảng 70%.</p>
+<p><b>Ghi chú của giám định viên:</b> bộ máy không hư hỏng do va đập. Với dòng đồng hồ này, máy chỉ ngừng chạy khi núm vặn được kéo ra để chỉnh giờ. Đề nghị điều tra viên làm rõ lý do đồng hồ ngừng chạy.</p>`, 'Giám định viên<br><br><i>(đã ký)</i><br>Trần Đức Minh') },
+ { id: 'D4', g: 'Lời khai', t: 'Lâm Quốc Huy · con trai', ph: 0, html: () => statement('Lâm Quốc Huy', 'sinh năm 1986, con trai duy nhất của nạn nhân, kinh doanh tự do.', 'Lúc 08:30 ngày 15/12/2026', [
+  'Tối 14/12, khoảng 20:15, vợ tôi là Nguyễn Thị Bích Ngọc chở tôi bằng xe Vision ra quán nhậu Bờ Hồ gặp bạn bè. Vợ tôi nói đi chợ đêm mua đồ rồi tới giờ thì đón thằng Khang, con trai tôi, ở trung tâm tiếng Anh. Tôi ngồi quán tới gần 22 giờ thì nghe điện thoại báo tin.',
+  'Tôi có nợ một số tiền. Đúng là tôi có nói với ba bán tiệm để trả nợ, ba không chịu. Hôm 12/12 hai cha con có lớn tiếng. Nhưng tôi không bao giờ làm hại ba tôi.',
+  'Thằng Tâm theo ba học nghề 6 năm nay, ba quý nó như con. Nó hay mặc cái áo khoác kaki xanh rêu, đi chiếc Wave màu đỏ.',
+  'Vợ tôi làm sổ sách cho tiệm từ năm 2015. Ba dạy nó nhiều thứ, cả tháo lắp, chỉnh đồng hồ. Cái chìa khóa trái tim là chìa hộp nhạc của mẹ tôi, ba không cho ai đụng vào. Mã két thì ba đổi hoài, tôi không biết.'
+ ]) },
+ { id: 'D5', g: 'Lời khai', t: 'Võ Minh Tâm · học việc', ph: 0, html: () => statement('Võ Minh Tâm', 'sinh năm 2002, thợ học việc tại tiệm từ năm 2020.', 'Lúc 09:40 ngày 15/12/2026', [
+  'Chiều 14/12 tôi làm tới 18:00 thì về. Lúc đó ông Phát vẫn khỏe. Ông còn nhắn sáng mai 8 giờ mở tiệm sớm vì ông có việc quan trọng.',
+  'Khoảng 19:00 tôi ra quán cà phê Gác Nhỏ ngồi một mình tới khuya. Tôi không quay lại tiệm.',
+  'Tôi có chìa khóa cửa cuốn nhưng không có chìa cửa sau. Sau 8 giờ tối ông luôn cài then cửa sau, ai muốn vào phải gọi ông ra mở.',
+  'Tôi không biết gì về chiếc chìa khóa trái tim.'
+ ]) },
+ { id: 'D6', g: 'Lời khai', t: 'Đặng Thu Cúc · hàng xóm', ph: 0, html: () => statement('Đặng Thu Cúc', 'sinh năm 1965, chủ tạp hóa Thu Cúc, số 29 Trần Phú, sát vách tiệm.', 'Lúc 23:05 ngày 14/12/2026', [
+  'Khoảng 20:40, lúc tôi đang chốt sổ máy tính tiền thì nghe bên tiệm ông Phát có tiếng đổ rầm, như bàn ghế ngã.',
+  'Chốt ca xong, tôi qua gõ cửa cuốn gọi "Ông Phát ơi" mấy lần, không ai trả lời. Tôi tưởng ông làm rớt đồ nên về. Ít phút sau tôi nghe tiếng xe tay ga đề nổ ở lối đi phía sau, chỗ ra đường Hồ Sen.',
+  'Tối đó ông Bảo, người mua đồ cổ, có tới tiệm, ở chừng hai chục phút.',
+  'Tôi với ông Phát có chuyện lối đi chung trong hẻm, ông muốn xây lại cổng, tôi không chịu. Nhưng mấy chục năm hàng xóm, tôi đâu có thù oán gì.',
+  'Khoảng 21:38 tôi xách rác ra hẻm thì thấy cửa sau tiệm hé mở, đèn còn sáng. Tôi vô thì thấy ông nằm dưới đất, tôi gọi 113.'
+ ]) },
+ { id: 'D7', g: 'Lời khai', t: 'Kha Bảo · nhà sưu tầm', ph: 0, html: () => statement('Kha Bảo', 'sinh năm 1971, nhà sưu tầm đồ cổ, thường trú TP. Hồ Chí Minh, lưu trú tại khách sạn Đồi Thông.', 'Lúc 10:15 ngày 15/12/2026', [
+  'Tôi biết ông Phát có một hộp nhạc Thụy Sĩ cổ của vợ ông. Tôi trả 300 triệu, ông không bán.',
+  'Tối 14/12 tôi tới tiệm lúc 20:05 để trả giá lần cuối. Ông pha trà, nói chuyện được một lúc thì ông nhìn điện thoại, rồi bảo tôi về vì "người nhà sắp ghé lấy sổ sách".',
+  'Ông còn nói hộp nhạc đó đựng "thứ quý hơn tiền", sáng mai ông phải mang nó đi lo giấy tờ.',
+  'Tôi ra về lúc 20:25 và gọi Grab về khách sạn. Tôi không quay lại.'
+ ]) },
+ { id: 'D8', g: 'Vật chứng', t: 'Hóa đơn chốt ca Tạp hóa Thu Cúc', ph: 0, html: () => `<div class="receipt"><div class="c"><b>TẠP HÓA THU CÚC</b><br>29 Trần Phú – Vĩnh Lạc<br>ĐT: 0263 3xx xxx</div><hr><div class="c"><b>BÁO CÁO CUỐI CA (Z)</b></div><div class="r"><span>Ngày</span><span>14/12/2026</span></div><div class="r"><span>Giờ in</span><span>20:41:07</span></div><div class="r"><span>Thu ngân</span><span>CÚC</span></div><hr><div class="r"><span>Số hóa đơn</span><span>37</span></div><div class="r"><span>Tiền mặt</span><span>2.415.000</span></div><div class="r"><span>Chuyển khoản</span><span>450.000</span></div><div class="r"><b>Tổng doanh thu</b><b>2.865.000</b></div><hr><div class="c">*** KẾT THÚC CA ***</div></div>` },
+ { id: 'D9', g: 'Vật chứng', t: 'Camera CAM01 · mặt đường', ph: 0, html: () => `<div class="cam"><b>TRÍCH XUẤT CAMERA CAM01</b> · camera nhà số 29, quay ra đường Trần Phú, thấy rõ cửa cuốn tiệm số 27.<table>
+<tr><td>19:58:10</td><td>Cửa cuốn tiệm 27 được kéo xuống còn một nửa.</td></tr>
+<tr><td>20:05:32</td><td>Nam khoảng 55 tuổi, áo sơ mi trắng, cúi người vào tiệm qua cửa cuốn.</td></tr>
+<tr><td>20:25:48</td><td>Cùng người đàn ông trên đi ra.</td></tr>
+<tr><td>20:26:30</td><td>Cửa cuốn tiệm 27 được kéo xuống hết, khóa từ bên trong.</td></tr>
+<tr><td>20:28:05</td><td>Người đàn ông lên xe ô tô 4 chỗ màu trắng, rời đi.</td></tr>
+<tr><td>20:43:12</td><td>Bà Cúc đứng trước cửa cuốn tiệm 27, gõ cửa, đứng khoảng 1 phút rồi quay về.</td></tr>
+<tr><td>20:44 – 21:55</td><td>Không ghi nhận người vào hoặc ra cửa trước tiệm 27.</td></tr>
+<tr><td>21:56:20</td><td>Xe công an tới.</td></tr></table><div class="cap">Giờ camera đã được đối chiếu với giờ chuẩn, sai số dưới 10 giây.</div></div>` },
+ { id: 'D10', g: 'Vật chứng', t: 'Camera CAM02 · đầu hẻm 27', ph: 0, html: () => `<div class="cam">${CAM2}<b>TRÍCH XUẤT CAMERA CAM02</b> · camera nhà số 29, quay vào hẻm 27, thấy đoạn hẻm từ đầu hẻm tới cửa sau tiệm 27.<table>
+<tr><td>19:00 – 20:52</td><td>Không ghi nhận người ra vào hẻm.</td></tr>
+<tr><td>20:52:17</td><td>Nam, áo khoác kaki màu xanh rêu, đội nón kết, dựng xe Wave màu đỏ ở đầu hẻm, đi bộ vào hướng cửa sau tiệm 27.</td></tr>
+<tr><td>20:55:40</td><td>Cùng người trên chạy ra, lên xe Wave đỏ rời đi rất nhanh.</td></tr>
+<tr><td>21:38:02</td><td>Bà Cúc xách túi rác vào hẻm.</td></tr></table>
+<div class="cap">Lưu ý: cuối hẻm có lối đi bộ thông ra đường Hồ Sen. Đoạn lối đi này và đường Hồ Sen <b>không có camera</b>.</div></div>` },
+ { id: 'D11', g: 'Vật chứng', t: 'Hóa đơn quán cà phê Gác Nhỏ', ph: 0, html: () => `<div class="receipt"><div class="c"><b>GÁC NHỎ COFFEE</b><br>12 Lê Lợi – Vĩnh Lạc</div><hr><div class="r"><span>Bàn</span><span>04</span></div><div class="r"><span>Ngày</span><span>14/12/2026</span></div><div class="r"><span>Giờ vào</span><span>21:02</span></div><div class="r"><span>Giờ ra</span><span>23:15</span></div><hr><div class="r"><span>Bạc xỉu</span><span>25.000</span></div><div class="r"><span>Nước suối</span><span>10.000</span></div><div class="r"><span>Hướng dương</span><span>15.000</span></div><hr><div class="r"><b>Tổng</b><b>50.000</b></div><div class="c" style="margin-top:8px">Thu ngân: Linh<br>Cảm ơn quý khách!</div></div>` },
+ { id: 'D12', g: 'Vật chứng', t: 'Biên nhận Grab của Kha Bảo', ph: 0, html: () => `<div class="receipt"><div class="c"><b>Biên nhận chuyến đi</b><br>GrabCar 4 chỗ</div><hr><div class="r"><span>Khách</span><span>Kha Bảo</span></div><div class="r"><span>Ngày</span><span>14/12/2026</span></div><hr><div class="r"><span>Đón 20:28</span><span>27 Trần Phú</span></div><div class="r"><span>Trả 20:52</span><span>KS Đồi Thông</span></div><div class="r"><span>Quãng đường</span><span>9,4 km</span></div><hr><div class="r"><b>Tổng cộng</b><b>68.000đ</b></div><div class="c" style="margin-top:8px">Tài xế: Nguyễn Văn T. · 49A-xxx.xx<br>(Tài xế xác nhận chở đúng 1 khách nam)</div></div>` },
+ { id: 'D13', g: 'Vật chứng', t: 'Bài đăng Facebook của Huy', ph: 0, html: () => `<div class="fb"><div class="h"><div class="av"></div><div><b>Huy Lâm</b><small>14 tháng 12 lúc 20:46 · tại Quán nhậu Bờ Hồ</small></div></div><p>Anh em lâu ngày gặp lại 🍻</p>${FBPIC}<p style="padding-top:10px;color:#65676b;font-size:12.5px">Ghi chú điều tra: chủ quán và 4 người bạn xác nhận Huy ngồi tại quán từ khoảng 20:20 đến 21:50. Quán cách tiệm khoảng 15 phút đi xe máy.</p></div>` },
+ { id: 'D14', g: 'Vật chứng', t: 'Tin nhắn trên điện thoại Huy', ph: 0, html: () => `<div class="phone"><div class="ph">Trích xuất điện thoại của Lâm Quốc Huy (tự nguyện cung cấp)</div>
+<div class="chat"><h4>Lực Q7</h4><div class="day">12/12</div><div class="bub">Hạn chót thứ ba nha Huy. 180 củ.<small>19:02</small></div><div class="bub me">Em đang lo anh ơi, cho em thêm ít bữa.<small>19:10</small></div></div>
+<div class="chat"><h4>Vợ ❤</h4><div class="day">13/12</div><div class="bub">Ba tính để lại tiệm cho thằng Tâm thật đó anh. Sáng thứ ba ba đi công chứng.<small>21:12</small></div><div class="bub me">Ba nói giỡn thôi em.<small>21:20</small></div><div class="bub">Giỡn gì. Em thấy lịch ba ghi rồi.<small>21:21</small></div></div></div>` },
+ // phase 2
+ { id: 'D15', g: 'Lời khai', t: 'Võ Minh Tâm · khai lại', ph: 2, html: () => statement('Võ Minh Tâm', 'khai lại theo đề nghị của chính người khai.', 'Lúc 14:00 ngày 15/12/2026', [
+  'Tôi xin khai lại. Tối 14/12 tôi có quay lại tiệm. Mấy tháng nay tôi có lấy mấy bộ máy Seiko cũ trong kho đem bán. Tối đó tôi định lén trả lại một bộ trước khi ông kiểm kho.',
+  'Khoảng 20:52 tôi vào hẻm. Cửa sau khép hờ, đèn sáng. Tôi vào thì thấy ông nằm cạnh bàn, gọi không trả lời, người không còn thở.',
+  'Tôi sợ quá, sợ bị nghi vì chuyện lấy đồ, nên chạy ra quán cà phê ngồi rồi khai dối. Tôi không đụng vào thứ gì.',
+  'Lúc đó két sắt đã mở sẵn. Mã két chỉ có ông với chị Ngọc biết, vì chị giữ sổ sách, mỗi lần ông đổi mã đều nhờ chị ghi lại.',
+  'Tôi thề tôi không giết ông.'
+ ]) },
+ { id: 'D16', g: 'Lời khai', t: 'Nguyễn Thị Bích Ngọc · con dâu', ph: 2, html: () => statement('Nguyễn Thị Bích Ngọc', 'sinh năm 1990, con dâu nạn nhân, phụ trách sổ sách cho tiệm từ năm 2015.', 'Lúc 16:00 ngày 15/12/2026', [
+  'Tối 14/12, khoảng 20:15 tôi chở chồng ra quán Bờ Hồ, rồi về nhà dọn dẹp.',
+  'Khoảng 20:55 tôi đi đón con ở trung tâm Anh ngữ Sao Mai, về tới nhà khoảng 21:20.',
+  'Tôi không tới tiệm ba từ chiều ngày 13/12. Tôi không biết gì về chiếc chìa khóa.',
+  'Ba tôi rất thương Tâm, chuyện đó ai cũng biết.',
+  'Còn cái kẹp tóc thì phụ nữ ai mà chẳng có.'
+ ]) },
+ { id: 'D17', g: 'Vật chứng', t: 'Zalo trên điện thoại nạn nhân', ph: 2, html: () => `<div class="phone"><div class="ph">Trích xuất điện thoại của nạn nhân Lâm Vĩnh Phát</div>
+<div class="chat"><h4>Ngọc (con dâu)</h4><div class="day">13/12</div><div class="bub me">Mai con khỏi ghé, thứ tư hãy đem sổ qua.<small>16:02</small></div><div class="day">14/12</div><div class="bub me">Con ghé tiệm lấy sổ thu chi tháng 11 giùm ba. Ba đóng cửa trước rồi, con vào cửa sau nhé.<small>20:18 · Đã xem</small></div><div class="bub">Dạ con tới liền ba.<small>20:19</small></div></div>
+<div class="chat"><h4>Tâm</h4><div class="day">14/12</div><div class="bub me">Sáng mai 8h mở tiệm sớm nha con. Ba có việc quan trọng.<small>18:05</small></div><div class="bub">Dạ.<small>18:06</small></div></div>
+<div class="chat"><h4>Huy</h4><div class="day">12/12</div><div class="bub">Ba suy nghĩ lại đi.<small>22:40</small></div><div class="bub me">Tiệm này không bán.<small>22:41</small></div></div>
+<div class="ph" style="margin-top:8px">Ghi chú điều tra: trên điện thoại của Ngọc, đoạn hội thoại ngày 14/12 với nạn nhân đã bị xóa.</div></div>` },
+ { id: 'D18', g: 'Vật chứng', t: 'Vật chứng 07 · kẹp tóc', ph: 2, html: () => `<div class="photo">${CLIP}<div class="cap"><b>Vật chứng 07.</b> Kẹp tóc càng cua, nhựa giả đồi mồi màu đỏ đô, dài 8,5 cm, gãy răng thứ 3 bên trái. Tìm thấy dưới gầm bàn làm việc. Nạn nhân sống một mình, không phải đồ của nạn nhân.</div></div>` },
+ { id: 'D19', g: 'Vật chứng', t: 'Ảnh Tết trên Facebook của Ngọc', ph: 2, html: () => `<div class="fb"><div class="h"><div class="av"></div><div><b>Bích Ngọc</b><small>17 tháng 2 · Công khai</small></div></div><p>Tết sum vầy nhà nội 🧧</p>${TET}<p style="padding-top:10px;color:#65676b;font-size:12.5px">Ghi chú điều tra: phóng to ảnh, trên tóc Ngọc là một kẹp càng cua màu đỏ đô.</p></div>` },
+ { id: 'D20', g: 'Vật chứng', t: 'Sổ đón trẻ · Anh ngữ Sao Mai', ph: 2, html: () => `<div class="paper"><h2>Sổ giao nhận học viên</h2><div class="no">Trung tâm Anh ngữ Sao Mai · Lớp Starters 2 · tối thứ Hai, Tư, Sáu, 19:00–21:00</div><table class="ledger"><tr><th>Ngày</th><th>Học viên</th><th>Giờ đến</th><th>Giờ đón</th><th>Người đón (ký)</th></tr>
+<tr><td>09/12</td><td>Lâm Gia Khang</td><td>18:52</td><td>21:00</td><td>Ngọc (mẹ)</td></tr>
+<tr><td>11/12</td><td>Lâm Gia Khang</td><td>18:58</td><td>21:02</td><td>Ngọc (mẹ)</td></tr>
+<tr><td>14/12</td><td>Lâm Gia Khang</td><td>18:55</td><td>21:05</td><td>Ngọc (mẹ)</td></tr></table><p style="margin-top:14px;font-size:12.5px">Ghi chú điều tra: trung tâm cách tiệm Vĩnh Phát khoảng 12 phút đi xe máy. Học viên ở lại trung tâm suốt buổi học.</p></div>` },
+ { id: 'D21', g: 'Vật chứng', t: 'Lịch để bàn của nạn nhân', ph: 2, html: () => `<div class="paper"><h2>Lịch để bàn · tháng 12/2026</h2><div class="no">Thu giữ trên bàn làm việc của nạn nhân · chữ viết tay của nạn nhân</div><div class="cal">
+${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<div class="dn">${d}</div>`).join('')}
+<div><b>7</b></div><div><b>8</b></div><div><b>9</b></div><div><b>10</b><div class="hw">viết xong di chúc</div></div><div><b>11</b></div><div><b>12</b><div class="hw">Huy ghé</div></div><div><b>13</b><div class="hw">Ngọc mang sổ</div></div>
+<div><b>14</b><div class="hw">ông Bảo 8h tối</div></div><div><b>15</b><div class="hw" style="color:#b3202f">9h VP công chứng Hòa Bình. DI CHÚC. Nhớ mang hộp nhạc!</div></div><div><b>16</b><div class="hw">ông Quang lấy #7</div></div><div><b>17</b></div><div><b>18</b></div><div><b>19</b></div><div><b>20</b></div></div></div>` },
+ { id: 'D22', g: 'Vật chứng', t: 'Bản nháp di chúc', ph: 2, html: () => `<div class="paper"><div class="no" style="text-align:left">Thu giữ trong ngăn kéo bàn làm việc · bản nháp, không có chữ ký</div><div class="hand">
+<p><s>Tôi, Lâm Vĩnh Phát</s> Tôi tên Lâm Vĩnh Phát, sinh năm 1958…</p>
+<p>Tôi để lại căn nhà và tiệm đồng hồ số 27 Trần Phú cho <b>Võ Minh Tâm</b>, đứa nhỏ đã ở bên tôi những năm cuối đời, để nó giữ nghề.</p>
+<p>Số tiền tiết kiệm 600 triệu để lại cho con trai Lâm Quốc Huy và cháu nội Lâm Gia Khang.</p>
+<p>Bản chính tôi đã viết tay, ký tên ngày 10/12, cất trong hộp nhạc của bà Thục. Sáng 15/12 mang đi công chứng.</p></div></div>` },
+ // phase 3
+ { id: 'D23', g: 'Hiện trường', t: 'Nhật ký sửa chữa của tiệm', ph: 3, html: () => `<div class="paper"><h2>Sổ nhận sửa đồng hồ</h2><div class="no">Trang tháng 12 · chữ viết của Võ Minh Tâm</div><table class="ledger"><tr><th>Số</th><th>Đồng hồ</th><th>Khách</th><th>Tình trạng</th></tr>
+<tr><td>#5</td><td>Treo tường Seiko</td><td>chị Hoa</td><td>Thay pin, đang thử máy.</td></tr>
+<tr><td>#6</td><td>Treo tường Rhythm</td><td>anh Dũng</td><td>Chạy chậm, đã chỉnh.</td></tr>
+<tr><td>#7</td><td>Quả lắc Junghans</td><td>ông Quang</td><td>Thay lò xo quả lắc, cân chỉnh. <b>Xong 13/12, chạy tốt</b>, sai số +5 giây/ngày. Hẹn khách lấy 16/12.</td></tr>
+<tr><td>#8</td><td>Quả lắc Odo</td><td>bà Sáu</td><td>Lau dầu, chạy tốt.</td></tr>
+<tr><td>#9</td><td>Treo tường Citizen</td><td>cô Mai</td><td>Thay kính.</td></tr></table></div>` },
+ { id: 'D24', g: 'Hiện trường', t: 'Biên bản khám xét nhà Ngọc', ph: 3, html: () => police('Biên bản khám xét', 'Số: 58/BB-KX · Lúc 19:30 ngày 15/12/2026', `
+<p><b>Địa điểm:</b> nhà ở của vợ chồng Lâm Quốc Huy – Nguyễn Thị Bích Ngọc.</p>
+<p><b>Thu giữ:</b> 01 xe máy Honda Vision màu đen; 01 áo khoác nữ màu be; 01 điện thoại di động của Nguyễn Thị Bích Ngọc.</p>
+<p><b>Kết quả:</b> đã khám xét toàn bộ nhà, xe máy, túi xách và người của Nguyễn Thị Bích Ngọc. <b>Không tìm thấy chiếc chìa khóa đồng hình trái tim.</b></p>
+<p>Nguyễn Thị Bích Ngọc khai đã ra khỏi tiệm "rất vội" nhưng không nói chiếc chìa ở đâu.</p>`) }
+];
+const docById = id => DOCS.find(d => d.id === id);
+
+/* ---------------- steps ---------------- */
+const STEPS = [
+ { short: 'Giờ tử vong', radio: 'Đồng hồ nạn nhân chỉ 21:10. Nhưng anh không tin chiếc đồng hồ đó. Em tìm giờ thật cho anh.',
+   hints: ['So kim đồng hồ với tình trạng núm vặn trong kết luận pháp y.', 'Có mốc giờ nào được máy móc ghi lại, không dựa vào trí nhớ con người?', 'Bà Cúc nghe tiếng đổ vỡ ngay lúc đang chốt ca. Hóa đơn chốt ca in lúc mấy giờ?'] },
+ { short: 'Người đến lúc 20:52', radio: 'Camera đầu hẻm ghi được một người vào tiệm lúc 20:52. Ai đó, và người đó có phải hung thủ không?',
+   hints: ['Mô tả người trong camera CAM02 khớp với lời khai nào?', 'Ai hay mặc áo kaki xanh rêu và đi Wave đỏ? Rồi so lời khai của người đó với hóa đơn quán cà phê.', 'Người đó vào hẻm lúc 20:52. So với giờ tử vong em đã chứng minh ở bước 1.'] },
+ { short: 'Hung thủ', radio: 'Tâm không giết ông Phát. Vậy ai đã vào bằng cửa sau, và vì sao lại cần chiếc chìa khóa đến vậy?',
+   hints: ['Ông Phát bảo ông Bảo về vì "người nhà sắp ghé". Điện thoại của nạn nhân cho thấy ai được mời tới?', 'Đối chiếu lời khai của Ngọc với lời khai của Huy và tin nhắn Zalo. Còn vật chứng 07 thì sao?', 'Lịch để bàn và bản nháp di chúc cho biết sáng 15/12 ông Phát định làm gì, và chuyện đó bất lợi cho ai.'] },
+ { short: 'Chiếc chìa khóa', radio: 'Khám xét nhà Ngọc không thấy chiếc chìa. Nó vẫn còn trong tiệm. Em chỉ cho anh chỗ.',
+   hints: ['Lúc 20:43 có người gõ cửa. Hung thủ phải giấu chiếc chìa thật nhanh.', 'Trong tiệm có một thứ đang chạy bỗng dừng lại.', 'Sổ sửa chữa ghi đồng hồ #7 chạy tốt. Vậy sao biên bản ghi nó đứng ở 8 giờ 44?'] }
+];
+
+/* ---------------- state ---------------- */
+const KEY = 'emiu-case03';
+let S = { started: false, step: 0, seen: [], pins: [], notes: '', hints: [0, 0, 0, 0], tries: [0, 0, 0, 0], t0: 0, done: false, newDocs: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.step === 'number') S = Object.assign(S, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let cur = 'D0';
+const unlocked = () => DOCS.filter(d => d.ph === 0 || (d.ph === 2 && S.step >= 2) || (d.ph === 3 && S.step >= 3));
+
+/* ---------------- render desk ---------------- */
+function renderSteps() {
+  $('steps').innerHTML = STEPS.map((s, i) => `<span class="step ${i < S.step ? 'done' : i === S.step && !S.done ? 'cur' : ''}">${i + 1} · ${i <= S.step || S.done ? s.short + (i < S.step ? ' ✓' : '') : '???'}</span>`).join('');
+}
+function renderDocs() {
+  const list = unlocked(), groups = ['Chỉ đạo', 'Hiện trường', 'Lời khai', 'Vật chứng'];
+  let h = groups.map(g => {
+    const ds = list.filter(d => d.g === g); if (!ds.length) return '';
+    return `<div class="grp">${g}</div>` + ds.map(d => `<button class="doc ${d.id === cur ? 'on' : ''}" data-d="${d.id}"><span>${esc(d.t)}</span>${S.pins.includes(d.id) ? '<span class="pinned">●</span>' : !S.seen.includes(d.id) ? '<em>MỚI</em>' : ''}</button>`).join('');
+  }).join('');
+  const locked = DOCS.filter(d => !list.includes(d)).length;
+  if (locked && !S.done) h += `<div class="sealbox"><b>■ PHONG BÌ NIÊM PHONG</b>${locked} tài liệu sẽ được chuyển tới khi em hoàn thành bước ${S.step < 2 ? 2 : 3}.</div>`;
+  $('docsP').innerHTML = h;
+  const unseen = list.filter(d => !S.seen.includes(d.id)).length;
+  $('tabs').children[0].innerHTML = 'Tài liệu' + (unseen ? `<em>${unseen}</em>` : '');
+}
+function openDoc(id) {
+  cur = id; if (!S.seen.includes(id)) S.seen.push(id); save();
+  const d = docById(id), pinned = S.pins.includes(id);
+  $('readP').innerHTML = d.html() + `<div class="docact"><button class="btn ${pinned ? '' : 'gold'}" id="pinBtn">${pinned ? 'Bỏ ghim' : 'Ghim vào sổ tay'}</button><button class="btn" id="nextDoc">Tài liệu tiếp theo →</button></div>`;
+  $('readP').scrollTop = 0;
+  $('pinBtn').onclick = () => { S.pins = pinned ? S.pins.filter(x => x !== id) : S.pins.concat(id); save(); openDoc(id); renderPins(); };
+  $('nextDoc').onclick = () => { const l = unlocked(); const i = l.findIndex(x => x.id === id); openDoc(l[(i + 1) % l.length].id); };
+  renderDocs(); showPanel('readP');
+}
+function renderPins() {
+  $('pins').innerHTML = S.pins.length ? S.pins.map(id => `<button class="pin" data-d="${id}">${esc(docById(id).t)}</button>`).join('') : '';
+  if (!S.pins.length) $('pins').innerHTML = '<div class="empty">Chưa ghim tài liệu nào. Ghim những tờ quan trọng để mở lại nhanh.</div>';
+}
+function renderRadio(t) { $('radio').textContent = t || (S.done ? 'Vụ án đã khép lại. Cảm ơn em, điều tra viên giỏi nhất của anh.' : STEPS[S.step].radio); }
+function renderHints() {
+  if (S.done) { $('hints').innerHTML = ''; $('hintBtn').hidden = true; $('openAns').hidden = true; return; }
+  const n = S.hints[S.step];
+  $('hints').innerHTML = STEPS[S.step].hints.slice(0, n).map((h, i) => `<div class="hintbox"><b style="color:var(--gold);font-size:11px;letter-spacing:.14em">GỢI Ý ${i + 1}</b><br>${h}</div>`).join('');
+  $('hintBtn').textContent = n >= 3 ? 'Đã hết gợi ý cho bước này' : `Xin gợi ý (còn ${3 - n})`;
+  $('hintBtn').disabled = n >= 3;
+}
+function showPanel(p) {
+  if (!matchMedia('(max-width:980px)').matches) return;
+  ['docsP', 'readP', 'noteP'].forEach(x => $(x).classList.toggle('show', x === p));
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.p === p));
+}
+function renderDesk() { renderSteps(); renderDocs(); renderPins(); renderRadio(); renderHints(); $('notes').value = S.notes; if (!$('readP').innerHTML) openDoc(cur); }
+
+$('docsP').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openDoc(b.dataset.d); });
+$('pins').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openDoc(b.dataset.d); });
+$('notes').addEventListener('input', () => { S.notes = $('notes').value; save(); });
+$('hintBtn').addEventListener('click', () => { if (S.hints[S.step] < 3) { S.hints[S.step]++; save(); renderHints(); } });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'ans') return openAns(); showPanel(b.dataset.p); });
+window.addEventListener('resize', () => { if (!matchMedia('(max-width:980px)').matches) ['docsP', 'readP', 'noteP'].forEach(x => $(x).classList.add('show')); else showPanel('readP'); });
+
+/* ---------------- answer forms ---------------- */
+let A = {};
+const evPicker = () => `<div class="field"><label>Tài liệu chứng minh</label><div class="evs" id="evs">${unlocked().filter(d => d.id !== 'D0').map(d => `<button class="ev ${A.ev.includes(d.id) ? 'on' : ''}" data-e="${d.id}"><i></i><span>${esc(d.t)}</span></button>`).join('')}</div></div>`;
+const optRow = (key, opts) => `<div class="opts" data-k="${key}">${opts.map(([v, l]) => `<button class="opt ${A[key] === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>`;
+function openAns() {
+  if (S.done) return;
+  A = { ev: [], hh: '', mm: '', who: '', guilty: '', killer: '', motive: '', spot: '' };
+  drawAns(); $('ansOv').classList.add('on');
+}
+function drawAns(msg) {
+  const st = S.step;
+  let body = '';
+  if (st === 0) body = `<h2>Ông Phát tử vong lúc mấy giờ?</h2><p class="l">Nêu thời điểm nạn nhân tử vong và đính kèm tài liệu chứng minh. Đội trưởng chỉ chấp nhận kết luận có căn cứ.</p>
+   <div class="field"><label>Thời điểm</label><div class="time"><input id="hh" inputmode="numeric" maxlength="2" placeholder="--" value="${A.hh}" aria-label="Giờ"><span>:</span><input id="mm" inputmode="numeric" maxlength="2" placeholder="--" value="${A.mm}" aria-label="Phút"></div></div>`;
+  if (st === 1) body = `<h2>Ai đã vào tiệm lúc 20:52?</h2><p class="l">Xác định người trong camera đầu hẻm, và cho biết người đó có phải hung thủ hay không.</p>
+   <div class="field"><label>Người vào tiệm lúc 20:52</label>${optRow('who', [['huy', 'Lâm Quốc Huy'], ['tam', 'Võ Minh Tâm'], ['cuc', 'Đặng Thu Cúc'], ['bao', 'Kha Bảo']])}</div>
+   <div class="field"><label>Người này có phải hung thủ?</label>${optRow('guilty', [['yes', 'Có, chính là hung thủ'], ['no', 'Không, người này tới sau khi án mạng xảy ra']])}</div>`;
+  if (st === 2) body = `<h2>Ai đã giết ông Phát, và vì sao?</h2><p class="l">Chỉ ra hung thủ, động cơ, và tài liệu chứng minh người đó có mặt ở tiệm tối 14/12.</p>
+   <div class="field"><label>Hung thủ</label>${optRow('killer', [['huy', 'Lâm Quốc Huy'], ['tam', 'Võ Minh Tâm'], ['cuc', 'Đặng Thu Cúc'], ['bao', 'Kha Bảo'], ['ngoc', 'Nguyễn Thị Bích Ngọc']])}</div>
+   <div class="field"><label>Động cơ</label>${optRow('motive', [['debt', 'Cần tiền trả nợ'], ['will', 'Ngăn ông Phát công chứng di chúc để tiệm cho Tâm'], ['box', 'Muốn có chiếc hộp nhạc cổ'], ['lane', 'Tranh chấp lối đi chung'], ['theft', 'Sợ bị phát hiện lấy trộm linh kiện']])}</div>`;
+  if (st === 3) body = `<h2>Chiếc chìa khóa đang ở đâu?</h2><p class="l">Khám xét nhà Ngọc không thấy. Chạm vào vị trí trên sơ đồ tiệm nơi em tin chiếc chìa đang nằm.</p>
+   <div class="field mapwrap" id="map">${shopPlan(true)}</div><p class="l" id="spotLbl">${A.spot ? 'Đã chọn: ' + spotName(A.spot) : 'Chưa chọn vị trí.'}</p>`;
+  $('ansIn').innerHTML = `<div class="kick">Bước ${st + 1} / 4 · Kết luận điều tra</div>${body}${evPicker()}
+   <div class="acts"><button class="btn red" id="submit">Nộp kết luận</button><button class="btn" id="closeAns">Quay lại bàn điều tra</button></div>
+   <div class="fb2 ${msg ? 'on' : ''}" id="fb"><b style="color:#ff9aa6;font-size:11px;letter-spacing:.16em">ĐỘI TRƯỞNG ANH</b><br>${msg || ''}</div>`;
+  if (st === 3 && A.spot) { const g = $('map').querySelector(`[data-id="${A.spot}"]`); if (g) g.classList.add('on'); }
+  if (msg) $('fb').scrollIntoView({ block: 'nearest' });
+}
+function spotName(id) { return ({ safe: 'Két sắt', cab: 'Tủ hộp nhạc', bench: 'Bàn làm việc', counter: 'Quầy', trash: 'Thùng rác', door: 'Khu cửa sau' })[id] || ('Đồng hồ #' + id.slice(1)); }
+$('ansIn').addEventListener('click', e => {
+  const ev = e.target.closest('.ev');
+  if (ev) { const id = ev.dataset.e; A.ev = A.ev.includes(id) ? A.ev.filter(x => x !== id) : A.ev.concat(id); ev.classList.toggle('on'); return; }
+  const op = e.target.closest('.opt');
+  if (op) { const k = op.parentElement.dataset.k; A[k] = op.dataset.v; [...op.parentElement.children].forEach(b => b.classList.toggle('on', b === op)); return; }
+  const sp = e.target.closest('.spot');
+  if (sp) { A.spot = sp.dataset.id; $('map').querySelectorAll('.spot').forEach(g => g.classList.toggle('on', g === sp)); $('spotLbl').textContent = 'Đã chọn: ' + spotName(A.spot); return; }
+  if (e.target.id === 'closeAns') { $('ansOv').classList.remove('on'); return; }
+  if (e.target.id === 'submit') submit();
+});
+$('ansIn').addEventListener('keydown', e => { const sp = e.target.closest && e.target.closest('.spot'); if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sp.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+$('ansIn').addEventListener('input', e => { if (e.target.id === 'hh') A.hh = e.target.value.replace(/\D/g, ''); if (e.target.id === 'mm') A.mm = e.target.value.replace(/\D/g, ''); });
+
+const has = id => A.ev.includes(id);
+const any = ids => ids.some(has);
+function check() {
+  const st = S.step;
+  if (st === 0) {
+    const h = +A.hh, m = +A.mm, t = h * 60 + m;
+    if (A.hh === '' || A.mm === '') return 'Em ghi giờ và phút giúp anh nhé.';
+    if (t === 21 * 60 + 10) return 'Đó là giờ trên chiếc đồng hồ của nạn nhân. Kết luận pháp y có nói gì về chiếc đồng hồ đó không?';
+    if (t < 20 * 60 + 38 || t > 20 * 60 + 46) return 'Chưa khớp. Có một mốc giờ do máy móc ghi lại đúng lúc có tiếng động bất thường trong tiệm.';
+    if (!has('D3')) return 'Giờ thì đúng hướng rồi. Nhưng em phải chứng minh vì sao 21:10 không đáng tin: tài liệu nào cho thấy chiếc đồng hồ đã bị chỉnh?';
+    if (!any(['D8', 'D6', 'D9'])) return 'Cần thêm một tài liệu xác nhận thời điểm khoảng 20:40, độc lập với chiếc đồng hồ.';
+    return true;
+  }
+  if (st === 1) {
+    if (!A.who || !A.guilty) return 'Em chọn đủ người và kết luận có tội hay không nhé.';
+    if (A.who !== 'tam') return ({ huy: 'Huy đang ở quán nhậu, có ảnh đăng lúc 20:46 và nhân chứng.', cuc: 'Camera thấy bà Cúc vào hẻm lúc 21:38, không phải 20:52.', bao: 'Ông Bảo đã lên Grab từ 20:28 và tới khách sạn lúc 20:52.' })[A.who] + ' Mô tả trong camera CAM02 khớp với ai?';
+    if (A.guilty === 'yes') return 'Khoan đã. Tâm vào hẻm lúc mấy giờ? So với giờ tử vong em đã chứng minh ở bước 1 xem.';
+    if (!has('D10')) return 'Đúng người. Nhưng tài liệu nào cho thấy chính xác ai vào hẻm lúc 20:52?';
+    if (!any(['D4', 'D5', 'D11'])) return 'Cần thêm tài liệu cho thấy người trong camera là Tâm, hoặc Tâm đã khai dối về tối hôm đó.';
+    return true;
+  }
+  if (st === 2) {
+    if (!A.killer || !A.motive) return 'Em chọn đủ hung thủ và động cơ nhé.';
+    if (A.killer !== 'ngoc') return ({ huy: 'Huy ngồi ở quán Bờ Hồ từ 20:20 tới 21:50, có ảnh đăng 20:46 và năm nhân chứng.', tam: 'Tâm chỉ tới sau 20:52, đã được chứng minh ở bước 2.', cuc: 'Bà Cúc đang chốt ca lúc 20:41 tại tiệm mình, và đứng ở cửa trước lúc 20:43.', bao: 'Grab đón ông Bảo lúc 20:28 và tài xế xác nhận chở ông tới khách sạn lúc 20:52.' })[A.killer] + ' Ông Phát đã mời ai đến bằng cửa sau tối hôm đó?';
+    if (A.motive !== 'will') return 'Đúng người rồi. Nhưng vì sao Ngọc lại cần chiếc chìa khóa hộp nhạc tới vậy? Xem lịch để bàn của ông Phát.';
+    const presence = ['D16', 'D17', 'D18', 'D19', 'D4', 'D20', 'D15'].filter(has).length;
+    if (!any(['D17', 'D18']) || presence < 2) return 'Ngọc khai không tới tiệm. Em cần ít nhất 2 tài liệu chứng minh cô ấy đã ở đó tối 14/12. Ví dụ: tin nhắn trong điện thoại nạn nhân, hoặc vật chứng 07 so với ảnh Tết.';
+    if (!any(['D21', 'D22', 'D14'])) return 'Phần động cơ còn thiếu căn cứ. Tài liệu nào cho thấy chuyện di chúc và lịch công chứng sáng 15/12?';
+    return true;
+  }
+  if (st === 3) {
+    if (!A.spot) return 'Em chạm vào một vị trí trên sơ đồ nhé.';
+    if (A.spot !== 'c7') return ({ safe: 'Két sắt đã được khám, chỉ mất đúng chiếc chìa.', cab: 'Đã lục cả 12 hộp nhạc, không có chìa. Ngọc chưa kịp tìm ra đúng hộp.', bench: 'Bàn làm việc đã được khám kỹ.', counter: 'Quầy đã khám, không có gì.', trash: 'Thùng rác chỉ có giấy gói linh kiện.', door: 'Khu cửa sau và hẻm đã được rà soát.' })[A.spot] || ('Đồng hồ ' + spotName(A.spot) + ' vẫn chạy đúng giờ, không có gì cản quả lắc.');
+    if (!any(['D1', 'D23'])) return 'Chỗ đó rất đáng ngờ. Nhưng tài liệu nào làm em nghĩ tới nó?';
+    return true;
+  }
+}
+function submit() {
+  const r = check(); S.tries[S.step]++; save();
+  if (r !== true) return drawAns(r);
+  $('ansOv').classList.remove('on');
+  const done = S.step; S.step++;
+  if (S.step >= 4) { S.done = true; S.step = 3; }
+  save(); scene(done);
+}
+
+/* ---------------- scenes ---------------- */
+const SCENES = [
+ { cap: 'Bước 1 · đã xác minh', lines: ['Kết luận được chấp nhận.', 'Hung thủ đã kéo núm vặn và quay kim tới 21:10 để làm lệch giờ gây án. Án mạng thật sự xảy ra khoảng 20:40, đúng lúc bà Cúc chốt ca và nghe thấy tiếng đổ vỡ.', 'Câu hỏi mới: tại sao lại là 21:10? Ai đó cần mọi người tin rằng mình ở nơi khác vào lúc ấy.'], quote: 'Kẻ chỉnh giờ chắc chắn rành đồng hồ. Em giữ ý đó trong đầu nhé. (Đội trưởng Anh)' },
+ { cap: 'Bước 2 · đã xác minh', lines: ['Tâm bị đưa về trụ sở lúc 13:20. Cậu ta im lặng hơn nửa tiếng rồi xin khai lại.', 'Tâm đã quay lại tiệm lúc 20:52 để lén trả bộ máy đồng hồ từng lấy trộm, và phát hiện ông Phát đã chết. Cậu ta bỏ chạy, rồi bịa ra chuyện ngồi quán từ 7 giờ.', 'Camera không nói dối: Tâm tới sau tiếng đổ vỡ 12 phút. Từ 19:00 tới 20:52 không ai vào hẻm, và cửa trước đã khóa từ 20:26.', 'Vậy hung thủ đã vào và ra bằng lối đi phía sau, đường Hồ Sen, nơi không có camera.'], quote: 'Cửa sau chỉ mở khi chính ông Phát ra mở. Ông ấy đã chờ một người quen. (Đội trưởng Anh)', unlock: true },
+ { cap: 'Bước 3 · đã xác minh', lines: ['20:18, ông Phát nhắn con dâu ghé lấy sổ, vào bằng cửa sau. 20:19, Ngọc trả lời "Dạ con tới liền ba".', 'Ngọc biết sáng hôm sau ông sẽ công chứng di chúc để lại căn nhà và tiệm cho Tâm. Bản chính nằm trong hộp nhạc, và chỉ chiếc chìa trái tim mới mở được hộp.', 'Hai cha con cãi nhau. Ông bị xô ngã. Ngọc mở két bằng mã số cô vẫn ghi sổ, lấy chìa, rồi kéo núm chiếc đồng hồ trên tay ông, quay tới 21:10, đúng giờ cô đứng ký sổ đón con.', 'Nhưng khi khám xét nhà Ngọc, chiếc chìa không có ở đó.'], quote: 'Cô ấy chưa kịp mang nó đi. Chiếc chìa vẫn ở trong tiệm. (Đội trưởng Anh)', unlock: true },
+ { cap: 'Bước 4 · vụ án khép lại', lines: ['Đội trưởng mở mặt kính chiếc đồng hồ quả lắc #7. Giữa quả lắc và thân máy, một vật nhỏ bằng đồng bị kẹt cứng.', '20:43, bà Cúc gõ cửa. Ngọc hoảng sợ, nhét vội chiếc chìa vào chiếc đồng hồ gần nhất, rồi chạy ra cửa sau. Quả lắc vướng chìa, đứng lại ở 8 giờ 44.', 'Trong tủ kính, chiếc hộp nhạc thứ mười hai mở ra với một tiếng "tách". Bên trong là bản di chúc ký ngày 10/12, và một bản nhạc cũ vẫn còn chạy được.'], quote: 'Chiếc chìa này anh giao cho em. Nó mở được nhiều thứ hơn một chiếc hộp nhạc. (Đội trưởng Anh)', final: true }
+];
+function scene(i) {
+  const sc = SCENES[i];
+  let delay = 0; const d = () => `style="animation-delay:${(delay += 0.55).toFixed(2)}s"`;
+  let h = `<p class="cap" ${d()}>${sc.cap}</p>` + sc.lines.map(l => `<p ${d()}>${l}</p>`).join('') + `<blockquote ${d()}>${sc.quote}</blockquote>`;
+  if (sc.unlock) { const nd = DOCS.filter(x => x.ph === (i === 1 ? 2 : 3)); h += `<div class="unlock" ${d()}><b>■ PHONG BÌ ĐÃ MỞ · ${nd.length} TÀI LIỆU MỚI</b>${nd.map(x => esc(x.t)).join(' · ')}</div>`; }
+  if (sc.final) {
+    const mins = Math.max(1, Math.round((Date.now() - S.t0) / 60000)), hints = S.hints.reduce((a, b) => a + b, 0);
+    h += `<div style="text-align:center;margin-top:26px;opacity:0;animation:in .9s forwards;animation-delay:${(delay += 0.8).toFixed(2)}s">${HEARTKEY}<div class="kick" style="margin-top:16px">Ổ khóa thứ ba đã bật mở</div><h2>Chiếc chìa trái tim này mở ổ khóa thứ ba</h2><p class="l" style="margin:0 auto">Em phá án sau khoảng ${mins} phút, dùng ${hints} gợi ý${hints ? '' : '. Không cần anh giúp lần nào'}.</p></div>`;
+  }
+  h += `<div class="acts" style="opacity:0;animation:in .6s forwards;animation-delay:${(delay += 0.6).toFixed(2)}s"><button class="btn gold" id="sceneOk">${sc.final ? 'Xem lại hồ sơ' : 'Tiếp tục điều tra'}</button>${sc.final ? '<a class="btn red" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a>' : ''}</div>`;
+  $('sceneIn').innerHTML = h; $('sceneOv').classList.add('on'); $('sceneOv').scrollTop = 0;
+  $('sceneOk').onclick = () => { $('sceneOv').classList.remove('on'); renderDesk(); if (sc.unlock) { const nd = DOCS.find(x => x.ph === (i === 1 ? 2 : 3)); openDoc(nd.id); } };
+}
+
+/* ---------------- title / intro ---------------- */
+function intro() {
+  $('sceneIn').innerHTML = `<p class="cap" style="animation-delay:.2s">22:30 · Thứ Hai, 14/12</p><p style="animation-delay:.8s">Em là điều tra viên trực ban của công an thị trấn Vĩnh Lạc.</p><p style="animation-delay:1.5s">Một tiếng trước, người ta tìm thấy ông Lâm Vĩnh Phát, người thợ đồng hồ già nhất thị trấn, nằm bất động trong tiệm của mình. Trên cổ tay ông, chiếc đồng hồ vỡ kính dừng ở 9 giờ 10.</p><p style="animation-delay:2.3s">Két sắt mở toang. Tiền còn nguyên. Thứ duy nhất biến mất là một chiếc chìa khóa đồng nhỏ, hình trái tim.</p><blockquote style="animation-delay:3.1s">Hồ sơ đã nằm trên bàn em. Đọc kỹ từng tờ, đừng tin bất cứ điều gì chưa được chứng minh. (Đội trưởng Anh)</blockquote><div class="acts" style="opacity:0;animation:in .6s forwards;animation-delay:3.8s"><button class="btn gold" id="sceneOk">Mở hồ sơ</button></div>`;
+  $('sceneOv').classList.add('on');
+  $('sceneOk').onclick = () => { $('sceneOv').classList.remove('on'); goDesk(); };
+}
+function goDesk() { $('title').classList.remove('on'); $('desk').classList.add('on'); renderDesk(); }
+function help() {
+  $('sceneIn').innerHTML = `<p class="cap">Hướng dẫn chơi</p><p>• Bên trái là danh sách tài liệu. Đọc lời khai, vật chứng, camera… và tìm chỗ chúng mâu thuẫn với nhau.</p><p>• Ghim những tài liệu quan trọng và ghi chú vào sổ tay bên phải. Tiến độ được lưu tự động, em có thể nghỉ rồi quay lại.</p><p>• Vụ án có 4 bước. Mỗi bước, bấm <b>Nộp kết luận</b>, trả lời câu hỏi và đính kèm tài liệu chứng minh. Đúng thì phong bì hồ sơ mới sẽ mở.</p><p>• Mỗi bước có 3 gợi ý. Sai cũng không sao, đội trưởng sẽ nhắc em.</p><p>• Tất cả nhân vật, địa danh và cơ quan trong hồ sơ đều là hư cấu.</p><div class="acts"><button class="btn gold" id="sceneOk">Đã hiểu</button></div>`;
+  $('sceneIn').querySelectorAll('p').forEach(p => p.style.animationDelay = '0s');
+  $('sceneOv').classList.add('on'); $('sceneOk').onclick = () => $('sceneOv').classList.remove('on');
+}
+$('goStart').addEventListener('click', () => { if (!S.started) { S.started = true; S.t0 = Date.now(); save(); intro(); } else goDesk(); });
+$('goHelp').addEventListener('click', help);
+$('goReset').addEventListener('click', () => {
+  $('sceneIn').innerHTML = `<p class="cap" style="animation-delay:0s">Điều tra lại từ đầu?</p><p style="animation-delay:0s">Mọi tiến độ, ghi chú và tài liệu đã mở sẽ bị xóa.</p><div class="acts"><button class="btn" id="sceneNo">Thôi</button><button class="btn red" id="sceneOk">Làm lại</button></div>`;
+  $('sceneOv').classList.add('on');
+  $('sceneNo').onclick = () => $('sceneOv').classList.remove('on');
+  $('sceneOk').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+});
+$('toTitle').addEventListener('click', () => { $('desk').classList.remove('on'); $('title').classList.add('on'); titleState(); });
+$('openAns').addEventListener('click', openAns);
+function titleState() { $('goStart').textContent = S.done ? 'Xem lại hồ sơ' : S.started ? 'Tiếp tục điều tra' : 'Bắt đầu điều tra'; $('goReset').hidden = !S.started; }
+titleState();
+}
+</script>
+<style>
+#trx{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 45%,#5a1a34,#12050d 72%);clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.25,1)}
+#trx.out{clip-path:circle(0% at var(--x,50%) var(--y,50%))}
+#trx svg{position:absolute;left:50%;top:50%;width:70px;transform:translate(-50%,-50%) scale(1);transition:transform .8s cubic-bezier(.7,0,.25,1),opacity .5s;filter:drop-shadow(0 0 18px rgba(240,195,122,.7))}
+#trx.out svg{transform:translate(-50%,-50%) scale(.3);opacity:0}
+#trx:not(.out) svg{animation:trxb 1s ease-in-out infinite}
+@keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
+</style>
+<div id="trx" aria-hidden="true"><svg viewBox="0 0 100 90"><defs><linearGradient id="trxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f0c37a"/><stop offset="1" stop-color="#c9974a"/></linearGradient></defs><path d="M50 84 C 18 62, 4 38, 20 22 C 32 10, 50 18, 50 32 C 50 18, 68 10, 80 22 C 96 38, 82 62, 50 84Z" fill="url(#trxg)"/></svg></div>
+<script>
+(() => {
+  const t = document.getElementById('trx'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const at = (x, y) => { t.style.setProperty('--x', (x ?? innerWidth / 2) + 'px'); t.style.setProperty('--y', (y ?? innerHeight / 2) + 'px'); };
+  let shown = false; const reveal = () => { if (shown) return; shown = true; at(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('out'))); };
+  if (rm) { t.style.transition = 'none'; t.classList.add('out'); shown = true; }
+  else { addEventListener('DOMContentLoaded', () => setTimeout(reveal, 250)); setTimeout(reveal, 2500); }
+  window.navTo = (href, x, y) => { if (rm) { location.href = href; return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { location.href = href; }, 820); };
+  window.coverThen = (fn, x, y) => { if (rm) { fn(); return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { fn(); setTimeout(() => { t.style.pointerEvents = 'none'; t.classList.add('out'); }, 180); }, 820); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
+  addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+</body>
+</html>
