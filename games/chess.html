@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hud{position:fixed;left:0;right:0;display:flex;gap:10px;align-items:center;padding:12px max(14px,env(safe-area-inset-left));pointer-events:none;z-index:2}
 .hud>*{pointer-events:auto}
-.top{top:0;background:linear-gradient(rgba(18,5,13,.85),rgba(18,5,13,0))}
+.top{top:0;padding-right:130px;background:linear-gradient(rgba(18,5,13,.85),rgba(18,5,13,0))}
 .bottom{bottom:0;justify-content:center;flex-wrap:wrap;padding-bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(18,5,13,0),rgba(18,5,13,.9))}
 .icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center;flex:none}
 .bot{display:flex;gap:10px;align-items:flex-start;flex:1}
@@ -62,7 +62,7 @@ h2{font-size:36px}
 @media(max-width:600px){.bubble{font-size:14px}.btn{padding:0 14px;font-size:14px}}
 </style>
 </head>
-<body>
+<body data-home="../index.html">
 <div id="stage"></div>
 
 <div class="hud top">
@@ -88,7 +88,7 @@ h2{font-size:36px}
     <p class="lead">Hạ Anh Bot ở cả 3 cấp độ để mở ổ khóa vàng thứ hai.</p>
     <div class="key" id="keyart"></div>
     <div class="levels" id="levels"></div>
-    <div class="note"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,200,220,.25);color:#f0c37a;text-decoration:none;font-weight:600;font-size:13px">← Về hộp quà</a><br><button id="reset">Đặt lại tiến độ</button></div>
+    <div class="note"><button id="reset">Đặt lại tiến độ</button></div>
   </div>
 </div>
 
@@ -678,7 +678,7 @@ function playerMove(m) {
   const mesh = pieceAt[m.from]; if (mesh) mesh.position.y = 0.07;
   selected = -1; targets = []; hintMv = null;
   history.push({ fen: E.toFEN(st), last: lastMove }); if (history.length > 6) history.shift();
-  E.make(st, m); lastMove = [m.from, m.to]; animateMove(m); drawMarks();
+  E.make(st, m); lastMove = [m.from, m.to]; animateMove(m); drawMarks(); SFX.slide();
   const s = E.status(st);
   if (s === 'check') say(pick(LINES.pCheck)); else if (m.captured) say(pick(LINES.pCapture));
   if (end(s)) return;
@@ -709,7 +709,7 @@ function end(s) {
   over = true; busy = false; updateHintBtn();
   const won = s === 'checkmate' && st.turn === 'b';
   const lost = s === 'checkmate' && st.turn === 'w';
-  if (won) prog.cleared[level] = true; else prog.losses[level] = (prog.losses[level] || 0) + 1;
+  if (won) { prog.cleared[level] = true; SFX.win(); } else { prog.losses[level] = (prog.losses[level] || 0) + 1; SFX.bad(); }
   prog.game = null; save();
   setStatus(won ? 'Em thắng rồi!' : lost ? 'Anh Bot thắng ván này' : 'Hòa cờ');
   say(won ? 'Anh thua tâm phục khẩu phục 🏳️' : lost ? 'Ván này anh may thôi, thử lại nha em 💕' : 'Hòa rồi… nhưng anh vẫn muốn thua em cơ.');
@@ -806,6 +806,52 @@ resize(); openMenu();
 if (prog.game) say('Em còn một ván đang dở đó nha 😌');
 requestAnimationFrame(loop);
 }
+</script>
+<style>
+:where(button,.btn,a.btn){transition:transform .14s cubic-bezier(.3,1.6,.5,1),filter .15s,box-shadow .2s,background-color .2s}
+:where(button):not(.dr):not(.mcard):not(.mc):not(.tg):not(.lv):not(.cell):not(.st):not([data-r]):hover:not(:disabled){filter:brightness(1.08)}
+:where(button,.btn,a.btn):not(.dr):not(.mcard):not(.mc):not(.tg):not([data-r]):active:not(:disabled){transform:scale(.95)}
+.cell:active,[data-r]:active,.st:active{filter:brightness(.92)}
+.lv:hover:not(.locked){transform:translateX(4px)}
+.uxpill{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9000;display:flex;gap:6px}
+.uxpill a,.uxpill button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(240,195,122,.45);background:rgba(30,8,18,.82);color:#f0c37a;font:600 13px Quicksand,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.uxpill button{width:40px;padding:0;justify-content:center}
+.uxpill svg{width:16px;height:16px}
+.vpop{animation:vpop .22s cubic-bezier(.3,1.6,.5,1)}
+@keyframes vpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){:where(button,.btn){transition:none}.vpop{animation:none}}
+</style>
+<script>
+window.SFX = (() => {
+  let ac = null, on = true; try { on = localStorage.getItem('emiu-sound') !== '0'; } catch (e) {}
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tone(f, t0, d, type, g, f2) { const c = ctx(); if (!c || !on) return; const t = c.currentTime + t0, o = c.createOscillator(), v = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g || .12, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(c.destination); o.start(t); o.stop(t + d + .05); }
+  function noise(t0, d, f1, f2, g) { const c = ctx(); if (!c || !on) return; const t = c.currentTime + t0, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 1.1; fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + d); const v = c.createGain(); v.gain.setValueAtTime(g || .18, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl).connect(v).connect(c.destination); s.start(t); }
+  const api = {
+    tap() { tone(1700, 0, .045, 'sine', .035, 1200); },
+    swish() { noise(0, .32, 500, 3600, .16); },
+    pop() { tone(560, 0, .12, 'sine', .2, 170); },
+    door() { noise(0, .5, 900, 200, .12); tone(98, 0, .4, 'triangle', .07, 70); },
+    slide() { noise(0, .22, 320, 120, .2); tone(150, 0, .15, 'triangle', .06, 95); },
+    chime() { [1318, 1568, 1976, 2637].forEach((f, i) => tone(f, i * .07, .45, 'sine', .06)); },
+    win() { [[523, 0], [659, .12], [784, .24], [1047, .38]].forEach(([f, t]) => tone(f, t, .55, 'triangle', .1)); setTimeout(api.chime, 520); },
+    bad() { tone(220, 0, .16, 'square', .03, 150); },
+    puff() { noise(0, .25, 1200, 300, .14); },
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} }
+  };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.btn,[role=button]'); if (b && !b.disabled && !b.closest('[data-nosfx]')) api.tap(); }, true);
+  return api;
+})();
+(() => {
+  const home = document.body.dataset.home, mute = document.body.dataset.mute !== undefined;
+  if (!home && !mute) return;
+  const box = document.createElement('div'); box.className = 'uxpill';
+  const icon = o => o ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  if (mute) { const b = document.createElement('button'); b.setAttribute('aria-label', 'Bật/tắt âm thanh'); b.dataset.nosfx = ''; b.innerHTML = icon(SFX.on); b.onclick = () => { SFX.set(!SFX.on); b.innerHTML = icon(SFX.on); if (SFX.on) SFX.chime(); }; box.appendChild(b); }
+  if (home) { const a = document.createElement('a'); a.href = home; a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9C9 3 4 5 7 8c1 1 5 1 5 1zm0 0c3-6 8-4 5-1-1 1-5 1-5 1z"/></svg>Hộp quà'; box.appendChild(a); }
+  document.body.appendChild(box);
+})();
 </script>
 <style>
 #trx{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(circle at 50% 45%,#5a1a34,#12050d 72%);clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.25,1)}
