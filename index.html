@@ -220,7 +220,7 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.05;m
 const YEAR = 2026, MONTH = 11; // tháng 12 (đếm từ 0)
 let TEST = location.hash === '#anh-thu';     // mở bằng link ...#anh-thu, hoặc bấm 5 lần vào avatar Anh Bot
 try { if (localStorage.getItem('emiu-test') === '1') TEST = true; } catch (e) {}
-const SLIDE_IMG = '';                        // ảnh ghép trượt, ví dụ 'images/hai-dua.jpg'
+const SLIDE_IMG = 'images/ghep-anh.jpg';                        // ảnh ghép trượt, ví dụ 'images/hai-dua.jpg'
 const WORD = 'YEUEM';                        // từ bí mật Wordle (5 chữ, không dấu)
 const BIG = {
   b9:  { day: 9,  name: 'Sudoku',  title: 'Khay ngọc Sudoku', href: 'games/sudoku.html',    key: 'emiu-sudoku-demo',      done: s => s && s.done,  ic: '#', desc: 'Một bảng 9×9 khó. Lấp đầy khay ngọc để nhận ổ khóa vàng đầu tiên.' },
@@ -498,7 +498,7 @@ function slide(id) {
   let empty = 8, prev = -1;
   for (let i = 0; i < 160; i++) { const n = nb(empty).filter(x => x !== prev); const p = n[Math.floor(Math.random() * n.length)]; [tiles[empty], tiles[p]] = [tiles[p], tiles[empty]]; prev = empty; empty = p; }
   if (tiles.every((t, i) => t === i)) { [tiles[0], tiles[1]] = [tiles[1], tiles[0]]; }
-  sheet(`${head('Ngăn 12 · trò nhỏ', 'Ghép lại tấm ảnh')}<p class="lead">Tấm ảnh hai đứa mình bị xáo trộn rồi. Chạm vào ô cạnh ô trống để trượt nó về đúng chỗ.</p><div class="sl" id="sl"></div><div class="stat"><span id="smv">0 bước</span><button class="btn sm" id="speek">Xem ảnh gốc</button></div>`);
+  sheet(`${head('Ngăn 12 · trò nhỏ', 'Ghép lại tấm ảnh')}<p class="lead">Tấm ảnh của em bị xáo trộn rồi. Chạm vào ô cạnh ô trống để trượt nó về đúng chỗ.</p><div class="sl" id="sl"></div><div class="stat"><span id="smv">0 bước</span><button class="btn sm" id="speek">Xem ảnh gốc</button></div>`);
   function draw() {
     $('sl').innerHTML = tiles.map((t, i) => t === 8 ? '<div class="st e"></div>' : `<button class="st" data-i="${i}" style="background-image:url('${img}');background-position:${(t % 3) * 50}% ${Math.floor(t / 3) * 50}%" aria-label="Mảnh ${t + 1}"><small>${t + 1}</small></button>`).join('');
   }
