@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chiếc rương của Mẫn Nhi</title>
+<title>Chiếc rương của Công chúa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -134,7 +134,7 @@ h2{font-size:clamp(30px,6vw,46px)}
 
 <!-- 1. CHEST -->
 <section class="scene" id="chestScene">
-  <div class="top"><div class="eyebrow">Đích đến của hành trình</div><h1>Chiếc rương của Mẫn Nhi</h1></div>
+  <div class="top"><div class="eyebrow">Đích đến của hành trình</div><h1>Chiếc rương của Công chúa</h1></div>
   <div class="chestwrap" id="chest">
     <div class="rays"></div><div class="glow"></div>
     <div class="lid"><svg viewBox="0 0 340 116" preserveAspectRatio="none">
@@ -192,7 +192,7 @@ h2{font-size:clamp(30px,6vw,46px)}
 
 <!-- 6. END -->
 <section class="scene end" id="endScene">
-  <h1>Chúc mừng sinh nhật<br>23 tuổi, Mẫn Nhi</h1>
+  <h1>Chúc mừng sinh nhật<br>23 tuổi, Công chúa</h1>
   <p style="color:var(--muted);margin-top:14px;text-align:center">Hành trình đã xong. Còn anh thì vẫn ở đây.</p>
   <div class="cap"><div style="display:flex;gap:10px"><button class="btn ghost" id="again">Xem lại từ đầu</button><a class="btn ghost" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div></div>
 </section>
@@ -406,7 +406,7 @@ const BQ = (() => {
       <g class="wrap-r" style="animation-delay:${(T + .15).toFixed(2)}s"><path d="M530 520 C 480 560, 400 560, 350 600 L 308 740 L 338 742 Z" fill="url(#gWrap2)" stroke="#45454d" stroke-width="2"/><path d="M530 520 C 480 560, 400 560, 350 600" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3"/></g>
       <g class="wrap-l" style="animation-delay:${(T + .3).toFixed(2)}s"><path d="M150 560 C 220 600, 300 600, 380 590 C 330 640, 320 700, 312 748 L 288 748 C 270 690, 230 620, 150 560Z" fill="url(#gWrap)" stroke="#45454d" stroke-width="2"/></g>`;
     const ribbon = `<g class="ribbon" style="animation-delay:${(T + .8).toFixed(2)}s"><path d="M298 700 C 268 740, 250 800, 236 860 L 252 862 C 266 806, 284 752, 302 712Z" fill="url(#gSatin)" stroke="#d9ccb0" stroke-width="1"/><path d="M304 700 C 330 744, 346 790, 352 850 L 336 852 C 330 796, 316 752, 298 712Z" fill="url(#gSatin)" stroke="#d9ccb0" stroke-width="1"/><path d="M300 694 C 256 664, 222 690, 246 712 C 266 728, 290 708, 300 700 C 310 708, 334 728, 354 712 C 378 690, 344 664, 300 694Z" fill="url(#gSatin)" stroke="#d9ccb0" stroke-width="1.2"/><rect x="286" y="688" width="28" height="18" rx="7" fill="#f6eedc" stroke="#d9ccb0"/></g>`;
-    const tag = `<g class="tag" style="animation-delay:${(T + 1.3).toFixed(2)}s"><line x1="316" y1="706" x2="380" y2="724" stroke="#eee2c8" stroke-width="1.5"/><g transform="translate(372 720) rotate(8)"><rect width="120" height="64" rx="6" fill="#fff8f0"/><circle cx="12" cy="12" r="3" fill="#ccc"/><text x="60" y="29" text-anchor="middle" font-family="Dancing Script,cursive" font-size="19" font-weight="700" fill="#b23a62">Gửi Mẫn Nhi</text><text x="60" y="50" text-anchor="middle" font-family="Quicksand,sans-serif" font-size="11" fill="#7a1f3d">Tuổi 23 · trọn một trái tim</text></g></g>`;
+    const tag = `<g class="tag" style="animation-delay:${(T + 1.3).toFixed(2)}s"><line x1="316" y1="706" x2="380" y2="724" stroke="#eee2c8" stroke-width="1.5"/><g transform="translate(372 720) rotate(8)"><rect width="120" height="64" rx="6" fill="#fff8f0"/><circle cx="12" cy="12" r="3" fill="#ccc"/><text x="60" y="29" text-anchor="middle" font-family="Dancing Script,cursive" font-size="19" font-weight="700" fill="#b23a62">Gửi Công chúa</text><text x="60" y="50" text-anchor="middle" font-family="Quicksand,sans-serif" font-size="11" fill="#7a1f3d">Tuổi 23 · trọn một trái tim</text></g></g>`;
     return { svg: `<svg viewBox="-90 40 780 840" aria-label="Bó hoa">${defs}${fan}${green}${sprigs}${painted}${front}${ribbon}${tag}${sparkles}</svg>`, T };
   }
   return { build };
@@ -462,7 +462,7 @@ function cake() {
   // name plaque
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 200; const c2 = cv.getContext('2d');
   c2.fillStyle = '#3b1d12'; c2.fillRect(0, 0, 512, 200); c2.fillStyle = '#f7d9a8'; c2.textAlign = 'center';
-  c2.font = '700 84px "Dancing Script", cursive'; c2.fillText('Mẫn Nhi', 256, 104); c2.font = '600 46px Quicksand, sans-serif'; c2.fillText(AGE + ' ♥', 256, 168);
+  c2.font = '700 84px "Dancing Script", cursive'; c2.fillText('Công chúa', 256, 104); c2.font = '600 46px Quicksand, sans-serif'; c2.fillText(AGE + ' ♥', 256, 168);
   const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
   const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.25, .5, .05), [M.choc, M.choc, M.choc, M.choc, new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }), M.choc]);
   plaque.position.set(0, 1.7, 1.73); plaque.rotation.x = -.15; G.add(plaque);
@@ -506,7 +506,7 @@ function cake() {
   window.__blow = n => { const lit = flames.filter(f => f.lit); lit.sort(() => Math.random() - .5).slice(0, n).forEach(blowOut); };
   function allOut() {
     $('cakeTitle').textContent = 'Điều ước đã được gửi đi ✨';
-    $('cakeMsg').textContent = 'Chúc mừng sinh nhật 23 tuổi, Mẫn Nhi!';
+    $('cakeMsg').textContent = 'Chúc mừng sinh nhật 23 tuổi, Công chúa!';
     $('micBtn').hidden = true; $('meter').hidden = true; stopMic();
     burst(160, 'conf'); setTimeout(() => burst(120, 'conf'), 700);
     setTimeout(() => { $('toRing').hidden = false; }, 1600);
