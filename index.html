@@ -170,6 +170,22 @@ body{background:radial-gradient(60% 50% at 78% 14%,rgba(255,214,170,.35),transpa
 @keyframes sl{25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}
 .stage{touch-action:pan-y}
 .world.open .stage,.open{cursor:grab}
+/* ===== dark wine room (same palette as the challenges) ===== */
+body{background:radial-gradient(55% 45% at 50% 42%,rgba(120,34,70,.55),transparent 75%),radial-gradient(40% 35% at 80% 14%,rgba(240,195,122,.16),transparent 70%),linear-gradient(180deg,#2a0a18 0%,#1d0710 60%,#12050d 100%) fixed;color:#fbeef2}
+.drape{background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 40%,rgba(0,0,0,.35)),repeating-linear-gradient(90deg,#24070f 0,#4a1229 1.6vw,#6e2343 2.3vw,#4a1229 3vw,#24070f 4.4vw)}
+.drape:after{content:"";position:absolute;left:0;right:0;bottom:22%;height:10px;background:linear-gradient(#f6d99a,#b98535);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.valance{background:radial-gradient(60px 26px at 50% 0,#4f1530 98%,transparent) 0 0/120px 46px repeat-x}
+.valance:after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(#f6d99a,#b98535)}
+.sconce:before{background:radial-gradient(closest-side,rgba(255,205,130,.38),transparent)}
+.htable{background:radial-gradient(55% 60% at 50% 28%,#6a2140,#4a1430 50%,#2a0a18 100%);box-shadow:inset 0 0 0 3px rgba(240,195,122,.55),inset 0 10px 24px rgba(255,190,210,.12),0 40px 70px rgba(0,0,0,.6)}
+.htable:after{background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.stage:before{content:"";position:absolute;left:-30%;right:-30%;top:-8%;bottom:-6%;background:radial-gradient(closest-side,rgba(255,190,210,.18),transparent 70%);pointer-events:none}
+.title h1{color:#fbeef2;text-shadow:0 0 24px rgba(240,195,122,.35),0 2px 0 rgba(0,0,0,.4)}
+.title p{color:#d9b3c2}
+.lit .fen:not(.locked) .fr{box-shadow:inset 0 0 0 2px #e6c896,0 3px 5px rgba(0,0,0,.35),0 0 calc(var(--cw) * .06) rgba(255,205,130,.6)}
+.testbar{display:none!important}
+.pullbox{transform-style:flat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.stage{cursor:grab}.stage:active{cursor:grabbing}
 .ribbon{position:absolute;inset:0;pointer-events:none;transition:opacity .6s}
 .bow{position:absolute;left:50%;top:55.5%;width:62%;transform:translate(-50%,-56%);transition:transform 1s cubic-bezier(.5,-.4,.6,1),opacity .8s;pointer-events:auto;cursor:pointer}
 .bow svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(120,30,60,.35))}
@@ -499,9 +515,9 @@ function coast() {
   const step = () => { SP.v *= .95; setRot(SP.rot + SP.v); if (Math.abs(SP.v) > .3) SP.raf = requestAnimationFrame(step); else rotateTo(snapAng(SP.rot), 500); };
   SP.raf = requestAnimationFrame(step);
 }
-const spinReady = () => $('world').classList.contains('open') && $('sheet').hidden;
+const spinReady = () => $('sheet').hidden;
 const hint = on => $('spinhint').classList.toggle('on', on);
-$('stage').addEventListener('pointerdown', e => { if (!spinReady() || e.button > 0) return; cancelAnimationFrame(SP.raf); SP.drag = true; SP.moved = 0; SP.lx = e.clientX; SP.v = 0; });
+$('stage').addEventListener('pointerdown', e => { if (!spinReady() || e.button > 0 || e.target.closest('.bow,#pullH,.pull')) return; $('world').classList.remove('sway'); cancelAnimationFrame(SP.raf); SP.drag = true; SP.moved = 0; SP.lx = e.clientX; SP.v = 0; });
 addEventListener('pointermove', e => {
   if (!SP.drag) return;
   const dx = e.clientX - SP.lx; SP.lx = e.clientX; SP.moved += Math.abs(dx);
@@ -509,6 +525,11 @@ addEventListener('pointermove', e => {
   if (SP.moved > 30) hint(false);
 });
 const endDrag = () => { if (!SP.drag) return; SP.drag = false; if (SP.moved > 6) coast(); };
+$('stage').addEventListener('wheel', e => {
+  if (!spinReady() || Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
+  e.preventDefault(); $('world').classList.remove('sway'); cancelAnimationFrame(SP.raf); hint(false);
+  setRot(SP.rot - (e.deltaX || e.deltaY) * .3); clearTimeout(SP.wt); SP.wt = setTimeout(() => rotateTo(snapAng(SP.rot), 450), 160);
+}, { passive: false });
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
 $('stage').addEventListener('click', e => { if (SP.moved > 6) { e.stopPropagation(); e.preventDefault(); SP.moved = 0; } }, true);
 addEventListener('keydown', e => {
