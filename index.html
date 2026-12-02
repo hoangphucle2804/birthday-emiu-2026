@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hộp quà Công chúa</title>
+<meta name="description" content="Bảy ngày, mười hai ngăn kéo, một sinh nhật dành riêng cho em.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hộp quà Công chúa · Birthday 2026">
+<meta property="og:description" content="Bảy ngày, mười hai ngăn kéo, một sinh nhật dành riêng cho em. Mở lúc 0h ngày 9/12.">
+<meta property="og:image" content="images/plouise-box.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,8 +21,8 @@
 :root{--bg1:#3a1028;--bg2:#12050d;--ink:#fbeef2;--muted:#d9b3c2;--gold:#f0c37a;--gold2:#c9974a;--rose:#ff8fb1;--pink:#f6c9d6;--card:rgba(40,10,26,.82);--line:rgba(255,200,220,.18)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;min-height:100%;background:#12050d}
-body{background:radial-gradient(120% 90% at 50% 25%,var(--bg1),var(--bg2) 72%) fixed;color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#12050d;overflow-x:clip}
+body{background:radial-gradient(120% 90% at 50% 25%,var(--bg1),var(--bg2) 72%) fixed;color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
@@ -691,7 +697,23 @@ function giftFly(d) {
 /* ---------- big games ---------- */
 function big(id) {
   const b = BIG[id], done = bigDone(id);
-  sheet(`${head('Ngăn ' + b.day + ' · trò lớn', b.title)}<div class="bigcard"><div class="ic">${b.ic}</div><p class="lead">${b.desc}</p><span class="status ${done ? 'ok' : 'no'}">${done ? 'Đã hoàn thành · ổ khóa đã mở ✓' : 'Chưa hoàn thành'}</span><br><a class="btn main" href="${b.href}">${done ? 'Chơi lại' : 'Vào chơi'}</a></div>`);
+  sheet(`${head('Ngăn ' + b.day + ' · trò lớn', b.title)}<div class="bigcard"><div class="ic">${b.ic}</div><p class="lead">${b.desc}</p><span class="status ${done ? 'ok' : 'no'}">${done ? 'Đã hoàn thành · ổ khóa đã mở ✓' : 'Chưa hoàn thành'}</span><div style="display:flex;flex-direction:column;gap:10px;align-items:center"><a class="btn main" href="${b.href}">${done ? 'Chơi lại' : 'Vào chơi'}</a>${done ? '' : `<button class="btn sm" id="lifeline">Bí quá? Nhờ Anh Bot mở khóa hộ</button>`}</div></div>`);
+  const ll = $('lifeline');
+  if (ll) ll.onclick = () => {
+    setIn(`${head('Phao cứu sinh của Anh Bot', b.title)}<div class="win"><h3>Anh Bot giúp em một tay nhé</h3><p>Nếu ván này khó quá, anh có thể mở giúp em ổ khóa ngày ${b.day} để không lỡ quà sinh nhật. Em vẫn vào chơi lại bất cứ lúc nào được nha.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="llBack">Để em tự thử lại</button><button class="btn main" id="llOk">Nhờ Anh Bot mở khóa</button></div></div>`);
+    $('llBack').onclick = () => big(id);
+    $('llOk').onclick = () => {
+      try {
+        const cur = readLS(b.key) || {};
+        if (id === 'b11') cur.cleared = [true, true, true];
+        else cur.done = true;
+        localStorage.setItem(b.key, JSON.stringify(cur));
+      } catch (e) {}
+      SFX.win(); burst(60); renderGrid();
+      setIn(`${head('Ngăn ' + b.day + ' · đã mở khóa', b.title)}<div class="win"><h3>Đã mở khóa xong ♥</h3><p>Anh Bot đã mở giúp em ổ khóa ngày ${b.day} rồi đó. Cố lên nhé!</p><button class="btn main" data-close>Đóng lại</button></div>`);
+      say(`Anh Bot vừa mở hộ em ổ khóa ${b.name} rồi nha. Không phải ngại đâu!`);
+    };
+  };
 }
 
 /* ---------- center / finale ---------- */
@@ -963,9 +985,12 @@ window.SFX = (() => {
     bad() { tone(220, 0, .16, 'square', .03, 150); },
     puff() { noise(0, .25, 1200, 300, .14); },
     get on() { return on; },
-    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} }
+    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} if (!v) { clearInterval(bgm); bgm = null; } else startBgm(); }
   };
-  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button,.btn,[role=button]'); if (b && !b.disabled && !b.closest('[data-nosfx]')) api.tap(); }, true);
+  const NOTES = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 440.00, 523.25, 659.25, 880.00, 659.25, 523.25, 349.23, 440.00, 523.25, 698.46, 523.25, 440.00, 392.00, 493.88, 587.33, 783.99, 587.33, 493.88];
+  let bgm = null, step = 0;
+  function startBgm() { if (bgm || !on) return; bgm = setInterval(() => { if (on && !document.hidden) { tone(NOTES[step % NOTES.length], 0, 1.3, 'sine', .032); step++; } }, 480); }
+  document.addEventListener('pointerdown', e => { if (on) startBgm(); const b = e.target.closest && e.target.closest('button,.btn,[role=button]'); if (b && !b.disabled && !b.closest('[data-nosfx]')) api.tap(); }, true);
   return api;
 })();
 (() => {
