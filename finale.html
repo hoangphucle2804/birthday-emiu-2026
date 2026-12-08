@@ -592,7 +592,8 @@ $('toLetter').onclick = () => { document.querySelector('.viewer')?.remove(); go(
 
 /* ================= 5. LETTER (natural rhythm + music box) ================= */
 const FinaleMusic = (() => {
-  let ac = null, on = false, timer = null, step = 0;
+  const BGM_SRCS = ['audio/friends-piano.m4a', 'audio/friends-piano.mp3'], BGM_VOL = 0.32;
+  let ac = null, on = false, timer = null, step = 0, mp3 = null, srcIdx = 0, mp3Failed = false, fadeT = null;
   try { on = localStorage.getItem('emiu-music') !== '0'; } catch (e) { on = true; }
   const NOTES = [440.00, 523.25, 659.25, 880.00, 659.25, 523.25, 349.23, 440.00, 523.25, 698.46, 523.25, 440.00, 392.00, 493.88, 587.33, 783.99, 587.33, 493.88, 329.63, 440.00, 523.25, 659.25, 523.25, 440.00];
   function ensureAC() { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
@@ -606,7 +607,35 @@ const FinaleMusic = (() => {
     o.connect(g); g.connect(ctx.destination);
     o.start(now); o.stop(now + dur + 0.05);
   }
-  function start() { if (timer || !on) return; timer = setInterval(() => { if (on && !document.hidden) { play(NOTES[step % NOTES.length]); step++; } }, 540); }
+  function fadeTo(target) {
+    if (!mp3) return;
+    clearInterval(fadeT);
+    fadeT = setInterval(() => {
+      if (!mp3) return clearInterval(fadeT);
+      const diff = target - mp3.volume;
+      if (Math.abs(diff) < 0.02) { mp3.volume = target; if (target === 0) mp3.pause(); clearInterval(fadeT); }
+      else mp3.volume = Math.max(0, Math.min(1, mp3.volume + (diff > 0 ? 0.02 : -0.02)));
+    }, 55);
+  }
+  function startSynth() { if (timer || !on) return; timer = setInterval(() => { if (on && !document.hidden) { play(NOTES[step % NOTES.length]); step++; } }, 540); }
+  function stop() { clearInterval(timer); timer = null; fadeTo(0); }
+  function start() {
+    if (!on) return;
+    if (mp3Failed) return startSynth();
+    if (!mp3) {
+      mp3 = new Audio(BGM_SRCS[srcIdx]); mp3.loop = true; mp3.preload = 'auto'; mp3.volume = 0;
+      mp3.addEventListener('error', () => {
+        mp3 = null; srcIdx++;
+        if (srcIdx < BGM_SRCS.length) start(); else { mp3Failed = true; startSynth(); }
+      }, { once: true });
+    }
+    if (mp3.paused) {
+      const p = mp3.play();
+      if (p && p.then) p.then(() => fadeTo(BGM_VOL)).catch(() => {});
+      else fadeTo(BGM_VOL);
+    } else fadeTo(BGM_VOL);
+  }
+  document.addEventListener('visibilitychange', () => { if (!mp3) return; if (document.hidden) mp3.pause(); else if (on) mp3.play().catch(() => {}); });
   const btn = $('musicBtn');
   const sync = () => { if (btn) btn.classList.toggle('off', !on); };
   sync();
@@ -615,10 +644,10 @@ const FinaleMusic = (() => {
     e.stopPropagation(); on = !on;
     try { localStorage.setItem('emiu-music', on ? '1' : '0'); } catch (err) {}
     sync();
-    if (on) { ensureAC(); start(); play(880, 0.9, 0.05); }
-    else { clearInterval(timer); timer = null; }
+    if (on) { ensureAC(); start(); play(880, 0.9, 0.04); }
+    else stop();
   });
-  return { chime: () => play(1046.5, 1.0, 0.035) };
+  return { chime: () => play(1046.5, 1.0, 0.03) };
 })();
 
 let typing = null;

@@ -1244,11 +1244,40 @@ window.SFX = (() => {
     win() { [[523, 0], [659, .12], [784, .24], [1047, .38]].forEach(([f, t]) => tone(f, t, .55, 'triangle', .1)); setTimeout(api.chime, 520); },
     bad() { tone(220, 0, .16, 'square', .03, 150); },
     get on() { return on; },
-    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} if (!v) { clearInterval(bgm); bgm = null; } else startBgm(); }
+    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} if (!v) stopBgm(); else startBgm(); }
   };
+  const BGM_SRCS = ['audio/psycho-piano.m4a', 'audio/psycho-piano.mp3'], BGM_VOL = 0.30;
   const NOTES = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 440.00, 523.25, 659.25, 880.00, 659.25, 523.25, 349.23, 440.00, 523.25, 698.46, 523.25, 440.00, 392.00, 493.88, 587.33, 783.99, 587.33, 493.88];
-  let bgm = null, step = 0;
-  function startBgm() { if (bgm || !on) return; bgm = setInterval(() => { if (on && !document.hidden) { tone(NOTES[step % NOTES.length], 0, 1.3, 'sine', .028); step++; } }, 480); }
+  let bgm = null, step = 0, mp3 = null, srcIdx = 0, mp3Failed = false, fadeT = null;
+  function fadeTo(target) {
+    if (!mp3) return;
+    clearInterval(fadeT);
+    fadeT = setInterval(() => {
+      if (!mp3) return clearInterval(fadeT);
+      const diff = target - mp3.volume;
+      if (Math.abs(diff) < 0.02) { mp3.volume = target; if (target === 0) mp3.pause(); clearInterval(fadeT); }
+      else mp3.volume = Math.max(0, Math.min(1, mp3.volume + (diff > 0 ? 0.02 : -0.02)));
+    }, 50);
+  }
+  function startSynth() { if (bgm || !on) return; bgm = setInterval(() => { if (on && !document.hidden) { tone(NOTES[step % NOTES.length], 0, 1.3, 'sine', .028); step++; } }, 480); }
+  function stopBgm() { clearInterval(bgm); bgm = null; fadeTo(0); }
+  function startBgm() {
+    if (!on) return;
+    if (mp3Failed) return startSynth();
+    if (!mp3) {
+      mp3 = new Audio(BGM_SRCS[srcIdx]); mp3.loop = true; mp3.preload = 'auto'; mp3.volume = 0;
+      mp3.addEventListener('error', () => {
+        mp3 = null; srcIdx++;
+        if (srcIdx < BGM_SRCS.length) startBgm(); else { mp3Failed = true; startSynth(); }
+      }, { once: true });
+    }
+    if (mp3.paused) {
+      const p = mp3.play();
+      if (p && p.then) p.then(() => fadeTo(BGM_VOL)).catch(() => {});
+      else fadeTo(BGM_VOL);
+    } else fadeTo(BGM_VOL);
+  }
+  document.addEventListener('visibilitychange', () => { if (!mp3) return; if (document.hidden) mp3.pause(); else if (on) mp3.play().catch(() => {}); });
   document.addEventListener('pointerdown', e => { if (on) startBgm(); const b = e.target.closest && e.target.closest('button,.btn,[role=button]'); if (b && !b.disabled && !b.closest('[data-nosfx]')) api.tap(); }, true);
   return api;
 })();
