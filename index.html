@@ -461,8 +461,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2c0a17);
+scene.fog = new THREE.FogExp2(0x2c0a17, 0.013);
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
-scene.add(new THREE.HemisphereLight(0xfff5f8, 0x7d3b54, 0.92));
+scene.add(new THREE.HemisphereLight(0xfff5f8, 0x6b2840, 0.9));
 
 const keyLight = new THREE.DirectionalLight(0xfff3e6, 1.05);
 keyLight.position.set(5, 8.5, 7); keyLight.castShadow = true;
@@ -471,90 +473,84 @@ Object.assign(keyLight.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, 
 keyLight.shadow.bias = -0.0005;
 scene.add(keyLight);
 
-const sconceL = new THREE.PointLight(0xffcf9e, 0.85, 22); sconceL.position.set(-6.5, 3.5, 3.5); scene.add(sconceL);
-const sconceR = new THREE.PointLight(0xffcf9e, 0.85, 22); sconceR.position.set(6.5, 3.5, 3.5); scene.add(sconceR);
-const rimPink = new THREE.PointLight(0xffb5ce, 0.65, 18); rimPink.position.set(0, 4.5, -5.5); scene.add(rimPink);
+const sconceL = new THREE.PointLight(0xffcf9e, 0.9, 28); sconceL.position.set(-7.5, 3.8, 3.5); scene.add(sconceL);
+const sconceR = new THREE.PointLight(0xffcf9e, 0.9, 28); sconceR.position.set(7.5, 3.8, 3.5); scene.add(sconceR);
+const rimPink = new THREE.PointLight(0xffd0b0, 0.78, 32); rimPink.position.set(0, 6.2, 2.0); scene.add(rimPink);
 
-/* Grounded 3D Dark Burgundy-Crimson Silk Table */
+/* ===== 3D European Rococo Palace Salon Room + Round Dark-Crimson Silk Table ===== */
 const BOX_Y = -0.88;
 const TABLE_Y = BOX_Y - 2.348; // exact flush contact with the 4 rose-gold box feet
+const ROOM_R = 20.5;
+
+const roomWallMat = new THREE.MeshStandardMaterial({ color: 0x8f485e, roughness: 0.82, metalness: 0.04, side: THREE.BackSide });
+const roomCyl = new THREE.Mesh(new THREE.CylinderGeometry(ROOM_R, ROOM_R, 24, 64, 1, true), roomWallMat);
+roomCyl.position.y = 2.6;
+scene.add(roomCyl);
+
+const matRoomGold = new THREE.MeshStandardMaterial({ color: 0xdcb072, roughness: 0.32, metalness: 0.74 });
+for (const ty of [-3.2, 7.6, 8.2]) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(ROOM_R - 0.1, ty === -3.2 ? 0.12 : 0.18, 12, 72), matRoomGold);
+  ring.rotation.x = Math.PI / 2; ring.position.y = ty; scene.add(ring);
+}
+const roomFloor = new THREE.Mesh(new THREE.CircleGeometry(ROOM_R, 48), new THREE.MeshStandardMaterial({ color: 0x22060f, roughness: 0.88 }));
+roomFloor.rotation.x = -Math.PI / 2; roomFloor.position.y = TABLE_Y - 6.6;
+scene.add(roomFloor);
 
 function makeSilkTableMaps() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const g = c.getContext('2d');
-  const grad = g.createRadialGradient(256, 230, 30, 256, 256, 320);
+  const grad = g.createRadialGradient(256, 256, 20, 256, 256, 260);
   grad.addColorStop(0, '#6a1b2f');
-  grad.addColorStop(0.45, '#4c1020');
-  grad.addColorStop(0.82, '#340915');
-  grad.addColorStop(1, '#24050e');
+  grad.addColorStop(0.48, '#4c1020');
+  grad.addColorStop(0.84, '#310814');
+  grad.addColorStop(1, '#1f040b');
   g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
-  // Soft satin silk folds & sheen
-  for (let i = 0; i < 28; i++) {
-    const y = (i / 28) * 512;
-    const lg = g.createLinearGradient(0, y, 512, y + 36);
-    lg.addColorStop(0, 'rgba(255,190,205,0)');
-    lg.addColorStop(0.5, i % 2 === 0 ? 'rgba(255,180,198,0.055)' : 'rgba(18,2,8,0.09)');
-    lg.addColorStop(1, 'rgba(255,190,205,0)');
-    g.fillStyle = lg; g.fillRect(0, y, 512, 16);
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    g.strokeStyle = i % 2 === 0 ? 'rgba(255,180,198,0.048)' : 'rgba(15,2,6,0.09)';
+    g.lineWidth = 10;
+    g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(a) * 260, 256 + Math.sin(a) * 260); g.stroke();
   }
-  // Fine diagonal silk weave
-  g.strokeStyle = 'rgba(255,215,222,0.025)'; g.lineWidth = 1;
-  for (let x = -512; x < 1024; x += 6) {
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 512, 512); g.stroke();
-  }
-  const map = new THREE.CanvasTexture(c);
-  map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2);
+  const map = new THREE.CanvasTexture(c); map.encoding = THREE.sRGBEncoding;
   const bump = new THREE.CanvasTexture(c);
-  bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(2, 2);
   return { map, bump };
 }
 const silkMaps = makeSilkTableMaps();
 const matSilkTable = new THREE.MeshStandardMaterial({
-  map: silkMaps.map, bumpMap: silkMaps.bump, bumpScale: 0.03,
+  map: silkMaps.map, bumpMap: silkMaps.bump, bumpScale: 0.028,
   roughness: 0.44, metalness: 0.14
 });
 
-// Tabletop surface flush beneath the box feet
-const tableGeo = new THREE.PlaneGeometry(26, 13, 48, 24);
-const tPos = tableGeo.attributes.position;
-for (let i = 0; i < tPos.count; i++) {
-  const vx = tPos.getX(i), vy = tPos.getY(i);
-  const distBox = Math.max(0, Math.hypot(vx * 0.55, vy * 0.9) - 2.4);
-  const ripple = Math.sin(vx * 0.9 + vy * 0.45) * 0.035 * Math.min(1, distBox * 0.45);
-  tPos.setZ(i, ripple);
-}
-tableGeo.computeVertexNormals();
-const tableTop = new THREE.Mesh(tableGeo, matSilkTable);
-tableTop.rotation.x = -Math.PI / 2;
-tableTop.position.set(0, TABLE_Y, 0.8);
-tableTop.receiveShadow = true;
+const tableRadius = 4.6;
+const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(tableRadius, tableRadius + 0.14, 0.24, 64), matSilkTable);
+tableTop.position.set(0, TABLE_Y - 0.12, 0); tableTop.receiveShadow = true;
 scene.add(tableTop);
 
-// Soft rounded front edge & draped dark-crimson silk skirt
-const edgeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 26, 16), matSilkTable);
-edgeMesh.rotation.z = Math.PI / 2;
-edgeMesh.position.set(0, TABLE_Y - 0.12, 7.25);
-edgeMesh.receiveShadow = true;
-scene.add(edgeMesh);
-
-const skirtGeo = new THREE.PlaneGeometry(26, 7.5, 64, 12);
+const skirtGeo = new THREE.CylinderGeometry(tableRadius + 0.08, tableRadius + 0.62, 6.6, 72, 8, true);
 const sPos = skirtGeo.attributes.position;
 for (let i = 0; i < sPos.count; i++) {
-  const vx = sPos.getX(i), vy = sPos.getY(i);
-  const drop = (3.75 - vy) / 7.5;
-  sPos.setZ(i, Math.sin(vx * 1.45) * 0.14 * drop + Math.cos(vx * 0.7) * 0.07 * drop);
+  const vx = sPos.getX(i), vy = sPos.getY(i), vz = sPos.getZ(i);
+  const ang = Math.atan2(vz, vx);
+  const drop = (3.3 - vy) / 6.6;
+  const wave = Math.sin(ang * 24) * 0.15 * drop;
+  const len = Math.hypot(vx, vz) || 1;
+  sPos.setX(i, vx + (vx / len) * wave);
+  sPos.setZ(i, vz + (vz / len) * wave);
 }
 skirtGeo.computeVertexNormals();
 const tableSkirt = new THREE.Mesh(skirtGeo, matSilkTable);
-tableSkirt.position.set(0, TABLE_Y - 3.85, 7.35);
-tableSkirt.receiveShadow = true;
+tableSkirt.position.set(0, TABLE_Y - 3.42, 0); tableSkirt.receiveShadow = true;
 scene.add(tableSkirt);
+
+const tableRim = new THREE.Mesh(new THREE.TorusGeometry(tableRadius + 0.05, 0.045, 10, 64), matRoomGold);
+tableRim.rotation.x = Math.PI / 2; tableRim.position.y = TABLE_Y - 0.05;
+scene.add(tableRim);
 
 // Grounding contact AO shadow directly under the box base & feet
 const aoC = document.createElement('canvas'); aoC.width = 256; aoC.height = 256;
 const aoG = aoC.getContext('2d');
 const aoGrad = aoG.createRadialGradient(128, 128, 22, 128, 128, 122);
-aoGrad.addColorStop(0, 'rgba(14,2,6,0.72)');
+aoGrad.addColorStop(0, 'rgba(14,2,6,0.74)');
 aoGrad.addColorStop(0.55, 'rgba(18,3,8,0.42)');
 aoGrad.addColorStop(1, 'rgba(18,3,8,0)');
 aoG.fillStyle = aoGrad; aoG.fillRect(0, 0, 256, 256);
@@ -562,7 +558,7 @@ const contactShadow = new THREE.Mesh(
   new THREE.PlaneGeometry(5.6, 3.3),
   new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(aoC), transparent: true, depthWrite: false })
 );
-const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.ShadowMaterial({ opacity: 0.42 }));
+const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(tableRadius, 48), new THREE.ShadowMaterial({ opacity: 0.42 }));
 shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = TABLE_Y + 0.006; shadowPlane.receiveShadow = true;
 scene.add(shadowPlane);
 
@@ -770,7 +766,50 @@ function renderGrid() {
 function loadImg(src) {
   return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
-Promise.all([loadImg('images/rococo-front.jpg'), loadImg('images/rococo-drawer.jpg')]).then(([frontImg, drawerImg]) => {
+function drawCoverImg(ctx, img, x, y, w, h) {
+  const ir = img.width / img.height, tr = w / h;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (ir > tr) { sw = img.height * tr; sx = (img.width - sw) / 2; }
+  else { sh = img.width / tr; sy = (img.height - sh) / 2; }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+function compositeWallFrame(photoImg, frameImg, kind) {
+  const W = 512, H = 682;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const halo = g.createRadialGradient(W/2, H*0.52, 40, W/2, H*0.52, W*0.52);
+  halo.addColorStop(0, 'rgba(255,220,170,0.22)'); halo.addColorStop(1, 'rgba(255,220,170,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, W, H);
+  g.save();
+  if (kind === 'oval') {
+    g.beginPath(); g.ellipse(W * 0.5, H * 0.535, W * 0.275, H * 0.285, 0, 0, Math.PI * 2); g.clip();
+    drawCoverImg(g, photoImg, W * 0.21, H * 0.23, W * 0.58, H * 0.61);
+  } else {
+    const rx = W * 0.21, ry = H * 0.255, rw = W * 0.58, rh = H * 0.58;
+    g.beginPath(); g.rect(rx, ry, rw, rh); g.clip();
+    drawCoverImg(g, photoImg, rx, ry, rw, rh);
+  }
+  const gl = g.createLinearGradient(W * 0.2, H * 0.2, W * 0.8, H * 0.85);
+  gl.addColorStop(0, 'rgba(255,248,235,0.14)'); gl.addColorStop(0.5, 'rgba(255,248,235,0)'); gl.addColorStop(1, 'rgba(40,10,18,0.12)');
+  g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  g.restore();
+  g.save();
+  g.shadowColor = 'rgba(24,4,12,0.58)'; g.shadowBlur = 22; g.shadowOffsetY = 12;
+  g.drawImage(frameImg, 12, 12, W - 24, H - 24);
+  g.restore();
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+  return tex;
+}
+
+const WALL_PHOTOS = ['images/wall1.jpg','images/wall2.jpg','images/wall3.jpg','images/wall4.jpg','images/wall5.jpg','images/wall6.jpg','images/wall7.jpg','images/wall8.jpg'];
+Promise.all([
+  loadImg('images/rococo-front.jpg'),
+  loadImg('images/rococo-drawer.jpg'),
+  loadImg('images/rococo-bg.jpg'),
+  loadImg('images/frame-oval.png'),
+  loadImg('images/frame-rect.png'),
+  ...WALL_PHOTOS.map(loadImg)
+]).then(([frontImg, drawerImg, bgImg, ovalImg, rectImg, ...wImgs]) => {
   drawerBaseImg = drawerImg;
   if (frontImg) {
     const texL = new THREE.Texture(frontImg); texL.encoding = THREE.sRGBEncoding; texL.repeat.set(0.5, 1); texL.offset.set(0, 0); texL.anisotropy = 4; texL.needsUpdate = true;
@@ -783,19 +822,48 @@ Promise.all([loadImg('images/rococo-front.jpg'), loadImg('images/rococo-drawer.j
     [sideMatL, sideMatR, backMat].forEach(m => { m.map = sideTex; m.bumpMap = sideTex; m.bumpScale = 0.035; m.color.setHex(0xffffff); m.needsUpdate = true; });
     drawerObjs.forEach(o => { o.frontMat.bumpMap = sideTex; o.frontMat.bumpScale = 0.035; });
   }
+  if (bgImg) {
+    const wt = new THREE.Texture(bgImg); wt.encoding = THREE.sRGBEncoding;
+    wt.wrapS = THREE.RepeatWrapping; wt.wrapT = THREE.ClampToEdgeWrapping; wt.repeat.set(4, 1); wt.needsUpdate = true;
+    roomWallMat.map = wt; roomWallMat.color.setHex(0xdcb8c4); roomWallMat.needsUpdate = true;
+  }
+  const photos = wImgs.filter(Boolean);
+  if (ovalImg && rectImg && photos.length) {
+    const slots = [
+      { deg: -156, y: 1.05, scale: 1.02 },
+      { deg: -124, y: 1.35, scale: 1.12 },
+      { deg:  -92, y: 0.95, scale: 1.06 },
+      { deg:  -58, y: 1.30, scale: 1.08 },
+      { deg:   58, y: 1.30, scale: 1.08 },
+      { deg:   92, y: 0.95, scale: 1.06 },
+      { deg:  124, y: 1.35, scale: 1.12 },
+      { deg:  156, y: 1.05, scale: 1.02 }
+    ];
+    const rWall = ROOM_R - 0.45;
+    slots.forEach((s, i) => {
+      const kind = i % 2 === 0 ? 'oval' : 'rect';
+      const tex = compositeWallFrame(photos[i % photos.length], kind === 'oval' ? ovalImg : rectImg, kind);
+      const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.38, metalness: 0.25 });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(5.0 * s.scale, 6.65 * s.scale), mat);
+      const rad = s.deg * Math.PI / 180;
+      m.position.set(Math.sin(rad) * rWall, s.y, Math.cos(rad) * rWall);
+      m.lookAt(0, s.y, 0);
+      scene.add(m);
+    });
+  }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderGrid);
   renderGrid();
 });
 
 /* ===== Camera Orbit & Interaction ===== */
-const cam = { theta: 0.2, phi: 0.18, r: 14.2, targetTheta: 0.2, targetPhi: 0.18, targetR: 14.2, lookY: 0.15, autoSpin: false, spinDir: 1 };
+const cam = { theta: 0, phi: 0.17, r: 13.6, targetTheta: 0, targetPhi: 0.18, targetR: 14.2, lookY: 0.15, autoSpin: false, spinDir: 1 };
 function fitCamera() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
   const isPortrait = camera.aspect < 0.85;
-  cam.lookY = isPortrait ? 0.26 : 0.15;
-  const baseR = isPortrait ? Math.max(16.4, 13.4 / Math.max(0.56, camera.aspect * 1.05)) : 14.2;
-  cam.r = cam.targetR = Math.min(18.5, Math.max(12.2, baseR));
+  cam.lookY = isPortrait ? 0.24 : 0.14;
+  const baseR = isPortrait ? Math.max(15.6, 13.0 / Math.max(0.58, camera.aspect * 1.06)) : 13.6;
+  cam.r = cam.targetR = Math.min(17.2, Math.max(11.8, baseR));
 }
 fitCamera(); addEventListener('resize', fitCamera);
 
@@ -847,8 +915,8 @@ cvs.addEventListener('pointermove', e => {
   }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-  const sens = e.pointerType === 'touch' ? 0.0125 : 0.0085;
-  cam.targetTheta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.targetTheta + dx * sens));
+  const sens = e.pointerType === 'touch' ? 0.0115 : 0.008;
+  cam.targetTheta = Math.max(-Math.PI * 0.65, Math.min(Math.PI * 0.65, cam.targetTheta - dx * sens));
 });
 cvs.addEventListener('pointerup', e => {
   if (pullRib) {
@@ -869,7 +937,7 @@ cvs.addEventListener('pointercancel', () => { drag = null; pullRib = null; ribPu
 cvs.addEventListener('touchmove', e => { if ($('sheet').hidden) e.preventDefault(); }, { passive: false });
 cvs.addEventListener('wheel', e => {
   if (!$('sheet').hidden) return;
-  e.preventDefault(); cam.targetR = Math.max(10.5, Math.min(20, cam.targetR + e.deltaY * 0.004));
+  e.preventDefault(); cam.targetR = Math.max(10.5, Math.min(17.5, cam.targetR + e.deltaY * 0.004));
 }, { passive: false });
 
 function onTap(x, y) {
@@ -894,7 +962,7 @@ function tryOpenBox(fromRibbon = false) {
     S.ribbon = false; save();
     $('btnOpen').hidden = true;
     drawerObjs.forEach(o => { o.targetZ = o.baseZ; });
-    cam.targetTheta = 0.2; cam.targetPhi = 0.18;
+    cam.targetTheta = 0; cam.targetPhi = 0.17;
     SFX.door(); renderGrid(); greet(); tickCountdown();
     return;
   }
@@ -1500,21 +1568,25 @@ const clock = new THREE.Clock();
 (function animate() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.getElapsedTime();
   if (cam.autoSpin) {
-    cam.targetTheta += 0.0085 * cam.spinDir;
-    if (cam.targetTheta >= Math.PI / 2.2) { cam.targetTheta = Math.PI / 2.2; cam.spinDir = -1; }
-    else if (cam.targetTheta <= -Math.PI / 2.2) { cam.targetTheta = -Math.PI / 2.2; cam.spinDir = 1; }
+    cam.targetTheta += 0.0075 * cam.spinDir;
+    if (cam.targetTheta >= Math.PI * 0.6) { cam.targetTheta = Math.PI * 0.6; cam.spinDir = -1; }
+    else if (cam.targetTheta <= -Math.PI * 0.6) { cam.targetTheta = -Math.PI * 0.6; cam.spinDir = 1; }
   }
-  cam.targetTheta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.targetTheta));
-  cam.targetPhi = Math.max(0.06, Math.min(0.46, cam.targetPhi));
+  cam.targetTheta = Math.max(-Math.PI * 0.65, Math.min(Math.PI * 0.65, cam.targetTheta));
+  cam.targetPhi = Math.max(0.08, Math.min(0.42, cam.targetPhi));
   cam.theta += (cam.targetTheta - cam.theta) * 0.07;
   cam.phi += (cam.targetPhi - cam.phi) * 0.07;
   cam.r += (cam.targetR - cam.r) * 0.07;
 
   const shx = shakeT > 0 ? Math.sin(shakeT * 1.8) * 0.12 * (shakeT-- / 18) : 0;
   boxGroup.position.x = shx;
-  boxGroup.rotation.y = cam.theta;
+  boxGroup.rotation.y = 0;
 
-  camera.position.set(0, Math.sin(cam.phi) * cam.r + cam.lookY + 0.25, Math.cos(cam.phi) * cam.r);
+  camera.position.set(
+    Math.sin(cam.theta) * Math.cos(cam.phi) * cam.r,
+    Math.sin(cam.phi) * cam.r + cam.lookY + 0.2,
+    Math.cos(cam.theta) * Math.cos(cam.phi) * cam.r
+  );
   camera.lookAt(0, cam.lookY, 0);
 
   sconceL.intensity = 0.8 + Math.sin(t * 2.1) * 0.08;
