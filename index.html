@@ -45,7 +45,8 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
 }
 
 /* ===== 3D Stage & Sparkles ===== */
-#stage3d{position:fixed;inset:0;z-index:2;touch-action:none;cursor:grab}
+html,body{overscroll-behavior-x:none}
+#stage3d{position:fixed;inset:0;z-index:2;touch-action:none;overscroll-behavior:none;cursor:grab}
 #stage3d:active{cursor:grabbing}
 #stage3d canvas{display:block;width:100%;height:100%}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:40}
@@ -561,10 +562,6 @@ const contactShadow = new THREE.Mesh(
   new THREE.PlaneGeometry(5.6, 3.3),
   new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(aoC), transparent: true, depthWrite: false })
 );
-contactShadow.rotation.x = -Math.PI / 2;
-contactShadow.position.set(0, TABLE_Y + 0.004, 0);
-scene.add(contactShadow);
-
 const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.ShadowMaterial({ opacity: 0.42 }));
 shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = TABLE_Y + 0.006; shadowPlane.receiveShadow = true;
 scene.add(shadowPlane);
@@ -572,6 +569,10 @@ scene.add(shadowPlane);
 const boxGroup = new THREE.Group();
 boxGroup.position.y = BOX_Y;
 scene.add(boxGroup);
+
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.set(0, -2.344, 0);
+boxGroup.add(contactShadow);
 
 const matPearl = new THREE.MeshStandardMaterial({ color: 0xfef4f6, roughness: 0.38, metalness: 0.06 });
 const matBlush = new THREE.MeshStandardMaterial({ color: 0xf7d6e0, roughness: 0.42, metalness: 0.05 });
@@ -787,7 +788,7 @@ Promise.all([loadImg('images/rococo-front.jpg'), loadImg('images/rococo-drawer.j
 });
 
 /* ===== Camera Orbit & Interaction ===== */
-const cam = { theta: -0.2, phi: 0.18, r: 14.2, targetTheta: -0.2, targetPhi: 0.18, targetR: 14.2, lookY: 0.15, autoSpin: false, spinDir: 1 };
+const cam = { theta: 0.2, phi: 0.18, r: 14.2, targetTheta: 0.2, targetPhi: 0.18, targetR: 14.2, lookY: 0.15, autoSpin: false, spinDir: 1 };
 function fitCamera() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
@@ -846,8 +847,8 @@ cvs.addEventListener('pointermove', e => {
   }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-  cam.targetTheta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.targetTheta - dx * 0.0085));
-  cam.targetPhi = Math.max(0.06, Math.min(0.46, cam.targetPhi + dy * 0.0055));
+  const sens = e.pointerType === 'touch' ? 0.0125 : 0.0085;
+  cam.targetTheta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.targetTheta + dx * sens));
 });
 cvs.addEventListener('pointerup', e => {
   if (pullRib) {
@@ -865,6 +866,7 @@ cvs.addEventListener('pointerup', e => {
   if (wasTap) onTap(e.clientX, e.clientY);
 });
 cvs.addEventListener('pointercancel', () => { drag = null; pullRib = null; ribPullY = 0; });
+cvs.addEventListener('touchmove', e => { if ($('sheet').hidden) e.preventDefault(); }, { passive: false });
 cvs.addEventListener('wheel', e => {
   if (!$('sheet').hidden) return;
   e.preventDefault(); cam.targetR = Math.max(10.5, Math.min(20, cam.targetR + e.deltaY * 0.004));
@@ -892,7 +894,7 @@ function tryOpenBox(fromRibbon = false) {
     S.ribbon = false; save();
     $('btnOpen').hidden = true;
     drawerObjs.forEach(o => { o.targetZ = o.baseZ; });
-    cam.targetTheta = -0.2; cam.targetPhi = 0.18;
+    cam.targetTheta = 0.2; cam.targetPhi = 0.18;
     SFX.door(); renderGrid(); greet(); tickCountdown();
     return;
   }
@@ -1510,8 +1512,9 @@ const clock = new THREE.Clock();
 
   const shx = shakeT > 0 ? Math.sin(shakeT * 1.8) * 0.12 * (shakeT-- / 18) : 0;
   boxGroup.position.x = shx;
+  boxGroup.rotation.y = cam.theta;
 
-  camera.position.set(Math.sin(cam.theta) * Math.cos(cam.phi) * cam.r, Math.sin(cam.phi) * cam.r + cam.lookY + 0.25, Math.cos(cam.theta) * Math.cos(cam.phi) * cam.r);
+  camera.position.set(0, Math.sin(cam.phi) * cam.r + cam.lookY + 0.25, Math.cos(cam.phi) * cam.r);
   camera.lookAt(0, cam.lookY, 0);
 
   sconceL.intensity = 0.8 + Math.sin(t * 2.1) * 0.08;
