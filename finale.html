@@ -35,6 +35,11 @@ h2{font-size:clamp(30px,6vw,46px)}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:4}
 
 /* ---------- chest ---------- */
+#chestScene{background:#b87488 url('images/rococo-bg.jpg') center/cover no-repeat}#chestScene:before{content:"";position:absolute;inset:0;background:radial-gradient(65% 55% at 50% 48%,rgba(255,235,242,.12),rgba(74,20,40,.42) 100%);pointer-events:none;z-index:0}
+.fpill{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(40,10,26,.7);border:1px solid rgba(240,195,122,.28);color:var(--muted);opacity:.38;transform:translateY(6px);transition:all .55s cubic-bezier(.3,1.3,.5,1)}
+.fpill.on{opacity:1;transform:none;background:rgba(240,195,122,.2);border-color:var(--gold);color:#fff2cc;box-shadow:0 0 14px rgba(240,195,122,.35)}
+.fpill.fused{background:linear-gradient(135deg,#fff3d6,#f0c37a);color:#4a1026;border-color:#fff3d6}
+
 .chestwrap{position:relative;width:min(340px,78vw);aspect-ratio:1/0.95;perspective:900px;margin-top:40px}
 .glow{position:absolute;left:50%;top:38%;width:160%;height:160%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,rgba(255,215,140,.95),rgba(255,180,120,.35) 45%,transparent 70%);opacity:0;transition:opacity 1.2s,transform 1.6s cubic-bezier(.2,.8,.2,1)}
 .open .glow{opacity:1;transform:translate(-50%,-62%) scale(1)}
@@ -132,30 +137,21 @@ h2{font-size:clamp(30px,6vw,46px)}
 <div class="hearts" id="hearts"></div>
 <canvas class="fx" id="fx"></canvas>
 
-<!-- 1. CHEST -->
+<!-- 1. CHEST (3D Three.js Rococo Chest + 4 Sculpted Key Fragments) -->
 <section class="scene on" id="chestScene">
-  <div class="top"><div class="eyebrow">Đích đến của hành trình</div><h1>Chiếc rương của Công chúa</h1></div>
-  <div class="chestwrap" id="chest">
-    <div class="rays"></div><div class="glow"></div>
-    <div class="lid"><svg viewBox="0 0 340 116" preserveAspectRatio="none">
-      <defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3a4c"/><stop offset="1" stop-color="#4a1424"/></linearGradient>
-      <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".4" stop-color="#d6a24e"/><stop offset=".7" stop-color="#f6d99a"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs>
-      <path d="M8 116 L8 56 Q8 6 170 4 Q332 6 332 56 L332 116Z" fill="url(#wood)" stroke="#2a0812" stroke-width="3"/>
-      <path d="M8 104 L332 104 L332 116 L8 116Z" fill="url(#gb)"/>
-      <path d="M60 116 L60 22 M280 116 L280 22" stroke="url(#gb)" stroke-width="16"/>
-      <path d="M30 60 Q170 20 310 60" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
-    </svg></div>
-    <div class="body"><svg viewBox="0 0 340 196" preserveAspectRatio="none">
-      <rect x="8" y="0" width="324" height="190" rx="10" fill="url(#wood)" stroke="#2a0812" stroke-width="3"/>
-      <rect x="8" y="0" width="324" height="14" fill="url(#gb)"/>
-      <rect x="8" y="172" width="324" height="18" rx="6" fill="url(#gb)"/>
-      <rect x="52" y="0" width="16" height="190" fill="url(#gb)"/><rect x="272" y="0" width="16" height="190" fill="url(#gb)"/>
-      <path d="M170 40 C 128 40, 126 92, 170 118 C 214 92, 212 40, 170 40Z" fill="url(#gb)" stroke="#6a4417" stroke-width="2"/>
-      <circle cx="170" cy="78" r="9" fill="#2a0812"/><rect x="166" y="80" width="8" height="18" rx="3" fill="#2a0812"/>
-      <g fill="#fff3cc" opacity=".8"><circle cx="30" cy="30" r="3"/><circle cx="310" cy="30" r="3"/><circle cx="30" cy="160" r="3"/><circle cx="310" cy="160" r="3"/></g>
-    </svg><div class="hole" id="hole" aria-label="Ổ khóa"></div></div>
+  <div id="chestStage" style="position:absolute;inset:0;z-index:1;touch-action:none"></div>
+  <div class="top">
+    <div class="eyebrow">Đích đến của hành trình</div>
+    <h1>Chiếc rương của Công chúa</h1>
+    <div id="fragPills" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"></div>
   </div>
-  <div class="cap"><p id="chestMsg">Bốn mảnh chìa khóa em đã giành được đang bay về…</p><button class="btn main" id="toBouquet" hidden>Xem bên trong rương</button></div>
+  <div class="cap">
+    <p id="chestMsg">Bốn mảnh chìa khóa 3D em đã giành được đang bay về…</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn main" id="unlockNow" hidden>Cắm chìa mở rương ✨</button>
+      <button class="btn main" id="toBouquet" hidden>Xem bên trong rương 💐</button>
+    </div>
+  </div>
 </section>
 
 <!-- 2. BOUQUET -->
@@ -268,64 +264,227 @@ function burst(n, kind) {
   requestAnimationFrame(fxLoop);
 })();
 
-/* ================= 1. CHEST ================= */
-const KEYSVG = `<svg viewBox="0 0 150 58"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".35" stop-color="#d6a24e"/><stop offset=".6" stop-color="#f6d99a"/><stop offset="1" stop-color="#7a4f1c"/></linearGradient></defs><path d="M30 48 C 6 33, 2 15, 15 10 C 23 7, 30 13, 30 18 C 30 13, 37 7, 45 10 C 58 15, 54 33, 30 48Z" fill="none" stroke="url(#kg)" stroke-width="6" stroke-linejoin="round"/><rect x="50" y="21" width="92" height="8" rx="3" fill="url(#kg)"/><rect x="118" y="28" width="7" height="14" rx="2" fill="url(#kg)"/><rect x="132" y="28" width="6" height="10" rx="2" fill="url(#kg)"/><circle cx="30" cy="23" r="3" fill="#b3202f"/></svg>`;
-// four fragments = four slices of the key (viewBox crop)
-const PIECE_VB = ['0 0 52 58', '48 0 34 58', '80 0 36 58', '114 0 36 58'];
+/* ================= 1. CHEST (Flower Knows Rococo 3D Jewellery Chest & 4-Piece Rococo Key) ================= */
 const DOORS = ['Sudoku', 'Cờ Caro', 'Phá án', 'Ô chữ'];
+let chestActive = true;
+
 function chestIntro() {
-  const w = innerWidth, h = innerHeight;
-  const corners = [[w * .08, h * .2], [w * .92 - 86, h * .2], [w * .08, h * .68], [w * .92 - 86, h * .68]];
-  const pieces = PIECE_VB.map((vb, i) => {
-    const d = document.createElement('div'); d.className = 'piece';
-    d.innerHTML = KEYSVG.replace('viewBox="0 0 150 58"', `viewBox="${vb}"`) + `<small>Cửa ${i + 1} · ${DOORS[i]}</small>`;
-    d.style.left = corners[i][0] + 'px'; d.style.top = corners[i][1] + 'px'; d.style.opacity = 0; d.style.transform = 'scale(.4) rotate(-30deg)';
-    document.body.appendChild(d); return d;
-  });
-  pieces.forEach((d, i) => setTimeout(() => { d.style.opacity = 1; d.style.transform = 'scale(1)'; }, 300 + i * 450));
-  setTimeout(() => {
-    $('chestMsg').textContent = 'Bốn mảnh ghép lại…';
-    const kx = w / 2 - 75, ky = Math.max(90, h * .2);
-    const xs = [0, 48, 80, 114];
-    pieces.forEach((d, i) => {
-      const wpx = 150 * (parseFloat(PIECE_VB[i].split(' ')[2]) / 150);
-      d.querySelector('small').style.opacity = 0;
-      d.style.width = wpx + 'px'; d.style.height = '58px';
-      d.style.left = (kx + xs[i]) + 'px'; d.style.top = ky + 'px'; d.style.transform = 'none';
+  const pillsEl = $('fragPills');
+  pillsEl.innerHTML = DOORS.map((d, i) => `<span class="fpill" id="fp${i}">✦ ${i + 1} · ${d}</span>`).join('');
+  if (!window.THREE) {
+    $('chestMsg').textContent = 'Chìa khóa đã sẵn sàng!';
+    $('toBouquet').hidden = false;
+    return;
+  }
+
+  const stage = $('chestStage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xfff6f9, 0x7d3b54, 0.94));
+  const dir = new THREE.DirectionalLight(0xfff3e6, 1.08);
+  dir.position.set(4.5, 8.5, 7); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); scene.add(dir);
+  const sL = new THREE.PointLight(0xffcf9e, 0.85, 20); sL.position.set(-6, 3.5, 3.5); scene.add(sL);
+  const sR = new THREE.PointLight(0xffcf9e, 0.85, 20); sR.position.set(6, 3.5, 3.5); scene.add(sR);
+  const innerGlow = new THREE.PointLight(0xffd780, 0.0, 9); innerGlow.position.set(0, -0.3, 0.3); scene.add(innerGlow);
+
+  const mRoseGold = new THREE.MeshStandardMaterial({ color: 0xe6b68a, roughness: 0.24, metalness: 0.82 });
+  const mPearl = new THREE.MeshStandardMaterial({ color: 0xfef4f6, roughness: 0.36, metalness: 0.06 });
+  const mVelvet = new THREE.MeshStandardMaterial({ color: 0x6e2440, roughness: 0.88 });
+  const mRuby = new THREE.MeshStandardMaterial({ color: 0xff8bb2, emissive: 0xd83a6e, emissiveIntensity: 0.38, roughness: 0.12, metalness: 0.32 });
+  const mChestFront = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.32, metalness: 0.12 });
+  const mChestSides = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.12 });
+
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(6.5, 48), new THREE.ShadowMaterial({ opacity: 0.3 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -2.06; floor.receiveShadow = true; scene.add(floor);
+
+  /* --- Rectangular Luxury Rococo Jewellery Chest --- */
+  const chest = new THREE.Group();
+  chest.position.set(0, -0.78, 0);
+  scene.add(chest);
+  const CW = 3.5, CH = 2.15, CD = 2.05;
+  const bodyMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(CW, CH, CD),
+    [mChestSides, mChestSides, mVelvet, mPearl, mChestFront, mChestSides]
+  );
+  bodyMesh.castShadow = true; bodyMesh.receiveShadow = true; bodyMesh.userData.kind = 'lock';
+  chest.add(bodyMesh);
+
+  const addC = (w, h, d, m, x, y, z, p = chest) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  addC(CW + 0.18, 0.12, CD + 0.18, mPearl, 0, -CH / 2 - 0.06, 0);
+  addC(CW + 0.22, 0.055, CD + 0.22, mRoseGold, 0, -CH / 2 - 0.13, 0);
+  addC(CW + 0.08, 0.06, 0.06, mRoseGold, 0, CH / 2 - 0.02, CD / 2 + 0.02);
+  addC(CW + 0.08, 0.06, 0.06, mRoseGold, 0, -CH / 2 + 0.02, CD / 2 + 0.02);
+  addC(0.06, CH, 0.06, mRoseGold, -CW / 2 - 0.01, 0, CD / 2 + 0.02);
+  addC(0.06, CH, 0.06, mRoseGold, CW / 2 + 0.01, 0, CD / 2 + 0.02);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const ft = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), mRoseGold);
+    ft.position.set(sx * (CW / 2 - 0.2), -CH / 2 - 0.2, sz * (CD / 2 - 0.2)); chest.add(ft);
+  }
+
+  const lockRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 10, 36), mRuby);
+  lockRing.position.set(0, -0.05, CD / 2 + 0.04); lockRing.visible = false; lockRing.userData.kind = 'lock';
+  chest.add(lockRing);
+
+  const lidPivot = new THREE.Group();
+  lidPivot.position.set(0, CH / 2 + 0.02, -CD / 2);
+  chest.add(lidPivot);
+  const lidBox = new THREE.Mesh(
+    new THREE.BoxGeometry(CW + 0.12, 0.38, CD + 0.12),
+    [mChestSides, mChestSides, mChestSides, mVelvet, mChestSides, mChestSides]
+  );
+  lidBox.position.set(0, 0.19, CD / 2); lidBox.castShadow = true; lidPivot.add(lidBox);
+  addC(CW + 0.18, 0.055, CD + 0.18, mRoseGold, 0, 0.02, CD / 2, lidPivot);
+  addC(CW + 0.16, 0.055, CD + 0.16, mRoseGold, 0, 0.39, CD / 2, lidPivot);
+
+  /* --- 4-Piece Embossed 3D Rococo Heart Key (images/rococo-key.png) --- */
+  const keyMaster = new THREE.Group();
+  keyMaster.position.set(0, 1.55, 1.0);
+  scene.add(keyMaster);
+
+  const KEY_W = 3.25, KEY_H = KEY_W * (675 / 1185);
+  const SLICES = [[0.0, 0.43], [0.43, 0.63], [0.63, 0.77], [0.77, 1.0]];
+  const frags = [], keyMats = [];
+  const starts = [
+    new THREE.Vector3(-2.35, 1.05, 0.55),
+    new THREE.Vector3(2.2, 1.15, 0.45),
+    new THREE.Vector3(-2.1, -0.55, 1.1),
+    new THREE.Vector3(2.15, -0.45, 0.95)
+  ];
+
+  SLICES.forEach(([u0, u1], i) => {
+    const segW = KEY_W * (u1 - u0), centerX = -KEY_W / 2 + KEY_W * ((u0 + u1) / 2);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.24, metalness: 0.38,
+      transparent: true, alphaTest: 0.15, side: THREE.DoubleSide
     });
-    setTimeout(() => {
-      pieces.forEach(d => d.remove());
-      const k = document.createElement('div'); k.id = 'key'; k.innerHTML = KEYSVG; k.style.left = kx + 'px'; k.style.top = ky + 'px';
-      document.body.appendChild(k); burst(40, 'conf');
-      $('chestMsg').textContent = 'Chìa khóa trái tim đã hoàn chỉnh. Kéo nó vào ổ khóa nhé.';
-      $('hole').classList.add('pulse'); dragKey(k);
-    }, 1300);
-  }, 300 + 4 * 450 + 900);
-}
-function dragKey(k) {
-  let dx = 0, dy = 0, on = false;
-  k.addEventListener('pointerdown', e => { on = true; k.classList.add('drag'); k.setPointerCapture(e.pointerId); const r = k.getBoundingClientRect(); dx = e.clientX - r.left; dy = e.clientY - r.top; });
-  k.addEventListener('pointermove', e => { if (!on) return; k.style.left = e.clientX - dx + 'px'; k.style.top = e.clientY - dy + 'px'; });
-  const drop = () => {
-    if (!on) return; on = false; k.classList.remove('drag');
-    const kr = k.getBoundingClientRect(), hr = $('hole').getBoundingClientRect();
-    const tip = [kr.right - 10, kr.top + kr.height * .45], c = [hr.left + hr.width / 2, hr.top + hr.height / 2];
-    if (Math.hypot(tip[0] - c[0], tip[1] - c[1]) < Math.max(60, hr.width * 1.6)) unlockChest(k);
+    keyMats.push({ mat, u0, u1 });
+    const fg = new THREE.Group();
+    for (const dz of [-0.032, 0, 0.032]) {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(segW, KEY_H), mat);
+      pl.position.set(centerX, 0, dz); pl.userData.kind = 'key'; fg.add(pl);
+    }
+    fg.position.copy(starts[i]); fg.scale.setScalar(0.001);
+    fg.rotation.set(0.35 * (i % 2 ? 1 : -1), 0.7 * (i - 1.5), 0.25);
+    frags.push(fg); keyMaster.add(fg);
+  });
+
+  // Load Rococo chest & key textures
+  const loadIm = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  Promise.all([loadIm('images/rococo-chest.jpg'), loadIm('images/rococo-drawer.jpg'), loadIm('images/rococo-key.png')]).then(([cIm, dIm, kIm]) => {
+    if (cIm) { const tx = new THREE.Texture(cIm); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; tx.needsUpdate = true; mChestFront.map = mChestFront.bumpMap = tx; mChestFront.bumpScale = 0.045; mChestFront.needsUpdate = true; }
+    if (dIm) { const tx = new THREE.Texture(dIm); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; tx.needsUpdate = true; mChestSides.map = mChestSides.bumpMap = tx; mChestSides.bumpScale = 0.036; mChestSides.needsUpdate = true; }
+    if (kIm) {
+      keyMats.forEach(({ mat, u0, u1 }) => {
+        const tx = new THREE.Texture(kIm); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+        tx.repeat.set(u1 - u0, 1); tx.offset.set(u0, 0); tx.needsUpdate = true;
+        mat.map = mat.bumpMap = tx; mat.bumpScale = 0.03; mat.needsUpdate = true;
+      });
+    }
+  });
+
+  let phase = 'gather', phaseT = 0, revealed = 0, lidAng = 0, draggingKey = false;
+  const keyTarget = new THREE.Vector3(0, 1.55, 1.0), lockWorld = new THREE.Vector3(0, -0.82, 1.15);
+
+  DOORS.forEach((_, i) => setTimeout(() => { revealed = i + 1; const el = $('fp' + i); if (el) el.classList.add('on'); FinaleMusic.chime(); }, 320 + i * 500));
+  setTimeout(() => { phase = 'fuse'; phaseT = 0; $('chestMsg').textContent = 'Bốn mảnh chìa khóa Rococo đang ghép khít lại…'; }, 320 + 4 * 500 + 550);
+
+  function triggerUnlock() {
+    if (phase !== 'ready') return;
+    phase = 'inserting'; phaseT = 0; draggingKey = false;
+    $('unlockNow').hidden = true; $('chestMsg').textContent = 'Đang cắm chìa vào ổ khóa trái tim…'; FinaleMusic.chime();
+  }
+  $('unlockNow').onclick = triggerUnlock;
+
+  const resize = () => {
+    const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / Math.max(1, h);
+    cam.fov = cam.aspect < 0.8 ? 46 : 35; cam.updateProjectionMatrix();
+    cam.position.set(0, 0.7, cam.aspect < 0.8 ? 11.0 : 9.0); cam.lookAt(0, -0.1, 0);
   };
-  k.addEventListener('pointerup', drop); k.addEventListener('pointercancel', drop);
-  $('hole').addEventListener('click', () => unlockChest(k), { once: true });
+  new ResizeObserver(resize).observe(stage); resize();
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.0);
+  const cvs = renderer.domElement;
+  const toNDC = e => { const r = cvs.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
+  cvs.addEventListener('pointerdown', e => {
+    if (phase !== 'ready') return;
+    toNDC(e); ray.setFromCamera(ndc, cam);
+    const h = ray.intersectObjects([keyMaster, chest], true).find(x => x.object.userData && x.object.userData.kind);
+    if (!h) return;
+    if (h.object.userData.kind === 'key') { draggingKey = true; cvs.setPointerCapture && cvs.setPointerCapture(e.pointerId); }
+    else if (h.object.userData.kind === 'lock') triggerUnlock();
+  });
+  cvs.addEventListener('pointermove', e => {
+    if (!draggingKey || phase !== 'ready') return;
+    toNDC(e); ray.setFromCamera(ndc, cam);
+    const pt = new THREE.Vector3();
+    if (ray.ray.intersectPlane(dragPlane, pt)) {
+      keyTarget.set(Math.max(-2.5, Math.min(2.5, pt.x)), Math.max(-1.4, Math.min(2.2, pt.y)), 1.25);
+      if (keyTarget.distanceTo(lockWorld) < 0.85) triggerUnlock();
+    }
+  });
+  const endDrag = () => { if (!draggingKey) return; draggingKey = false; if (phase === 'ready') keyTarget.set(0, 1.55, 1.0); };
+  cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
+
+  const clk = new THREE.Clock();
+  (function loop() {
+    if (!chestActive) return;
+    const dt = Math.min(0.05, clk.getDelta()), t = clk.getElapsedTime();
+    phaseT += dt;
+    if (phase === 'gather') {
+      frags.forEach((f, i) => {
+        const s = i < revealed ? 1 : 0.001; f.scale.lerp(new THREE.Vector3(s, s, s), 0.1);
+        f.position.y = starts[i].y + Math.sin(t * 2.1 + i) * 0.12; f.rotation.y = Math.sin(t * 1.4 + i) * 0.45;
+      });
+    } else if (phase === 'fuse') {
+      const k = Math.min(1, phaseT / 1.15), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      frags.forEach((f, i) => { f.position.lerpVectors(starts[i], new THREE.Vector3(0, 0, 0), e); f.rotation.multiplyScalar(1 - e * 0.2); f.scale.setScalar(1); });
+      if (k >= 1) {
+        frags.forEach(f => { f.position.set(0, 0, 0); f.rotation.set(0, 0, 0); });
+        phase = 'ready'; phaseT = 0; burst(85, 'conf'); FinaleMusic.chime(); lockRing.visible = true;
+        DOORS.forEach((_, i) => { const el = $('fp' + i); if (el) el.classList.add('fused'); });
+        $('chestMsg').textContent = 'Chìa khóa Rococo đã hoàn chỉnh! Kéo chìa xuống ổ khóa trái tim trên rương (hoặc bấm nút bên dưới) nhé.';
+        $('unlockNow').hidden = false;
+      }
+    } else if (phase === 'ready') {
+      keyMaster.position.lerp(draggingKey ? keyTarget : new THREE.Vector3(0, 1.55 + Math.sin(t * 2.2) * 0.1, 1.0), 0.14);
+      keyMaster.rotation.y = draggingKey ? 0 : Math.sin(t * 1.3) * 0.22;
+      keyMaster.rotation.z = draggingKey ? -0.32 : Math.sin(t * 1.1) * 0.05;
+      lockRing.scale.setScalar(1 + Math.sin(t * 5) * 0.1);
+    } else if (phase === 'inserting') {
+      keyMaster.position.lerp(new THREE.Vector3(0, -0.82, 1.55), 0.14);
+      keyMaster.rotation.y += (Math.PI / 2 - keyMaster.rotation.y) * 0.14;
+      keyMaster.rotation.z += (0 - keyMaster.rotation.z) * 0.14;
+      lockRing.visible = false;
+      if (phaseT > 0.72) { phase = 'turning'; phaseT = 0; FinaleMusic.chime(); }
+    } else if (phase === 'turning') {
+      keyMaster.rotation.x += (Math.PI / 2 - keyMaster.rotation.x) * 0.16;
+      keyMaster.position.z += (1.3 - keyMaster.position.z) * 0.12;
+      if (phaseT > 0.65) {
+        phase = 'open'; phaseT = 0; burst(150, 'conf'); FinaleMusic.chime();
+        $('chestMsg').textContent = 'Rương châu báu đã mở! Món quà đầu tiên đang chờ em…';
+        setTimeout(() => { $('toBouquet').hidden = false; }, 1100);
+      }
+    } else if (phase === 'open') {
+      lidAng += (-1.75 - lidAng) * 0.065; lidPivot.rotation.x = lidAng;
+      innerGlow.intensity += (3.6 - innerGlow.intensity) * 0.08;
+      keyMaster.scale.multiplyScalar(0.88); if (keyMaster.scale.x < 0.02) keyMaster.visible = false;
+    }
+    chest.rotation.y = Math.sin(t * 0.55) * 0.1;
+    renderer.render(scene, cam);
+    requestAnimationFrame(loop);
+  })();
 }
-let opened = false;
-function unlockChest(k) {
-  if (opened) return; opened = true;
-  const hr = $('hole').getBoundingClientRect();
-  k.style.transition = 'left .6s, top .6s, transform .6s, opacity .5s';
-  k.style.left = hr.left + hr.width / 2 - 138 + 'px'; k.style.top = hr.top + hr.height / 2 - 26 + 'px';
-  setTimeout(() => { k.style.transform = 'rotate(90deg) scale(.9)'; }, 650);
-  setTimeout(() => { k.style.opacity = 0; $('hole').classList.remove('pulse'); $('chest').classList.add('open'); burst(120, 'conf'); $('chestMsg').textContent = 'Rương đã mở!'; }, 1300);
-  setTimeout(() => { k.remove(); $('toBouquet').hidden = false; }, 2600);
-}
-$('toBouquet').onclick = () => { go('bouquetScene'); bouquet(); };
+$('toBouquet').onclick = () => { chestActive = false; go('bouquetScene'); bouquet(); };
 
 /* ================= 2. BOUQUET ================= */
 function rose(c1, c2) { return `<g><circle r="26" fill="${c2}"/>${[0, 72, 144, 216, 288].map(a => `<ellipse rx="16" ry="22" transform="rotate(${a}) translate(0 -12)" fill="${c1}" opacity=".95"/>`).join('')}<circle r="15" fill="${c2}"/><path d="M-8 -2 C-6 -12 8 -12 8 -2 C 8 6 -4 8 -2 0" fill="none" stroke="${c1}" stroke-width="3"/><circle r="5" fill="${c1}"/></g>`; }

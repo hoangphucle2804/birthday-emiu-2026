@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiến Lên Miền Nam 3D · Đấu 3 Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3a1028;--bg2:#12050d;--ink:#fbeef2;--muted:#d9b3c2;--gold:#f0c37a;--rose:#ff8fb1;--card:rgba(40,10,26,.88);--line:rgba(240,195,122,.36)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#12050d;overflow:hidden}
+body{
+  background:radial-gradient(100% 80% at 50% 38%,#521738,#16050e 76%);
+  color:var(--ink);font:15px/1.4 Quicksand,system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.table-wrap{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:10px 12px max(12px,env(safe-area-inset-bottom));gap:6px}
+
+/* Top bot (Joey Bot) */
+.top-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding-right:130px;padding-left:10px;position:relative;z-index:4}
+.bot-badge{
+  position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:16px;
+  background:var(--card);border:1.5px solid var(--line);transition:all .3s;
+}
+.bot-badge.turn{border-color:#ffe39a;box-shadow:0 0 22px rgba(240,195,122,.65);transform:scale(1.05)}
+.bot-badge.passed{opacity:.48}
+.bav{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#c9456b,#5a1229);border:2px solid var(--gold);display:grid;place-items:center;font:700 17px 'Dancing Script',cursive;color:#fff;flex:none}
+.binfo b{display:block;font-size:13px;color:var(--gold);line-height:1.15}
+.binfo small{font-size:12px;color:var(--muted)}
+.b-tag{
+  position:absolute;left:50%;top:-14px;transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none;
+  padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;
+  background:#2a0818;border:1px solid var(--gold);color:#ffeab0;transition:all .28s;
+}
+.b-tag.show{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1)}
+.b-tag.pass{background:#471a2d;border-color:#d99ab0;color:#ffd5e4}
+.say-pill{background:rgba(255,248,250,.11);border:1px solid rgba(255,200,220,.28);border-radius:12px;padding:6px 13px;font-size:13px;color:#ffeef3;max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 3D Perspective Card Table Arena */
+.arena{display:grid;grid-template-columns:138px 1fr 138px;align-items:center;gap:10px;min-height:0;perspective:1100px}
+.side-bot{display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.mini-deck{
+  width:42px;height:58px;border-radius:6px;
+  background:repeating-linear-gradient(135deg,#e48da7 0 5px,#fff0f4 5px 10px);
+  border:2px solid #fff;box-shadow:0 3px 0 #c9974a,0 6px 0 #8a5a1c,0 10px 18px rgba(0,0,0,.5);
+  transform:rotateX(22deg);
+}
+
+.felt-stage{height:100%;display:grid;place-items:center;transform-style:preserve-3d}
+.felt{
+  width:min(580px,100%);height:min(330px,100%);min-height:210px;border-radius:180px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(255,195,215,.14),transparent 62%),
+    radial-gradient(ellipse at 50% 48%,#6d1f44,#3c0e25 70%,#240715 100%);
+  border:5px solid #d4a35e;
+  box-shadow:
+    inset 0 0 0 3px rgba(255,235,190,.35),
+    inset 0 0 46px rgba(0,0,0,.6),
+    0 14px 0 #5c3718,
+    0 28px 60px rgba(0,0,0,.72);
+  transform:rotateX(20deg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;position:relative;
+}
+.felt-who{
+  padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.03em;
+  background:rgba(28,6,17,.75);border:1px solid rgba(240,195,122,.5);color:#ffe6a3;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+.pile{display:flex;align-items:center;justify-content:center;min-height:106px}
+.pile .card{margin-left:-22px;box-shadow:0 10px 22px rgba(0,0,0,.55);cursor:default}
+.pile .card:first-child{margin-left:0}
+/* Directional 3D card throw animations so user ALWAYS sees WHO played! */
+.pile.from-0 .card{animation:throwB .46s cubic-bezier(.22,1.15,.36,1) both}
+.pile.from-1 .card{animation:throwL .52s cubic-bezier(.22,1.15,.36,1) both}
+.pile.from-2 .card{animation:throwT .52s cubic-bezier(.22,1.15,.36,1) both}
+.pile.from-3 .card{animation:throwR .52s cubic-bezier(.22,1.15,.36,1) both}
+@keyframes throwB{from{transform:translateY(110px) scale(.85) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes throwL{from{transform:translateX(-190px) translateY(-10px) scale(.75) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes throwT{from{transform:translateY(-130px) scale(.75) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes throwR{from{transform:translateX(190px) translateY(-10px) scale(.75) rotate(18deg);opacity:0}to{transform:none;opacity:1}}
+.felt-hint{font-size:12.5px;color:#f3d2de;text-align:center}
+
+/* Playing Cards */
+.card{
+  width:72px;height:102px;border-radius:10px;background:linear-gradient(180deg,#fffdf9,#f7edf0);
+  border:1.5px solid #e2c5cf;color:#22101a;
+  display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px;
+  font-weight:700;position:relative;flex:none;
+  box-shadow:0 6px 14px rgba(0,0,0,.38);
+  transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s,border-color .18s;
+}
+.card.red{color:#d2274d}
+.card .rk{font-size:18px;line-height:1;text-align:left}
+.card .st{font-size:15px;line-height:1;text-align:left}
+.card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;opacity:.92;pointer-events:none}
+.card .bt{font-size:13px;line-height:1;text-align:right;transform:rotate(180deg);opacity:.75}
+.card.sel{transform:translateY(-24px) scale(1.04)!important;border-color:var(--gold);box-shadow:0 18px 30px rgba(240,195,122,.55);z-index:5}
+
+/* Player 3D Fanned Hand & Controls */
+.player-area{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;z-index:5}
+.hand{display:flex;align-items:flex-end;justify-content:center;padding:28px 10px 6px;max-width:100%;overflow-x:auto;min-height:136px}
+.hand .card{margin-left:-24px;cursor:pointer;transform:rotate(var(--rot,0deg)) translateY(var(--arc,0px))}
+.hand .card:first-child{margin-left:0}
+.hand .card:hover{transform:translateY(-12px) rotate(var(--rot,0deg))}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{min-height:42px;padding:0 18px;border-radius:21px;border:1px solid var(--line);background:rgba(255,255,255,.1);font-weight:700;font-size:14px}
+.btn.main{background:linear-gradient(135deg,#ff8fb1,#e0607e);border:0;color:#2a0716;box-shadow:0 8px 22px rgba(224,96,126,.35)}
+.btn:disabled{opacity:.38;cursor:default}
+
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(14,4,9,.72);backdrop-filter:blur(5px)}
+.panel{width:min(440px,100%);background:var(--card);border:1.5px solid var(--gold);border-radius:24px;padding:24px 20px;text-align:center}
+.panel h2{font:700 36px/1.1 'Dancing Script',cursive;margin:4px 0 10px}
+.panel p{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+@media(max-width:740px){
+  .arena{grid-template-columns:86px 1fr 86px;gap:6px}
+  .bot-badge{padding:5px 7px;gap:5px;flex-direction:column;text-align:center}
+  .mini-deck{display:none}
+  .card{width:56px;height:82px;padding:4px 5px}
+  .card .rk{font-size:15px}.card .mid{font-size:24px}
+  .hand .card{margin-left:-20px}
+  .top-bar{padding-right:105px}.say-pill{display:none}
+}
+.uxpill{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9000;display:flex;gap:6px}
+.uxpill a,.uxpill button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid rgba(240,195,122,.45);background:rgba(30,8,18,.84);color:#f0c37a;font:600 13px Quicksand,sans-serif;text-decoration:none}
+.uxpill button{width:38px;padding:0;justify-content:center}
+.uxpill svg{width:16px;height:16px}
+</style>
+</head>
+<body data-home="../index.html" data-mute>
+<div class="table-wrap">
+  <div class="top-bar">
+    <div class="bot-badge" id="b2"><span class="b-tag" id="tag2"></span><div class="bav">J</div><div class="binfo"><b>Joey Bot</b><small id="c2">13 lá</small></div></div>
+    <div class="say-pill" id="say">Chào công chúa! Đánh thắng 3 Bot để mở dấu ♥ nha 🃏</div>
+  </div>
+
+  <div class="arena">
+    <div class="side-bot">
+      <div class="bot-badge" id="b1"><span class="b-tag" id="tag1"></span><div class="bav">C</div><div class="binfo"><b>Clove Bot</b><small id="c1">13 lá</small></div></div>
+      <div class="mini-deck" aria-hidden="true"></div>
+    </div>
+
+    <div class="felt-stage">
+      <div class="felt">
+        <div class="felt-who" id="feltWho">Vòng mới</div>
+        <div class="pile" id="pile"></div>
+        <div class="felt-hint" id="feltHint">Chọn bài rồi bấm Đánh bài</div>
+      </div>
+    </div>
+
+    <div class="side-bot">
+      <div class="bot-badge" id="b3"><span class="b-tag" id="tag3"></span><div class="bav">A</div><div class="binfo"><b>Anh Bot</b><small id="c3">13 lá</small></div></div>
+      <div class="mini-deck" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="player-area">
+    <div class="hand" id="hand"></div>
+    <div class="actions">
+      <button class="btn main" id="btnPlay" disabled>Đánh bài</button>
+      <button class="btn" id="btnPass" disabled>Bỏ lượt</button>
+      <button class="btn" id="btnClear">Bỏ chọn</button>
+      <button class="btn" id="btnNew">Chia ván mới</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal" hidden><div class="panel" id="modalBody"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const RANKS = ['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
+const SUITS = ['♠','♣','♦','♥'];
+const NAMES = ['Em', 'Clove Bot', 'Joey Bot', 'Anh Bot'];
+const LS_KEY = 'emiu-tienlen';
+
+const rOf = id => Math.floor(id / 4), sOf = id => id % 4;
+const cardHTML = (id, sel, rot = 0, arc = 0) => `<button class="card${sOf(id) >= 2 ? ' red' : ''}${sel ? ' sel' : ''}" data-id="${id}" style="--rot:${rot}deg;--arc:${arc}px"><span class="rk">${RANKS[rOf(id)]}</span><span class="st">${SUITS[sOf(id)]}</span><span class="mid">${SUITS[sOf(id)]}</span><span class="bt">${RANKS[rOf(id)]}${SUITS[sOf(id)]}</span></button>`;
+
+function classify(cards) {
+  const c = [...cards].sort((a, b) => a - b), n = c.length; if (!n) return null;
+  const rs = c.map(rOf), top = c[n - 1];
+  if (n === 1) return { type: 'single', len: 1, high: top, rank: rs[0] };
+  if (n === 2 && rs[0] === rs[1]) return { type: 'pair', len: 2, high: top, rank: rs[0] };
+  if (n === 3 && rs[0] === rs[1] && rs[1] === rs[2]) return { type: 'triple', len: 3, high: top, rank: rs[0] };
+  if (n === 4 && rs.every(x => x === rs[0])) return { type: 'quad', len: 4, high: top, rank: rs[0] };
+  if (n >= 3 && rs[n - 1] < 12) { let ok = true; for (let i = 1; i < n; i++) if (rs[i] !== rs[i - 1] + 1) ok = false; if (ok) return { type: 'straight', len: n, high: top }; }
+  if (n >= 6 && n % 2 === 0 && rs[n - 1] < 12) { let ok = true; for (let i = 0; i < n; i += 2) if (rs[i] !== rs[i + 1] || (i > 0 && rs[i] !== rs[i - 2] + 1)) ok = false; if (ok) return { type: 'pine', len: n / 2, high: top }; }
+  return null;
+}
+function canBeat(p, n) {
+  if (!n) return false; if (!p) return true;
+  if (p.type === n.type && p.len === n.len && n.high > p.high) return true;
+  if (p.type === 'single' && p.rank === 12 && (n.type === 'quad' || (n.type === 'pine' && n.len >= 3))) return true;
+  if (p.type === 'pair' && p.rank === 12 && (n.type === 'quad' || (n.type === 'pine' && n.len >= 4))) return true;
+  if (p.type === 'pine' && p.len === 3 && (n.type === 'quad' || (n.type === 'pine' && n.len >= 4))) return true;
+  if (p.type === 'quad' && n.type === 'pine' && n.len >= 4) return true;
+  return false;
+}
+function allCombos(hand) {
+  const h = [...hand].sort((a, b) => a - b), byR = Array.from({ length: 13 }, () => []), out = [];
+  h.forEach(c => { byR[rOf(c)].push(c); out.push([c]); });
+  for (let r = 0; r < 13; r++) {
+    const a = byR[r];
+    if (a.length >= 2) for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) out.push([a[i], a[j]]);
+    if (a.length >= 3) out.push(a.slice(0, 3));
+    if (a.length === 4) out.push(a.slice(0, 4));
+  }
+  for (let s = 0; s <= 9; s++) { let run = []; for (let r = s; r < 12; r++) { if (!byR[r].length) break; run.push(byR[r][0]); if (run.length >= 3) out.push([...run]); } }
+  for (let s = 0; s <= 9; s++) { let p = []; for (let r = s; r < 12; r++) { if (byR[r].length < 2) break; p.push(byR[r][0], byR[r][1]); if (p.length >= 6) out.push([...p]); } }
+  return out.map(cs => ({ cards: cs, info: classify(cs) })).filter(x => x.info);
+}
+function botPick(hand, prev) {
+  const all = allCombos(hand);
+  if (!prev) {
+    const st = all.filter(x => x.info.type === 'straight').sort((a, b) => b.info.len - a.info.len || a.info.high - b.info.high);
+    if (st.length) return st[0].cards;
+    const pr = all.filter(x => x.info.type === 'pair' && x.info.rank < 11).sort((a, b) => a.info.high - b.info.high);
+    if (pr.length) return pr[0].cards;
+    return [hand[0]];
+  }
+  const beats = all.filter(x => canBeat(prev, x.info)).sort((a, b) => a.info.high - b.info.high);
+  if (!beats.length) return null;
+  if (beats[0].info.rank === 12 && hand.length > 6 && prev.rank < 9 && Math.random() < 0.45) return null;
+  return beats[0].cards;
+}
+
+let hands = [[],[],[],[]], turn = 0, lastCombo = null, lastCards = [], lastPlayer = -1, passed = [false,false,false,false], selected = new Set(), over = false, botTimer = null, lastAnimKey = '';
+
+function flashTag(botIdx, text, isPass) {
+  const el = $('tag' + botIdx); if (!el) return;
+  el.textContent = text; el.className = 'b-tag show' + (isPass ? ' pass' : '');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1450);
+}
+
+function deal() {
+  clearTimeout(botTimer);
+  const deck = Array.from({ length: 52 }, (_, i) => i).sort(() => Math.random() - .5);
+  hands = [0,1,2,3].map(i => deck.slice(i*13, (i+1)*13).sort((a, b) => a - b));
+  turn = hands.findIndex(h => h.includes(0));
+  lastCombo = null; lastCards = []; lastPlayer = -1; lastAnimKey = '';
+  passed = [false,false,false,false]; selected.clear(); over = false;
+  $('modal').hidden = true;
+  $('say').textContent = `${NAMES[turn]} giữ 3♠ đánh trước nhé!`;
+  render();
+  if (turn !== 0) scheduleBot();
+}
+
+function render(animateThrow = false) {
+  [1, 2, 3].forEach(i => {
+    $('c' + i).textContent = hands[i].length + ' lá' + (passed[i] ? ' · bỏ lượt' : '');
+    $('b' + i).classList.toggle('turn', !over && turn === i);
+    $('b' + i).classList.toggle('passed', passed[i]);
+  });
+  const pileEl = $('pile');
+  const key = lastPlayer + ':' + lastCards.join(',');
+  if (animateThrow || key !== lastAnimKey) {
+    lastAnimKey = key;
+    pileEl.className = 'pile' + (lastPlayer >= 0 ? ' from-' + lastPlayer : '');
+    pileEl.innerHTML = lastCards.map(id => cardHTML(id, false)).join('');
+  }
+  $('feltWho').textContent = lastPlayer >= 0 ? `★ ${NAMES[lastPlayer]} vừa đánh` : `Vòng mới · lượt của ${NAMES[turn]}`;
+
+  const n = hands[0].length, mid = (n - 1) / 2;
+  $('hand').innerHTML = hands[0].map((id, idx) => {
+    const off = idx - mid;
+    return cardHTML(id, selected.has(id), (off * 1.4).toFixed(1), (Math.abs(off) * Math.abs(off) * 0.42).toFixed(1));
+  }).join('');
+
+  const valid = !over && turn === 0 && canBeat(lastCombo, classify([...selected]));
+  $('btnPlay').disabled = !valid;
+  $('btnPass').disabled = over || turn !== 0 || !lastCombo;
+  $('feltHint').textContent = over ? 'Ván bài kết thúc' : turn === 0
+    ? (lastCombo ? 'Lượt của Em: chọn bài lớn hơn để chặn hoặc Bỏ lượt' : 'Lượt của Em: đánh tự do (lẻ, đôi, sám, sảnh…)')
+    : `${NAMES[turn]} đang suy nghĩ…`;
+}
+
+function playMove(p, cards) {
+  const info = classify(cards);
+  hands[p] = hands[p].filter(c => !cards.includes(c));
+  lastCombo = info; lastCards = [...cards].sort((a, b) => a - b); lastPlayer = p;
+  if (p === 0) selected.clear();
+  else flashTag(p, 'Đánh bài!', false);
+  window.SFX && SFX.tap();
+
+  if (info.type === 'quad' || info.type === 'pine') { $('say').textContent = `${NAMES[p]} tung hàng chặt cực gắt!! 🔥`; window.SFX && SFX.chime(); }
+  else if (info.rank === 12) $('say').textContent = `${NAMES[p]} thả Heo! Có ai chặn không? 🐷`;
+  else $('say').textContent = `${NAMES[p]} vừa ra ${cards.length} lá bài.`;
+
+  if (!hands[p].length) {
+    over = true; render(true);
+    if (p === 0) {
+      try { localStorage.setItem(LS_KEY, JSON.stringify({ done: true })); } catch (e) {}
+      window.SFX && SFX.win();
+      $('modalBody').innerHTML = `<h2>Công chúa về Nhất! 👑</h2><p>Em đánh gục cả Anh Bot, Clove Bot lẫn Joey Bot! Ngăn Tiến Lên đã hoàn thành ♥</p><div class="row"><button class="btn main" id="mRe">Đánh ván nữa</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+    } else {
+      window.SFX && SFX.bad();
+      $('modalBody').innerHTML = `<h2>${NAMES[p]} về Nhất mất rồi!</h2><p>Chia ván mới phục thù ngay nha em!</p><div class="row"><button class="btn main" id="mRe">Đấu lại ngay</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+    }
+    $('modal').hidden = false; $('mRe').onclick = deal;
+    return;
+  }
+  advanceTurn(true);
+}
+
+function passTurn(p) {
+  passed[p] = true;
+  if (p === 0) selected.clear();
+  else { flashTag(p, 'Bỏ lượt', true); $('say').textContent = `${NAMES[p]} bỏ lượt.`; }
+  advanceTurn(false);
+}
+
+function advanceTurn(justPlayed) {
+  let next = (turn + 1) % 4;
+  for (let k = 0; k < 4; k++) {
+    if (next === lastPlayer) {
+      lastCombo = null; lastCards = []; lastPlayer = -1;
+      passed = [false,false,false,false]; turn = next;
+      $('say').textContent = `Cả bàn bỏ lượt — ${NAMES[turn]} được đánh vòng mới!`;
+      render(false);
+      if (turn !== 0) scheduleBot();
+      return;
+    }
+    if (!passed[next]) {
+      turn = next; render(justPlayed);
+      if (turn !== 0) scheduleBot();
+      return;
+    }
+    next = (next + 1) % 4;
+  }
+}
+
+function scheduleBot() {
+  clearTimeout(botTimer);
+  botTimer = setTimeout(() => {
+    if (over || turn === 0) return;
+    const mv = botPick(hands[turn], lastCombo);
+    if (mv) playMove(turn, mv);
+    else passTurn(turn);
+  }, 1350); // Slower 1.35s pacing so user easily follows every bot's move!
+}
+
+$('hand').addEventListener('click', e => {
+  const b = e.target.closest('.card'); if (!b || over) return;
+  const id = +b.dataset.id; if (selected.has(id)) selected.delete(id); else selected.add(id);
+  render(false);
+});
+$('btnPlay').onclick = () => { const a = [...selected]; if (turn === 0 && canBeat(lastCombo, classify(a))) playMove(0, a); };
+$('btnPass').onclick = () => { if (turn === 0 && lastCombo) passTurn(0); };
+$('btnClear').onclick = () => { selected.clear(); render(false); };
+$('btnNew').onclick = deal;
+deal();
+}
+</script>
+<script>
+window.SFX = (() => {
+  let ac = null, on = true; try { on = localStorage.getItem('emiu-sound') !== '0'; } catch (e) {}
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tone(f, t0, d, type, g, f2) { const c = ctx(); if (!c || !on) return; const t = c.currentTime + t0, o = c.createOscillator(), v = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g || .12, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(c.destination); o.start(t); o.stop(t + d + .05); }
+  return {
+    tap() { tone(1600, 0, .045, 'sine', .035, 1100); },
+    chime() { [1318, 1568, 1976, 2637].forEach((f, i) => tone(f, i * .07, .4, 'sine', .06)); },
+    win() { [[523, 0], [659, .12], [784, .24], [1047, .38]].forEach(([f, t]) => tone(f, t, .5, 'triangle', .1)); },
+    bad() { tone(220, 0, .16, 'square', .03, 150); },
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} }
+  };
+})();
+(() => {
+  const box = document.createElement('div'); box.className = 'uxpill';
+  const icon = o => o ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 010 6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  const b = document.createElement('button'); b.innerHTML = icon(SFX.on); b.onclick = () => { SFX.set(!SFX.on); b.innerHTML = icon(SFX.on); }; box.appendChild(b);
+  const a = document.createElement('a'); a.href = '../index.html'; a.innerHTML = '← Hộp quà'; box.appendChild(a);
+  document.body.appendChild(box);
+})();
+</script>
+</body>
+</html>

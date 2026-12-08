@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bắn Tàu Hoàng Gia với Anh Bot · 8×8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3a1028;--bg2:#12050d;--ink:#fbeef2;--muted:#d9b3c2;--gold:#f0c37a;--rose:#ff8fb1;--card:rgba(40,10,26,.86);--line:rgba(240,195,122,.34)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#12050d}
+body{background:radial-gradient(120% 90% at 50% 20%,var(--bg1),var(--bg2) 72%) fixed;color:var(--ink);font:15px/1.45 Quicksand,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:10px;align-items:flex-start;padding-right:145px}
+.av{width:42px;height:42px;flex:none;border-radius:50%;background:linear-gradient(145deg,#a3304f,#5a1229);border:2px solid var(--gold);display:grid;place-items:center;font:700 20px 'Dancing Script',cursive;color:#fff}
+.bub{flex:1;background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:14.5px}
+.bub b{display:block;font-size:12px;color:var(--gold)}
+h1{font:700 clamp(30px,6vw,42px)/1.05 'Dancing Script',cursive;margin:0}
+
+/* Fleet Legend Bar (shows all 5 ship models + sunk status!) */
+.fleet-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 12px;border-radius:16px;background:rgba(36,9,24,.78);border:1px solid var(--line)}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,200,220,.2);font-size:12px;font-weight:700;color:#ffeef3;transition:all .3s}
+.fchip.sunk{opacity:.42;text-decoration:line-through;border-color:var(--gold);color:var(--gold)}
+.fchip svg{width:34px;height:14px;display:block}
+
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:740px){.boards{grid-template-columns:1fr}}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.bcard h3{margin:0 0 8px;font-size:14px;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+
+/* Sea grid with absolute SVG ship models overlaid cleanly! */
+.sea-wrap{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:2px solid rgba(240,195,122,.45);background:radial-gradient(circle at 50% 40%,#1c3b5c,#0d1f36 80%);box-shadow:inset 0 0 28px rgba(0,0,0,.55)}
+.ships-layer{position:absolute;inset:4px;pointer-events:none;z-index:2}
+.ship-model{position:absolute;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));transition:opacity .4s,transform .4s}
+.ship-model svg{width:100%;height:100%;display:block}
+.ship-model.sunk-reveal{animation:popShip .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes popShip{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+
+.grid{position:absolute;inset:4px;z-index:3;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:2px}
+.cell{border:0;border-radius:4px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:16px;font-weight:700;padding:0;transition:background .15s,transform .12s}
+.cell:hover:not(:disabled){background:rgba(255,143,177,.28);transform:scale(1.04)}
+.cell.miss{background:rgba(160,210,255,.22);color:#cce8ff}
+.cell.hit{background:rgba(232,48,88,.48);color:#fff;text-shadow:0 0 8px #ff5c84}
+.cell.sunk{background:rgba(240,195,122,.32);color:#fff2cc}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:42px;padding:0 18px;border-radius:21px;border:1px solid var(--line);background:rgba(255,255,255,.09);font-weight:700;font-size:14px}
+.btn.main{background:linear-gradient(135deg,#ff8fb1,#e0607e);border:0;color:#2a0716}
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(14,4,9,.72);backdrop-filter:blur(5px)}
+.panel{width:min(420px,100%);background:var(--card);border:1.5px solid var(--gold);border-radius:24px;padding:24px 20px;text-align:center}
+.panel h2{font:700 34px/1.1 'Dancing Script',cursive;margin:0 0 10px}
+.panel p{color:var(--muted);margin:0 0 16px}
+.uxpill{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9000;display:flex;gap:6px}
+.uxpill a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid rgba(240,195,122,.45);background:rgba(30,8,18,.84);color:#f0c37a;font:600 13px Quicksand,sans-serif;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="av">A</div>
+    <div class="bub"><b>Anh Bot</b><span id="say">Hạm đội Hoàng Gia 5 chiếc của anh đã ẩn mình ngoài biển. Bấm vào biển của Anh Bot để khai hỏa nhé 🎯</span></div>
+  </div>
+  <h1>Bắn Tàu Hoàng Gia · 8×8</h1>
+  <div class="fleet-bar" id="fleetBar"></div>
+
+  <div class="boards">
+    <div class="bcard">
+      <h3><span>Biển của Anh Bot (bấm bắn)</span><span id="eLeft">Còn 5/5 tàu</span></h3>
+      <div class="sea-wrap"><div class="ships-layer" id="eShips"></div><div class="grid" id="eGrid"></div></div>
+    </div>
+    <div class="bcard">
+      <h3><span>Hạm đội của Em</span><span id="pLeft">Còn 5/5 tàu</span></h3>
+      <div class="sea-wrap"><div class="ships-layer" id="pShips"></div><div class="grid" id="pGrid"></div></div>
+    </div>
+  </div>
+  <div class="tools"><button class="btn" id="btnRand">Xếp lại hạm đội & Chơi mới</button></div>
+</div>
+<div class="overlay" id="modal" hidden><div class="panel" id="modalBody"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const N = 8, LS_KEY = 'emiu-battleship';
+const SHIPS_DEF = [
+  { name: 'Du thuyền Công chúa', len: 4, c1: '#ffd2e1', c2: '#d96b90' },
+  { name: 'Thuyền Thiên Nga',    len: 3, c1: '#fff2d2', c2: '#d89f4e' },
+  { name: 'Tàu Pháo Hoa',        len: 3, c1: '#e0d2ff', c2: '#8a68c9' },
+  { name: 'Ca-nô Trái Tim',      len: 2, c1: '#ffc4d6', c2: '#d84b78' },
+  { name: 'Thuyền Hoa Hồng',     len: 2, c1: '#ffdcc8', c2: '#d47c56' }
+];
+
+// Detailed SVG Top-Down Royal Yacht / Ship Model (adapts to horizontal or vertical!)
+function shipSVG(def, horiz) {
+  const L = def.len * 40, W = 38;
+  const body = `
+    <defs><linearGradient id="sg${def.len}${def.c2.slice(1)}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${def.c2}"/><stop offset=".5" stop-color="${def.c1}"/><stop offset="1" stop-color="${def.c2}"/></linearGradient></defs>
+    <path d="M8 ${W/2} Q 14 4, 34 5 L ${L-24} 5 Q ${L-6} 5, ${L-4} ${W/2} Q ${L-6} ${W-5}, ${L-24} ${W-5} L 34 ${W-5} Q 14 ${W-4}, 8 ${W/2}Z" fill="url(#sg${def.len}${def.c2.slice(1)})" stroke="#fff4d8" stroke-width="2"/>
+    <rect x="${L*0.24}" y="9" width="${L*0.44}" height="${W-18}" rx="7" fill="rgba(255,250,245,.82)" stroke="#c9974a" stroke-width="1.5"/>
+    <circle cx="${L*0.38}" cy="${W/2}" r="4.5" fill="${def.c2}" stroke="#fff" stroke-width="1.2"/>
+    ${def.len >= 3 ? `<circle cx="${L*0.56}" cy="${W/2}" r="4" fill="#f0c37a" stroke="#fff" stroke-width="1"/>` : ''}
+    <path d="M${L-18} ${W/2} l-6 -4 v8z" fill="#fff6dc"/>`;
+  if (horiz) return `<svg viewBox="0 0 ${L} ${W}" preserveAspectRatio="none">${body}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${L}" preserveAspectRatio="none"><g transform="translate(${W},0) rotate(90)">${body}</g></svg>`;
+}
+
+function makeFleet() {
+  const board = Array.from({ length: N }, () => Array(N).fill(-1)), ships = [];
+  SHIPS_DEF.forEach((def, id) => {
+    for (;;) {
+      const horiz = Math.random() < 0.5;
+      const r = Math.floor(Math.random() * (horiz ? N : N - def.len + 1));
+      const c = Math.floor(Math.random() * (horiz ? N - def.len + 1 : N));
+      let ok = true;
+      for (let k = 0; k < def.len; k++) if (board[r + (horiz ? 0 : k)][c + (horiz ? k : 0)] !== -1) ok = false;
+      if (ok) {
+        const cells = [];
+        for (let k = 0; k < def.len; k++) { const rr = r + (horiz ? 0 : k), cc = c + (horiz ? k : 0); board[rr][cc] = id; cells.push([rr, cc]); }
+        ships.push({ id, def, r, c, horiz, len: def.len, cells, hits: 0 });
+        break;
+      }
+    }
+  });
+  return { board, ships, shots: Array.from({ length: N }, () => Array(N).fill(0)) };
+}
+
+let enemy, player, lock = false, over = false, aiQ = [];
+
+function start() {
+  enemy = makeFleet(); player = makeFleet(); lock = false; over = false; aiQ = [];
+  $('modal').hidden = true;
+  $('say').textContent = 'Hạm đội 5 du thuyền Hoàng Gia đã sẵn sàng! Em bấm vào biển của Anh Bot để khai hỏa 🎯';
+  render();
+}
+
+function shipLayerHTML(fleet, showAll) {
+  return fleet.ships.filter(s => showAll || s.hits >= s.len).map(s => {
+    const left = (s.c / N * 100).toFixed(2), top = (s.r / N * 100).toFixed(2);
+    const w = ((s.horiz ? s.len : 1) / N * 100).toFixed(2), h = ((s.horiz ? 1 : s.len) / N * 100).toFixed(2);
+    return `<div class="ship-model${!showAll ? ' sunk-reveal' : ''}" style="left:${left}%;top:${top}%;width:${w}%;height:${h}%;padding:2px">${shipSVG(s.def, s.horiz)}</div>`;
+  }).join('');
+}
+
+function render() {
+  $('fleetBar').innerHTML = enemy.ships.map(s => `<span class="fchip${s.hits >= s.len ? ' sunk' : ''}">${shipSVG(s.def, true)}<span>${s.def.name} (${s.len})</span></span>`).join('');
+  $('eLeft').textContent = 'Còn ' + enemy.ships.filter(s => s.hits < s.len).length + '/5 tàu';
+  $('pLeft').textContent = 'Còn ' + player.ships.filter(s => s.hits < s.len).length + '/5 tàu';
+
+  $('eShips').innerHTML = shipLayerHTML(enemy, false);
+  $('pShips').innerHTML = shipLayerHTML(player, true);
+
+  const es = new Set(); enemy.ships.forEach(s => { if (s.hits >= s.len) s.cells.forEach(([r, c]) => es.add(r + ',' + c)); });
+  const ps = new Set(); player.ships.forEach(s => { if (s.hits >= s.len) s.cells.forEach(([r, c]) => ps.add(r + ',' + c)); });
+
+  $('eGrid').innerHTML = Array.from({ length: 64 }, (_, i) => {
+    const r = Math.floor(i / N), c = i % N, st = enemy.shots[r][c];
+    const cls = st === 2 ? (es.has(r + ',' + c) ? 'cell sunk' : 'cell hit') : st === 1 ? 'cell miss' : 'cell';
+    return `<button class="${cls}" data-r="${r}" data-c="${c}" ${st || lock || over ? 'disabled' : ''}>${st === 2 ? '💥' : st === 1 ? '•' : ''}</button>`;
+  }).join('');
+  $('pGrid').innerHTML = Array.from({ length: 64 }, (_, i) => {
+    const r = Math.floor(i / N), c = i % N, st = player.shots[r][c];
+    const cls = st === 2 ? (ps.has(r + ',' + c) ? 'cell sunk' : 'cell hit') : st === 1 ? 'cell miss' : 'cell';
+    return `<div class="${cls}">${st === 2 ? '💥' : st === 1 ? '•' : ''}</div>`;
+  }).join('');
+}
+
+function aiTurn() {
+  if (over) return;
+  let tg = null;
+  while (aiQ.length) { const [r, c] = aiQ.shift(); if (r>=0&&r<N&&c>=0&&c<N&&player.shots[r][c]===0) { tg = [r, c]; break; } }
+  if (!tg) { const cs = []; for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (player.shots[r][c]===0&&(r+c)%2===0) cs.push([r,c]); if (!cs.length) for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (player.shots[r][c]===0) cs.push([r,c]); tg = cs[Math.floor(Math.random()*cs.length)]; }
+  const [r, c] = tg, sid = player.board[r][c];
+  if (sid >= 0) {
+    player.shots[r][c] = 2; player.ships[sid].hits++;
+    [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].sort(()=>Math.random()-.5).forEach(x => aiQ.push(x));
+    const sh = player.ships[sid];
+    $('say').textContent = sh.hits >= sh.len ? `BÙM! Anh Bot đánh chìm ${sh.def.name} của em rồi 😏` : 'Trúng rồi! Anh Bot đang lần theo dấu tàu của em…';
+    window.SFX && SFX.bad();
+    if (player.ships.every(s => s.hits >= s.len)) {
+      over = true; render();
+      $('modalBody').innerHTML = `<h2>Anh Bot thắng ván này!</h2><p>Làm lại ván mới để phục thù nha em!</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn main" id="mRe">Bắn lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+      $('modal').hidden = false; $('mRe').onclick = start; return;
+    }
+  } else { player.shots[r][c] = 1; $('say').textContent = 'Anh Bot bắn hụt ra biển! Tới lượt em 🎯'; }
+  lock = false; render();
+}
+
+$('eGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b || lock || over) return;
+  const r = +b.dataset.r, c = +b.dataset.c; if (enemy.shots[r][c]) return;
+  const sid = enemy.board[r][c];
+  if (sid >= 0) {
+    enemy.shots[r][c] = 2; enemy.ships[sid].hits++;
+    const sh = enemy.ships[sid]; window.SFX && SFX.chime();
+    $('say').textContent = sh.hits >= sh.len ? `Chìm ${sh.def.name} của Anh Bot rồi!! Quá đỉnh 😳` : 'Ái da trúng tàu anh rồi! 🔥';
+    if (enemy.ships.every(s => s.hits >= s.len)) {
+      over = true; render();
+      try { localStorage.setItem(LS_KEY, JSON.stringify({ done: true })); } catch (err) {}
+      window.SFX && SFX.win();
+      $('modalBody').innerHTML = `<h2>Đô đốc Công chúa thắng rồi! ⚓</h2><p>Em đánh chìm trọn bộ 5 chiến hạm Hoàng Gia của Anh Bot!</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn main" id="mRe">Chơi lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+      $('modal').hidden = false; $('mRe').onclick = start; return;
+    }
+  } else { enemy.shots[r][c] = 1; window.SFX && SFX.tap(); $('say').textContent = 'Tõm! Trượt rồi, tới lượt Anh Bot…'; }
+  lock = true; render(); setTimeout(aiTurn, 560);
+});
+$('btnRand').onclick = start; start();
+}
+</script>
+<script>
+window.SFX = (() => {
+  let ac = null, on = true; try { on = localStorage.getItem('emiu-sound') !== '0'; } catch (e) {}
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tone(f, t0, d, type, g, f2) { const c = ctx(); if (!c || !on) return; const t = c.currentTime + t0, o = c.createOscillator(), v = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g || .12, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(c.destination); o.start(t); o.stop(t + d + .05); }
+  return {
+    tap() { tone(520, 0, .09, 'sine', .07, 260); },
+    chime() { [988, 1318, 1760].forEach((f, i) => tone(f, i * .06, .32, 'sine', .07)); },
+    win() { [[523, 0], [659, .12], [784, .24], [1047, .38]].forEach(([f, t]) => tone(f, t, .5, 'triangle', .1)); },
+    bad() { tone(190, 0, .2, 'sawtooth', .04, 110); },
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} }
+  };
+})();
+(() => {
+  const box = document.createElement('div'); box.className = 'uxpill';
+  const a = document.createElement('a'); a.href = '../index.html'; a.innerHTML = '← Hộp quà'; box.appendChild(a);
+  document.body.appendChild(box);
+})();
+</script>
+</body>
+</html>

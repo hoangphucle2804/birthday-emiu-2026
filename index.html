@@ -162,13 +162,13 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
 .sheet .in{
   color:var(--ink);width:min(620px,100%);max-height:92vh;overflow:auto;
   background:linear-gradient(180deg,#3a1028,#1c0610);
-  border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+  border:1.5px solid rgba(240,195,122,.45);border-bottom:0;border-radius:26px 26px 0 0;
   padding:18px 16px max(22px,env(safe-area-inset-bottom));
   transform:translateY(36px);transition:transform .38s cubic-bezier(.3,1.3,.5,1);
   box-shadow:0 30px 70px rgba(0,0,0,.55);
 }
 .sheet.on .in{transform:none}
-@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:26px;border-bottom:1px solid var(--line)}}
+@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:26px;border-bottom:1.5px solid rgba(240,195,122,.45)}}
 .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .sh .k{font-size:13px;color:var(--gold);font-weight:700}
 .sh h2{font-size:clamp(30px,6vw,40px)}
@@ -261,6 +261,19 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
 .cc:hover:not(:disabled){background:rgba(255,255,255,.15)}
 .cc.p{color:var(--rose)}.cc.ai{color:var(--gold)}.cc.last{box-shadow:inset 0 0 0 1.5px rgba(240,195,122,.65)}.cc.w{background:rgba(240,195,122,.28);transform:scale(1.06)}
 
+/* Mastermind (Phá Két Đá Quý) */
+.mm-rows{display:grid;gap:6px;margin:8px 0 12px}
+.mm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,200,220,.14)}
+.mm-row.cur{border-color:var(--gold);background:rgba(240,195,122,.1)}
+.mm-pegs{display:flex;gap:8px}
+.mm-peg{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.25);background:rgba(0,0,0,.22)}
+.mm-peg.on{border:2px solid #fff3dc;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.mm-clues{display:grid;grid-template-columns:repeat(2,10px);gap:4px}
+.mm-clues i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.12);display:block}
+.mm-clues i.g{background:#f0c37a;box-shadow:0 0 6px #f0c37a}
+.mm-clues i.p{background:#ff8fb1}
+.mm-pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.mm-col{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 10px rgba(0,0,0,.35)}
 /* Sound pill & Page Transition */
 .uxpill{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:9000;display:flex;gap:6px}
 .uxpill button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:20px;border:1px solid rgba(235,186,198,.8);background:rgba(255,248,250,.85);color:#7a2243;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(96,28,54,.2);cursor:pointer}
@@ -328,10 +341,10 @@ const BIG = {
 };
 const MINI = {
   m9:  { day: 9,  name: 'Lật thẻ' },
-  m10: { day: 10, name: 'Wordle' },
+  m10: { day: 10, name: 'Wordle & Phá Két' },
   m11: { day: 11, name: 'Ngắm bắn & Bắn chữ' },
   m12: { day: 12, name: 'Ghép ảnh' },
-  m13: { day: 13, name: 'Friends' },
+  m13: { day: 13, name: 'Friends, Bắn Tàu & Tiến Lên' },
   m14: { day: 14, name: 'Tám quân hậu' }
 };
 const LOVE_NOTE = `Ngăn này không có trò chơi nào cả.
@@ -357,7 +370,7 @@ const readLS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null')
 const openAt = d => new Date(YEAR, MONTH, d, 0, 0, 0);
 const isOpen = d => TEST || Date.now() >= openAt(d).getTime();
 const bigDone = id => BIG[id].done(readLS(BIG[id].key));
-const isDone = id => id === 'love' ? !!S.minis.love : MINI[id] ? !!S.minis[id] : BIG[id] ? !!bigDone(id) : false;
+const isDone = id => id === 'love' ? !!S.minis.love : id === 'm13' ? !!(S.minis.m13_friends && readLS('emiu-battleship')?.done && readLS('emiu-tienlen')?.done) : MINI[id] ? !!S.minis[id] : BIG[id] ? !!bigDone(id) : false;
 const todayD = () => { const n = new Date(); return n.getFullYear() === YEAR && n.getMonth() === MONTH ? n.getDate() : 0; };
 function until(d) {
   const ms = openAt(d) - Date.now(); if (ms <= 0) return '';
@@ -503,35 +516,56 @@ doorMeshL.position.set(doorW / 2, 0, 0); doorMeshL.castShadow = true; doorMeshL.
 const doorMeshR = new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.015, doorH, doorD), [matRoseGold, matRoseGold, matRoseGold, matRoseGold, doorFrontMatR, doorBackMat]);
 doorMeshR.position.set(-doorW / 2, 0, 0); doorMeshR.castShadow = true; doorMeshR.receiveShadow = true; doorMeshR.userData.kind = 'door'; pivotR.add(doorMeshR);
 
-/* 3D Sculpted Satin Ribbon & Heart Clasp */
-const ribbonGroup = new THREE.Group();
-ribbonGroup.position.set(0, 0, BD / 2 + doorD + 0.04);
-boxGroup.add(ribbonGroup);
-const hBand = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.08, 0.28, 0.04), matSatinPink); hBand.userData.kind = 'door'; ribbonGroup.add(hBand);
+/* Cách A: Flowing Horizontal Silk Sash (uncurls smoothly L & R and dissolves into golden dust!) */
+const mSilkA = new THREE.MeshStandardMaterial({ color: 0xf6a4bf, roughness: 0.22, metalness: 0.16, side: THREE.DoubleSide, transparent: true, opacity: 1 });
+const SASH_SEGS = 28;
+function createSilkSash() {
+  const g = new THREE.PlaneGeometry(1, 0.36, SASH_SEGS, 3);
+  const m = new THREE.Mesh(g, mSilkA);
+  m.castShadow = true; m.receiveShadow = true; m.userData.kind = 'ribbon';
+  boxGroup.add(m); return m;
+}
+const leftSash = createSilkSash(), rightSash = createSilkSash();
+const silkKnot = new THREE.Group();
+silkKnot.position.set(0, 0, BD / 2 + doorD + 0.08);
+const knotCore = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), mSilkA);
+knotCore.scale.set(1.15, 0.92, 0.72); knotCore.userData.kind = 'ribbon'; silkKnot.add(knotCore);
+const knotFoldL = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 10, 20), mSilkA);
+knotFoldL.position.set(-0.08, 0, -0.02); knotFoldL.rotation.y = 0.5; knotFoldL.userData.kind = 'ribbon'; silkKnot.add(knotFoldL);
+const knotFoldR = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 10, 20), mSilkA);
+knotFoldR.position.set(0.08, 0, -0.02); knotFoldR.rotation.y = -0.5; knotFoldR.userData.kind = 'ribbon'; silkKnot.add(knotFoldR);
+boxGroup.add(silkKnot);
 
-function makeLoop(dir) {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0); s.bezierCurveTo(dir * 0.25, 0.42, dir * 0.85, 0.44, dir * 0.92, 0.12);
-  s.bezierCurveTo(dir * 0.96, -0.18, dir * 0.45, -0.26, 0, -0.04);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 4 });
-  g.translate(0, 0, -0.07);
-  const m = new THREE.Mesh(g, matSatinPink); m.rotation.y = dir * -0.22; m.castShadow = true; m.userData.kind = 'door'; return m;
+function updateSilkSash(mesh, dir, p, pullY, t) {
+  const pos = mesh.geometry.attributes.position;
+  const edgeX = dir * (BW / 2 + 0.06), frontZ = BD / 2 + doorD + 0.055;
+  const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  for (let i = 0; i < pos.count; i++) {
+    const col = i % (SASH_SEGS + 1), row = Math.floor(i / (SASH_SEGS + 1));
+    const u = col / SASH_SEGS, v = (row / 3) - 0.5;
+    let cx, cy, cz;
+    if (u < 0.82) {
+      const k = u / 0.82;
+      cx = edgeX * (1 - k);
+      cy = -pullY * 0.42 * Math.sin(k * Math.PI * 0.5);
+      cz = frontZ + Math.sin(k * Math.PI) * 0.03 + pullY * 0.14 * k;
+    } else {
+      const k = (u - 0.82) / 0.18;
+      cx = dir * k * 0.24; cy = -pullY * 0.42 - k * 0.56; cz = frontZ + 0.04 + k * 0.06 + pullY * 0.14;
+    }
+    const ox = edgeX + dir * (0.12 + Math.pow(u, 1.1) * 0.78);
+    const oy = 0.02 - Math.pow(u, 1.2) * 1.15;
+    const oz = frontZ + 0.15 - (1 - u) * 0.28;
+    const air = Math.sin(p * Math.PI);
+    const waveX = dir * air * Math.sin(u * 4.5 - t * 3.0) * 0.12 * u;
+    const waveZ = air * (0.28 * Math.sin(u * Math.PI) + Math.cos(u * 5.0 - t * 2.6) * 0.1 * u);
+    const x = cx + (ox - cx) * e + waveX, y = cy + (oy - cy) * e, z = cz + (oz - cz) * e + waveZ;
+    const twist = e * u * 0.9 * dir, halfW = 0.36;
+    pos.setXYZ(i, x, y + Math.cos(twist) * v * halfW, z + Math.sin(twist) * v * halfW);
+  }
+  pos.needsUpdate = true;
+  mesh.geometry.computeVertexNormals();
 }
-function makeTail(dir) {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0); s.bezierCurveTo(dir * 0.18, -0.32, dir * 0.48, -0.68, dir * 0.62, -0.96);
-  s.lineTo(dir * 0.42, -0.88); s.lineTo(dir * 0.28, -1.0); s.bezierCurveTo(dir * 0.2, -0.68, dir * 0.06, -0.35, -dir * 0.04, 0);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2 });
-  const m = new THREE.Mesh(g, matSatinPink); m.position.set(0, -0.04, -0.03); m.castShadow = true; m.userData.kind = 'door'; return m;
-}
-ribbonGroup.add(makeLoop(-1), makeLoop(1), makeTail(-1), makeTail(1));
-const knot = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.22), matSatinPink); knot.position.set(0, 0.03, 0.04); knot.userData.kind = 'door'; ribbonGroup.add(knot);
-const heartSh = new THREE.Shape();
-heartSh.moveTo(0, -0.18); heartSh.bezierCurveTo(-0.04, -0.1, -0.22, -0.04, -0.19, 0.07);
-heartSh.bezierCurveTo(-0.16, 0.18, -0.03, 0.18, 0, 0.09); heartSh.bezierCurveTo(0.03, 0.18, 0.16, 0.18, 0.19, 0.07);
-heartSh.bezierCurveTo(0.22, -0.04, 0.04, -0.1, 0, -0.18);
-const heartMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(heartSh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 3 }), matCrystal);
-heartMesh.position.set(0, -0.22, 0.14); heartMesh.castShadow = true; heartMesh.userData.kind = 'door'; ribbonGroup.add(heartMesh);
 
 /* 12 Sliding Rococo Drawers */
 const COLS = 3, ROWS = 4, innerW = BW - WALL * 2.2, innerH = BH - WALL * 2.2, gap = 0.075;
@@ -644,24 +678,64 @@ function fitCamera() {
 }
 fitCamera(); addEventListener('resize', fitCamera);
 
-let drag = null, shakeT = 0;
+let drag = null, pullRib = null, ribPullY = 0, shakeT = 0;
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const cvs = renderer.domElement;
 
+function hitTest(x, y) {
+  const r = cvs.getBoundingClientRect();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(boxGroup.children, true);
+  return hits.find(h => h.object.userData && h.object.userData.kind) || null;
+}
+
 cvs.addEventListener('pointerdown', e => {
   if (!$('sheet').hidden) return;
-  drag = { x: e.clientX, y: e.clientY, moved: 0 }; cam.autoSpin = false;
-  $('btnSpin').classList.remove('active');
+  cam.autoSpin = false; $('btnSpin').classList.remove('active');
   cvs.setPointerCapture && cvs.setPointerCapture(e.pointerId);
+  const hit = hitTest(e.clientX, e.clientY);
+  if (!S.ribbon && hit && hit.object.userData.kind === 'ribbon') {
+    pullRib = { y0: e.clientY, moved: 0 };
+    SFX.swish();
+    return;
+  }
+  drag = { x: e.clientX, y: e.clientY, moved: 0 };
 });
 cvs.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (pullRib) {
+    const dy = Math.max(0, e.clientY - pullRib.y0);
+    pullRib.moved = Math.max(pullRib.moved, dy);
+    const maxPull = isOpen(9) ? 110 : 28;
+    ribPullY = Math.min(maxPull, dy) / 110;
+    if (isOpen(9) && dy > 68) {
+      pullRib = null; ribPullY = 0; tryOpenBox();
+    }
+    return;
+  }
+  if (!drag) {
+    if (S.ribbon && $('sheet').hidden && e.pointerType === 'mouse') {
+      const h = hitTest(e.clientX, e.clientY);
+      const hi = h && h.object.userData.kind === 'drawer' ? h.object.userData.index : -1;
+      cvs.style.cursor = hi >= 0 && isOpen(drawerObjs[hi].data.day) ? 'pointer' : 'grab';
+      drawerObjs.forEach((o, i) => {
+        if (o.targetZ <= o.baseZ + 0.2) o.targetZ = i === hi && isOpen(o.data.day) ? o.baseZ + 0.14 : o.baseZ;
+      });
+    }
+    return;
+  }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
   cam.targetTheta -= dx * 0.0085;
   cam.targetPhi = Math.max(-0.22, Math.min(0.62, cam.targetPhi + dy * 0.0055));
 });
 cvs.addEventListener('pointerup', e => {
+  if (pullRib) {
+    const wasTap = pullRib.moved < 10;
+    pullRib = null; ribPullY = 0;
+    if (wasTap || !isOpen(9)) tryOpenBox();
+    return;
+  }
   if (!drag) return;
   const wasTap = drag.moved < 8; drag = null;
   if (wasTap) onTap(e.clientX, e.clientY);
@@ -680,7 +754,7 @@ function onTap(x, y) {
   if (!hits.length) return;
   const hit = hits.find(h => h.object.userData && h.object.userData.kind);
   if (!hit) return;
-  if (hit.object.userData.kind === 'door') tryOpenBox();
+  if (hit.object.userData.kind === 'door' || hit.object.userData.kind === 'ribbon') tryOpenBox();
   else if (hit.object.userData.kind === 'drawer' && S.ribbon) openDrawer(drawerObjs[hit.object.userData.index], x, y);
 }
 
@@ -701,8 +775,7 @@ function tryOpenBox() {
   S.ribbon = true; save();
   $('btnOpen').textContent = 'Khép cánh hộp';
   cam.targetTheta = 0; cam.targetPhi = 0.08;
-  SFX.swish(); setTimeout(() => SFX.chime(), 280);
-  burst(75); greet();
+  SFX.swish(); burst(25); greet();
 }
 
 $('btnOpen').addEventListener('click', tryOpenBox);
@@ -715,7 +788,7 @@ function lockMsg() {
 }
 function greet() {
   const t = todayD(), all = Object.keys(BIG).every(bigDone);
-  if (!S.ribbon) return say(isOpen(9) ? 'Chào công chúa! Hộp quà đây rồi. Chạm vào hộp hoặc bấm "Mở hộp quà" nha 🎀' : `Hộp quà này sẽ mở vào ngày 9/12. Còn ${until(9)} nữa, em chờ anh chút nhé.`);
+  if (!S.ribbon) return say(isOpen(9) ? 'Chào công chúa! Kéo chiếc nơ lụa xuống (hoặc bấm Mở hộp quà) để tháo nơ nha 🎀' : `Hộp quà này sẽ mở vào ngày 9/12. Còn ${until(9)} nữa, em chờ anh chút nhé.`);
   if (isOpen(15)) return say(all ? 'Hôm nay là sinh nhật em! Ngăn 15 đang chờ em đó 🎂' : 'Sinh nhật vui vẻ! Ngăn 15 vẫn còn khóa, em mở nốt các ngăn trước nhé.');
   const n = DRAWERS.filter(x => x.day === t && x.id !== 'love').length;
   say(n ? `Hôm nay có ${n === 2 ? 'hai ngăn' : 'một ngăn'} số ${t} đang chờ em. Chạm vào ngăn kéo để mở nha 🤫` : 'Em có thể chạm mở các ngăn đã sáng, hoặc kéo ngang để xoay hộp 360°.');
@@ -772,7 +845,7 @@ function openDrawer(obj, x, y) {
   setTimeout(() => {
     if (d.id === 'love') return love();
     if (BIG[d.id]) return big(d.id);
-    ({ m9: memory, m10: wordle, m11: mini11Hub, m12: slide, m13: friends, m14: queens })[d.id](d.id);
+    ({ m9: memory, m10: mini10Hub, m11: mini11Hub, m12: slide, m13: mini13Hub, m14: queens })[d.id](d.id);
   }, 300);
 }
 function love() {
@@ -929,6 +1002,59 @@ function memory(id) {
   };
 }
 
+/* ===== MINI 10 HUB (Wordle + Mastermind) & MINI 13 HUB (Friends + Battleship + Tiến Lên) ===== */
+function mini10Hub(id) {
+  const d1 = !!S.minis.m10_wordle, d2 = !!S.minis.m10_mm;
+  sheet(`${head('Ngăn 10 · 2 thử thách', 'Từ bí mật & Phá Két Đá Quý')}<p class="lead">Ngăn 10 có <b>2 trò đấu trí</b>. Hoàn thành cả hai để thắp sáng dấu ♥ ngăn 10 nhé!</p><div class="m11hub"><button class="m11card" id="goWd"><div><b>1. Từ bí mật (Wordle)</b><small>Đoán từ 5 chữ cái bí mật anh nói mỗi ngày</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><button class="m11card" id="goMM"><div><b>2. Phá Két Đá Quý (Mastermind)</b><small>Giải mã chuỗi 4 viên ngọc của Anh Bot trong 8 lượt</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Chơi'}</span></button></div>`);
+  $('goWd').onclick = () => wordle(id);
+  $('goMM').onclick = () => mastermind(id);
+}
+function mastermind(id) {
+  const COLS_MM = ['#ff6b9d', '#f0c37a', '#6ec6ff', '#8ee3a0', '#c78dff', '#ff9854'];
+  const secret = Array.from({ length: 4 }, () => Math.floor(Math.random() * COLS_MM.length));
+  const MAX = 8; let guesses = [], cur = [];
+  function evalGuess(g) {
+    let exact = 0, near = 0; const sP = [...secret], gP = [...g];
+    for (let i = 0; i < 4; i++) if (gP[i] === sP[i]) { exact++; sP[i] = gP[i] = -1; }
+    for (let i = 0; i < 4; i++) if (gP[i] >= 0) { const j = sP.indexOf(gP[i]); if (j >= 0) { near++; sP[j] = -1; } }
+    return { exact, near };
+  }
+  function draw() {
+    let rowsHtml = '';
+    for (let r = 0; r < MAX; r++) {
+      const isCur = r === guesses.length;
+      const g = r < guesses.length ? guesses[r].g : isCur ? cur : [];
+      const cl = r < guesses.length ? guesses[r].cl : null;
+      const pegs = [0, 1, 2, 3].map(i => `<span class="mm-peg${g[i] !== undefined ? ' on' : ''}" style="${g[i] !== undefined ? 'background:' + COLS_MM[g[i]] : ''}"></span>`).join('');
+      const clues = [0, 1, 2, 3].map(i => `<i class="${cl ? (i < cl.exact ? 'g' : i < cl.exact + cl.near ? 'p' : '') : ''}"></i>`).join('');
+      rowsHtml += `<div class="mm-row${isCur ? ' cur' : ''}"><span style="font-size:12px;color:var(--muted);width:18px">${r + 1}</span><div class="mm-pegs">${pegs}</div><div class="mm-clues">${clues}</div></div>`;
+    }
+    setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<p class="lead">Đoán đúng mã 4 viên đá quý (có thể lặp màu). Chấm <b>vàng</b>: đúng màu đúng chỗ · Chấm <b>hồng</b>: đúng màu sai chỗ.</p><div class="mm-rows">${rowsHtml}</div><div class="mm-pal">${COLS_MM.map((c, i) => `<button class="mm-col" data-c="${i}" style="background:${c}" aria-label="Màu ${i + 1}"></button>`).join('')}</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="mmDel">Xóa 1 viên</button><button class="btn main sm" id="mmSub" ${cur.length < 4 ? 'disabled' : ''}>Kiểm tra</button></div>`);
+    document.querySelectorAll('.mm-col').forEach(b => b.onclick = () => { if (cur.length < 4) { cur.push(+b.dataset.c); draw(); } });
+    $('mmDel').onclick = () => { cur.pop(); draw(); };
+    $('mmSub').onclick = () => {
+      if (cur.length < 4) return;
+      const cl = evalGuess(cur);
+      guesses.push({ g: [...cur], cl }); cur = [];
+      if (cl.exact === 4) {
+        S.minis.m10_mm = true; save();
+        if (S.minis.m10_wordle) { setIn(head('Ngăn 10 · hoàn thành', 'Phá két thành công!') + miniWin(id, 'Bậc thầy giải mã 💎', `Em phá két đá quý sau ${guesses.length} lượt và hoàn thành cả 2 trò ngăn 10!`)); say('Ngăn 10 xong sạch sẽ luôn!'); }
+        else { burst(60); SFX.win(); setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Mở két thành công! 💎</h3><p>Em giải ra mật mã sau ${guesses.length} lượt. Còn trò 1 (Wordle) nữa nha!</p><button class="btn main" id="goWd2">Chơi tiếp Wordle →</button></div>`); $('goWd2').onclick = () => wordle(id); }
+      } else if (guesses.length >= MAX) {
+        SFX.bad();
+        setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Hết 8 lượt rồi!</h3><p>Mã bí mật của Anh Bot là:</p><div class="mm-pegs" style="justify-content:center;margin-bottom:14px">${secret.map(i => `<span class="mm-peg on" style="background:${COLS_MM[i]}"></span>`).join('')}</div><button class="btn main" id="mmRe">Thử ván mới</button></div>`);
+        $('mmRe').onclick = () => mastermind(id);
+      } else { SFX.tap(); draw(); }
+    };
+  }
+  draw();
+}
+function mini13Hub(id) {
+  const d1 = !!S.minis.m13_friends, d2 = !!(readLS('emiu-battleship')?.done), d3 = !!(readLS('emiu-tienlen')?.done);
+  sheet(`${head('Ngăn 13 · 3 thử thách', 'Friends, Bắn Tàu & Tiến Lên')}<p class="lead">Ngăn 13 có tới <b>3 trò đối kháng cực cuốn</b> cho em tha hồ chiến với hội Bot nhé!</p><div class="m11hub"><button class="m11card" id="goFr"><div><b>1. Đố vui Friends</b><small>6 câu hỏi kiểm tra độ fan cứng Friends</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><a class="m11card" href="games/battleship.html" style="text-decoration:none"><div><b>2. Bắn Tàu với Anh Bot (8×8)</b><small>Đấu tâm lý đánh chìm 5 chiến hạm của Anh Bot</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Vào đấu'}</span></a><a class="m11card" href="games/tienlen.html" style="text-decoration:none"><div><b>3. Tiến Lên Miền Nam (đấu 3 Bot)</b><small>Đấu 4 người với Anh Bot, Clove Bot & Joey Bot</small></div><span class="m11tag ${d3 ? 'ok' : ''}">${d3 ? 'Xong ✓' : 'Vào sòng'}</span></a></div>`);
+  $('goFr').onclick = () => friends(id);
+}
+
 /* ===== MINI 2: Wordle (Fixed flip lock!) ===== */
 function wordle(id) {
   const rows = 6; let r = 0, cur = '', over = false, flipping = false; const keyState = {};
@@ -950,7 +1076,7 @@ function wordle(id) {
         flipping = false;
         const wkb = $('wkb'); if (!wkb) return;
         wkb.querySelectorAll('[data-k]').forEach(b => { const s = keyState[b.dataset.k]; if (s) b.className = s; });
-        if (win) { over = true; setTimeout(() => { setIn(head('Ngăn 10 · trò nhỏ', 'Từ bí mật') + miniWin(id, 'YÊU EM ♥', `Em đoán ra sau ${r} lần. Từ này thì anh nói bao nhiêu lần cũng không đủ.`)); say('Ngăn 10 xong rồi! Mai có hai ngăn mới đang chờ em đó 😏'); }, 450); }
+        if (win) { over = true; S.minis.m10_wordle = true; save(); setTimeout(() => { if (S.minis.m10_mm) { setIn(head('Ngăn 10 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'YÊU EM ♥', `Em đoán ra sau ${r} lần và mở xong cả 2 trò ngăn 10!`)); say('Ngăn 10 xong hết rồi! Mai có hai ngăn mới đang chờ em đó 😏'); } else { burst(60); SFX.win(); setIn(`${head('Ngăn 10 · trò 1/2', 'Từ bí mật')}<div class="win"><h3>YÊU EM ♥</h3><p>Em đoán ra sau ${r} lần! Còn trò 2 (Phá Két Đá Quý của Anh Bot) nữa nha.</p><button class="btn main" id="goMM2">Chơi tiếp Phá Két Đá Quý →</button></div>`); $('goMM2').onclick = () => mastermind(id); } }, 450); }
         else if (r >= rows) { over = true; $('wmsg').innerHTML = 'Hết lượt rồi! <button class="btn sm" id="wre">Chơi lại</button>'; $('wre').onclick = () => wordle(id); }
         else $('wmsg').textContent = ['Gần rồi đó!', 'Thử lại nha em.', 'Nhìn ô màu hồng kìa.'][r % 3];
       }, 5 * 200 + 240);
@@ -1120,7 +1246,7 @@ function friends(id) {
   const shell = () => `${head('Ngăn 13 · trò nhỏ', 'Đố vui Friends')}<div class="prog"><i style="width:${i / qs.length * 100}%"></i></div>`;
   function show() {
     if (i >= qs.length) {
-      if (score >= 4) { setIn(head('Ngăn 13 · trò nhỏ', 'Đố vui Friends') + miniWin(id, `${score}/${qs.length} câu đúng!`, 'Fan cứng Friends là đây. Could you BE any more amazing?')); say('Ngăn 13 xong! Mai là hai ngăn cuối trước sinh nhật rồi đó.'); }
+      if (score >= 4) { S.minis.m13_friends = true; save(); burst(60); SFX.win(); setIn(`${head('Ngăn 13 · trò 1/3', 'Đố vui Friends')}<div class="win"><h3>${score}/${qs.length} câu đúng!</h3><p>Fan cứng Friends là đây! Em còn 2 trò đấu máy cực cuốn (Bắn Tàu & Tiến Lên 3 Bot) trong ngăn 13 đó.</p><button class="btn main" id="back13">Về danh sách ngăn 13 →</button></div>`); $('back13').onclick = () => mini13Hub(id); }
       else { setIn(shell() + `<div class="win"><h3>${score}/${qs.length}</h3><p>Cần ít nhất 4 câu đúng nha. Xem lại vài tập rồi thử lại?</p><button class="btn main" id="fre">Chơi lại</button></div>`); $('fre').onclick = () => friends(id); }
       return;
     }
@@ -1189,16 +1315,16 @@ if (TEST) {
   $('tReset').onclick = () => { try { ['emiu-advent3', 'emiu-sudoku-demo', 'emiu-caro11', 'emiu-chess-demo', 'emiu-case03', 'emiu-crossword-demo-v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
 }
 
-/* ===== Animation Loop ===== */
-let doorAng = S.ribbon ? 2.15 : 0, ribbonScale = S.ribbon ? 0.001 : 1;
+/* ===== Animation Loop (Cách A: Silk uncurls L & R -> dissolves into gold dust -> slow royal doors open) ===== */
+let doorAng = S.ribbon ? 2.15 : 0, ribTime = S.ribbon ? 2.6 : 0, dustBurstDone = S.ribbon, doorBurstDone = S.ribbon;
 if (S.ribbon) { $('btnOpen').textContent = 'Khép cánh hộp'; cam.theta = cam.targetTheta = 0; cam.phi = cam.targetPhi = 0.08; }
 const clock = new THREE.Clock();
 (function animate() {
-  const t = clock.getElapsedTime();
+  const dt = Math.min(0.05, clock.getDelta()), t = clock.getElapsedTime();
   if (cam.autoSpin) cam.targetTheta += 0.011;
-  cam.theta += (cam.targetTheta - cam.theta) * 0.08;
-  cam.phi += (cam.targetPhi - cam.phi) * 0.08;
-  cam.r += (cam.targetR - cam.r) * 0.08;
+  cam.theta += (cam.targetTheta - cam.theta) * 0.07;
+  cam.phi += (cam.targetPhi - cam.phi) * 0.07;
+  cam.r += (cam.targetR - cam.r) * 0.07;
 
   const shx = shakeT > 0 ? Math.sin(shakeT * 1.8) * 0.12 * (shakeT-- / 18) : 0;
   boxGroup.position.x = shx;
@@ -1209,14 +1335,48 @@ const clock = new THREE.Clock();
   sconceL.intensity = 0.8 + Math.sin(t * 2.1) * 0.08;
   sconceR.intensity = 0.8 + Math.cos(t * 1.9) * 0.08;
 
-  const targetAng = S.ribbon ? 2.15 : 0;
-  doorAng += (targetAng - doorAng) * 0.09;
+  if (S.ribbon) {
+    ribTime += dt;
+    const p = Math.min(1, ribTime / 1.55);
+    const ks = Math.max(0.001, 1 - Math.min(1, ribTime / 0.45));
+    silkKnot.scale.setScalar(ks); silkKnot.visible = ks > 0.02;
+    // Fade silk into golden dust between 0.95s and 1.65s
+    const fade = ribTime < 0.95 ? 1 : Math.max(0, 1 - (ribTime - 0.95) / 0.7);
+    mSilkA.opacity = fade;
+    leftSash.visible = rightSash.visible = fade > 0.01;
+    if (fade > 0.01) {
+      updateSilkSash(leftSash, -1, p, 0, t);
+      updateSilkSash(rightSash, 1, p, 0, t);
+    }
+    if (ribTime > 1.05 && !dustBurstDone) {
+      dustBurstDone = true;
+      burst(45, innerWidth * 0.32, innerHeight * 0.54);
+      burst(45, innerWidth * 0.68, innerHeight * 0.54);
+      SFX.chime();
+    }
+    const doorsReady = ribTime > 1.65;
+    if (doorsReady && !doorBurstDone) {
+      doorBurstDone = true;
+      SFX.door(); burst(75);
+    }
+    doorAng += ((doorsReady ? 2.15 : 0) - doorAng) * 0.042;
+  } else {
+    dustBurstDone = false; doorBurstDone = false;
+    doorAng += (0 - doorAng) * 0.09;
+    if (doorAng < 0.35) ribTime = Math.max(0, ribTime - dt * 2.8);
+    const p = Math.min(1, ribTime / 1.55);
+    mSilkA.opacity = Math.min(1, 1 - Math.max(0, (ribTime - 0.95) / 0.7));
+    leftSash.visible = rightSash.visible = mSilkA.opacity > 0.01;
+    const ks = Math.max(0.001, 1 - Math.min(1, p * 2.5));
+    silkKnot.visible = ks > 0.02;
+    silkKnot.scale.set(ks * (1 - ribPullY * 0.1), ks * (1 + ribPullY * 0.12), ks);
+    silkKnot.position.y = -ribPullY * 0.42;
+    if (leftSash.visible) {
+      updateSilkSash(leftSash, -1, p, ribPullY, t);
+      updateSilkSash(rightSash, 1, p, ribPullY, t);
+    }
+  }
   pivotL.rotation.y = -doorAng; pivotR.rotation.y = doorAng;
-
-  const targetRib = S.ribbon ? 0.001 : 1;
-  ribbonScale += (targetRib - ribbonScale) * 0.15;
-  ribbonGroup.scale.setScalar(ribbonScale);
-  ribbonGroup.visible = ribbonScale > 0.02;
 
   for (const o of drawerObjs) o.group.position.z += (o.targetZ - o.group.position.z) * 0.14;
   renderer.render(scene, camera);
