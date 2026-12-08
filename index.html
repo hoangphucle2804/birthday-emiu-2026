@@ -93,6 +93,30 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
   display:flex;flex-direction:column;align-items:center;gap:8px;
   padding:0 12px;pointer-events:none;
 }
+
+/* Rococo Live Countdown Clock — Minimal Transparent Gold Script */
+.cd-min{
+  pointer-events:none;text-align:center;margin-top:4px;padding:2px 0;
+}
+.cd-min-lbl{
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 11.5px/1 'Quicksand',sans-serif;letter-spacing:.18em;text-transform:uppercase;
+  color:#fff0d4;text-shadow:0 1px 6px rgba(74,18,38,.5);
+}
+.cd-min-lbl:before,.cd-min-lbl:after{
+  content:"";width:26px;height:1px;
+  background:linear-gradient(90deg,transparent,#ffe7b0,transparent);
+}
+.cd-min-time{
+  margin-top:5px;
+  font:600 clamp(30px,5.2vw,42px)/1 'Cormorant Garamond',Georgia,serif;
+  font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#fffaf0;
+  text-shadow:0 0 22px rgba(255,222,155,.78),0 2px 8px rgba(74,18,38,.48);
+}
+.cd-min.bday .cd-min-time{
+  font-size:clamp(19px,3vw,26px);letter-spacing:.03em;color:#ffecc8;
+}
+
 .lockmsg{
   pointer-events:auto;
   background:rgba(58,16,40,.92);border:1px solid var(--gold);color:var(--gold);
@@ -302,6 +326,7 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
     <h1>Hộp quà Công chúa</h1>
     <p id="sub">Bảy ngày, mười hai ngăn kéo, một sinh nhật</p>
   </div>
+  <div class="cd-min" id="cdPill" aria-live="polite"></div>
 </div>
 
 <div class="hud-bottom">
@@ -311,7 +336,7 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
     <span id="locksWrap"></span>
   </div>
   <div class="controls">
-    <button class="btn hud main" id="btnOpen">Mở hộp quà 🎀</button>
+    <button class="btn hud main" id="btnOpen" hidden>Khép cánh hộp</button>
     <button class="btn hud" id="btnSpin">Xoay 360°</button>
   </div>
   <div class="testbar" id="testbar" hidden>
@@ -709,7 +734,7 @@ cvs.addEventListener('pointermove', e => {
     const maxPull = isOpen(9) ? 110 : 28;
     ribPullY = Math.min(maxPull, dy) / 110;
     if (isOpen(9) && dy > 68) {
-      pullRib = null; ribPullY = 0; tryOpenBox();
+      pullRib = null; ribPullY = 0; tryOpenBox(true);
     }
     return;
   }
@@ -731,16 +756,20 @@ cvs.addEventListener('pointermove', e => {
 });
 cvs.addEventListener('pointerup', e => {
   if (pullRib) {
-    const wasTap = pullRib.moved < 10;
     pullRib = null; ribPullY = 0;
-    if (wasTap || !isOpen(9)) tryOpenBox();
+    if (!isOpen(9)) {
+      SFX.bad(); shakeT = 18;
+      say(`Hộp sẽ mở vào 0 giờ ngày 9/12. Còn ${until(9)} nữa thôi 🎀`);
+    } else {
+      say('Em kéo dải nơ lụa xuống dưới một chút để mở hộp quà nhé 🎀');
+    }
     return;
   }
   if (!drag) return;
   const wasTap = drag.moved < 8; drag = null;
   if (wasTap) onTap(e.clientX, e.clientY);
 });
-cvs.addEventListener('pointercancel', () => { drag = null; });
+cvs.addEventListener('pointercancel', () => { drag = null; pullRib = null; ribPullY = 0; });
 cvs.addEventListener('wheel', e => {
   if (!$('sheet').hidden) return;
   e.preventDefault(); cam.targetR = Math.max(6.8, Math.min(16, cam.targetR + e.deltaY * 0.004));
@@ -754,41 +783,86 @@ function onTap(x, y) {
   if (!hits.length) return;
   const hit = hits.find(h => h.object.userData && h.object.userData.kind);
   if (!hit) return;
-  if (hit.object.userData.kind === 'door' || hit.object.userData.kind === 'ribbon') tryOpenBox();
+  if (hit.object.userData.kind === 'door' || hit.object.userData.kind === 'ribbon') {
+    if (!S.ribbon) {
+      if (!isOpen(9)) { SFX.bad(); shakeT = 18; say(`Hộp sẽ mở vào 0 giờ ngày 9/12. Còn ${until(9)} nữa thôi 🎀`); }
+      else { SFX.swish(); say('Em kéo dải nơ lụa xuống dưới để mở hộp quà nhé 🎀'); }
+    }
+  }
   else if (hit.object.userData.kind === 'drawer' && S.ribbon) openDrawer(drawerObjs[hit.object.userData.index], x, y);
 }
 
-function tryOpenBox() {
+function tryOpenBox(fromRibbon = false) {
   if (S.ribbon) {
     S.ribbon = false; save();
-    $('btnOpen').textContent = 'Mở hộp quà 🎀';
+    $('btnOpen').hidden = true;
     drawerObjs.forEach(o => { o.targetZ = o.baseZ; });
     cam.targetTheta = -0.26; cam.targetPhi = 0.14;
-    SFX.door(); greet();
+    SFX.door(); greet(); tickCountdown();
     return;
   }
+  if (!fromRibbon) return;
   if (!isOpen(9)) {
     SFX.bad(); shakeT = 18;
     say(`Hộp sẽ mở vào 0 giờ ngày 9/12. Còn ${until(9)} nữa thôi 🎀`);
     return;
   }
   S.ribbon = true; save();
+  $('btnOpen').hidden = false;
   $('btnOpen').textContent = 'Khép cánh hộp';
   cam.targetTheta = 0; cam.targetPhi = 0.08;
-  SFX.swish(); burst(25); greet();
+  SFX.swish(); burst(25); greet(); tickCountdown();
 }
 
-$('btnOpen').addEventListener('click', tryOpenBox);
+$('btnOpen').addEventListener('click', () => { if (S.ribbon) tryOpenBox(); });
 $('btnSpin').addEventListener('click', () => { cam.autoSpin = !cam.autoSpin; $('btnSpin').classList.toggle('active', cam.autoSpin); });
 
-function lockMsg() {
-  const m = $('lockmsg');
-  if (!S.ribbon && !isOpen(9)) { m.hidden = false; m.textContent = `Mở lúc 0h ngày 9/12 · còn ${until(9)}`; }
-  else m.hidden = true;
+let lastOpenDay = null;
+function tickCountdown() {
+  const pill = $('cdPill'), m = $('lockmsg');
+  if (!pill) return;
+  const now = Date.now();
+  const d9 = openAt(9).getTime(), d15 = openAt(15).getTime();
+  // Silently refresh drawer unlock state when midnight passes — no fireworks, no auto-open
+  const curOpenDay = [15,14,13,12,11,10,9].find(d => now >= openAt(d).getTime()) || 0;
+  if (lastOpenDay !== null && curOpenDay > lastOpenDay) {
+    renderGrid(); greet();
+  }
+  lastOpenDay = curOpenDay;
+
+  const p2 = v => String(v).padStart(2, '0');
+  if (!S.ribbon) {
+    const sec = (!TEST && now < d9) ? Math.max(0, Math.floor((d9 - now) / 1000)) : 0;
+    const h = Math.floor(sec / 3600), mn = Math.floor((sec % 3600) / 60), s = sec % 60;
+    pill.hidden = false;
+    pill.className = 'cd-min';
+    pill.innerHTML = `<div class="cd-min-lbl">Mở hộp quà sau</div><div class="cd-min-time">${p2(h)} : ${p2(mn)} : ${p2(s)}</div>`;
+    if (m) m.hidden = true;
+    return;
+  }
+  if (now >= d15) {
+    pill.hidden = false;
+    pill.className = 'cd-min bday';
+    pill.innerHTML = `<div class="cd-min-lbl">15 · 12 · 2026</div><div class="cd-min-time">Chúc mừng sinh nhật 23 tuổi, Công chúa ♥</div>`;
+    if (m) m.hidden = true;
+    return;
+  }
+  const nextD = [10,11,12,13,14,15].find(d => now < openAt(d).getTime());
+  if (nextD) {
+    const sec = Math.max(0, Math.floor((openAt(nextD).getTime() - now) / 1000));
+    const h = Math.floor(sec / 3600), mn = Math.floor((sec % 3600) / 60), s = sec % 60;
+    pill.hidden = false;
+    pill.className = 'cd-min';
+    pill.innerHTML = `<div class="cd-min-lbl">Ngăn ngày ${nextD}/12 mở sau</div><div class="cd-min-time">${p2(h)} : ${p2(mn)} : ${p2(s)}</div>`;
+  } else {
+    pill.hidden = true;
+  }
+  if (m) m.hidden = true;
 }
+function lockMsg() { tickCountdown(); }
 function greet() {
   const t = todayD(), all = Object.keys(BIG).every(bigDone);
-  if (!S.ribbon) return say(isOpen(9) ? 'Chào công chúa! Kéo chiếc nơ lụa xuống (hoặc bấm Mở hộp quà) để tháo nơ nha 🎀' : `Hộp quà này sẽ mở vào ngày 9/12. Còn ${until(9)} nữa, em chờ anh chút nhé.`);
+  if (!S.ribbon) return say(isOpen(9) ? 'Chào công chúa! Em kéo dải nơ lụa xuống để mở hộp quà nha 🎀' : `Hộp quà này sẽ mở vào ngày 9/12. Còn ${until(9)} nữa, em chờ anh chút nhé.`);
   if (isOpen(15)) return say(all ? 'Hôm nay là sinh nhật em! Ngăn 15 đang chờ em đó 🎂' : 'Sinh nhật vui vẻ! Ngăn 15 vẫn còn khóa, em mở nốt các ngăn trước nhé.');
   const n = DRAWERS.filter(x => x.day === t && x.id !== 'love').length;
   say(n ? `Hôm nay có ${n === 2 ? 'hai ngăn' : 'một ngăn'} số ${t} đang chờ em. Chạm vào ngăn kéo để mở nha 🤫` : 'Em có thể chạm mở các ngăn đã sáng, hoặc kéo ngang để xoay hộp 360°.');
@@ -1324,7 +1398,7 @@ if (TEST) {
 
 /* ===== Animation Loop (Cách A: Silk uncurls L & R -> dissolves into gold dust -> slow royal doors open) ===== */
 let doorAng = S.ribbon ? 2.15 : 0, ribTime = S.ribbon ? 2.6 : 0, dustBurstDone = S.ribbon, doorBurstDone = S.ribbon;
-if (S.ribbon) { $('btnOpen').textContent = 'Khép cánh hộp'; cam.theta = cam.targetTheta = 0; cam.phi = cam.targetPhi = 0.08; }
+if (S.ribbon) { $('btnOpen').hidden = false; $('btnOpen').textContent = 'Khép cánh hộp'; cam.theta = cam.targetTheta = 0; cam.phi = cam.targetPhi = 0.08; }
 const clock = new THREE.Clock();
 (function animate() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.getElapsedTime();
@@ -1391,7 +1465,7 @@ const clock = new THREE.Clock();
 })();
 
 renderGrid(); greet(); lockMsg();
-setInterval(lockMsg, 30000);
+setInterval(tickCountdown, 1000);
 setInterval(() => { if ($('sheet').hidden) renderGrid(); }, 60000);
 }
 </script>
