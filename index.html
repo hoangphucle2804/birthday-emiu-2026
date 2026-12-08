@@ -266,14 +266,14 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
 .mm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,200,220,.14)}
 .mm-row.cur{border-color:var(--gold);background:rgba(240,195,122,.1)}
 .mm-pegs{display:flex;gap:8px}
-.mm-peg{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.25);background:rgba(0,0,0,.22)}
-.mm-peg.on{border:2px solid #fff3dc;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.mm-peg{width:40px;height:40px;border-radius:50%;border:2px dashed rgba(255,255,255,.25);background:rgba(0,0,0,.22);background-size:cover;background-position:center;flex:none}
+.mm-peg.on{border:2.5px solid #fff3dc;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .mm-clues{display:grid;grid-template-columns:repeat(2,10px);gap:4px}
 .mm-clues i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.12);display:block}
 .mm-clues i.g{background:#f0c37a;box-shadow:0 0 6px #f0c37a}
 .mm-clues i.p{background:#ff8fb1}
 .mm-pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
-.mm-col{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.mm-col{width:48px;height:48px;border-radius:50%;border:2.5px solid #fff3dc;background-size:cover;background-position:center;box-shadow:0 4px 12px rgba(0,0,0,.4);padding:0}
 /* Sound pill & Page Transition */
 .uxpill{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:9000;display:flex;gap:6px}
 .uxpill button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:20px;border:1px solid rgba(235,186,198,.8);background:rgba(255,248,250,.85);color:#7a2243;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(96,28,54,.2);cursor:pointer}
@@ -1010,7 +1010,14 @@ function mini10Hub(id) {
   $('goMM').onclick = () => mastermind(id);
 }
 function mastermind(id) {
-  const COLS_MM = ['#ff6b9d', '#f0c37a', '#6ec6ff', '#8ee3a0', '#c78dff', '#ff9854'];
+  const COLS_MM = [
+    { img: 'images/p1.jpg', ring: '#d2a4ff', name: 'Rapunzel' },
+    { img: 'images/p2.jpg', ring: '#ff6b8b', name: 'Bạch Tuyết' },
+    { img: 'images/p3.jpg', ring: '#7ac7ff', name: 'Lọ Lem' },
+    { img: 'images/p4.jpg', ring: '#9ae8ff', name: 'Elsa' },
+    { img: 'images/p5.jpg', ring: '#7ce5b8', name: 'Ariel' },
+    { img: 'images/p6.jpg', ring: '#f5cb6e', name: 'Jasmine' }
+  ];
   const secret = Array.from({ length: 4 }, () => Math.floor(Math.random() * COLS_MM.length));
   const MAX = 8; let guesses = [], cur = [];
   function evalGuess(g) {
@@ -1025,11 +1032,11 @@ function mastermind(id) {
       const isCur = r === guesses.length;
       const g = r < guesses.length ? guesses[r].g : isCur ? cur : [];
       const cl = r < guesses.length ? guesses[r].cl : null;
-      const pegs = [0, 1, 2, 3].map(i => `<span class="mm-peg${g[i] !== undefined ? ' on' : ''}" style="${g[i] !== undefined ? 'background:' + COLS_MM[g[i]] : ''}"></span>`).join('');
+      const pegs = [0, 1, 2, 3].map(i => `<span class="mm-peg${g[i] !== undefined ? ' on' : ''}" style="${g[i] !== undefined ? `background-image:url('${COLS_MM[g[i]].img}');border-color:${COLS_MM[g[i]].ring}` : ''}"></span>`).join('');
       const clues = [0, 1, 2, 3].map(i => `<i class="${cl ? (i < cl.exact ? 'g' : i < cl.exact + cl.near ? 'p' : '') : ''}"></i>`).join('');
       rowsHtml += `<div class="mm-row${isCur ? ' cur' : ''}"><span style="font-size:12px;color:var(--muted);width:18px">${r + 1}</span><div class="mm-pegs">${pegs}</div><div class="mm-clues">${clues}</div></div>`;
     }
-    setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<p class="lead">Đoán đúng mã 4 viên đá quý (có thể lặp màu). Chấm <b>vàng</b>: đúng màu đúng chỗ · Chấm <b>hồng</b>: đúng màu sai chỗ.</p><div class="mm-rows">${rowsHtml}</div><div class="mm-pal">${COLS_MM.map((c, i) => `<button class="mm-col" data-c="${i}" style="background:${c}" aria-label="Màu ${i + 1}"></button>`).join('')}</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="mmDel">Xóa 1 viên</button><button class="btn main sm" id="mmSub" ${cur.length < 4 ? 'disabled' : ''}>Kiểm tra</button></div>`);
+    setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<p class="lead">Đoán đúng đội hình 4 nàng công chúa (có thể lặp). Chấm <b>vàng</b>: đúng màu đúng chỗ · Chấm <b>hồng</b>: đúng màu sai chỗ.</p><div class="mm-rows">${rowsHtml}</div><div class="mm-pal">${COLS_MM.map((c, i) => `<button class="mm-col" data-c="${i}" style="background-image:url('${c.img}');border-color:${c.ring}" title="${c.name}" aria-label="${c.name}"></button>`).join('')}</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="mmDel">Xóa 1 ô</button><button class="btn main sm" id="mmSub" ${cur.length < 4 ? 'disabled' : ''}>Kiểm tra</button></div>`);
     document.querySelectorAll('.mm-col').forEach(b => b.onclick = () => { if (cur.length < 4) { cur.push(+b.dataset.c); draw(); } });
     $('mmDel').onclick = () => { cur.pop(); draw(); };
     $('mmSub').onclick = () => {
@@ -1042,7 +1049,7 @@ function mastermind(id) {
         else { burst(60); SFX.win(); setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Mở két thành công! 💎</h3><p>Em giải ra mật mã sau ${guesses.length} lượt. Còn trò 1 (Wordle) nữa nha!</p><button class="btn main" id="goWd2">Chơi tiếp Wordle →</button></div>`); $('goWd2').onclick = () => wordle(id); }
       } else if (guesses.length >= MAX) {
         SFX.bad();
-        setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Hết 8 lượt rồi!</h3><p>Mã bí mật của Anh Bot là:</p><div class="mm-pegs" style="justify-content:center;margin-bottom:14px">${secret.map(i => `<span class="mm-peg on" style="background:${COLS_MM[i]}"></span>`).join('')}</div><button class="btn main" id="mmRe">Thử ván mới</button></div>`);
+        setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Hết 8 lượt rồi!</h3><p>Mã bí mật của Anh Bot là:</p><div class="mm-pegs" style="justify-content:center;margin-bottom:14px">${secret.map(i => `<span class="mm-peg on" style="background-image:url('${COLS_MM[i].img}');border-color:${COLS_MM[i].ring}"></span>`).join('')}</div><button class="btn main" id="mmRe">Thử ván mới</button></div>`);
         $('mmRe').onclick = () => mastermind(id);
       } else { SFX.tap(); draw(); }
     };
