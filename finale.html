@@ -373,7 +373,8 @@ function chestIntro() {
       pl.position.set(centerX, 0, dz); pl.userData.kind = 'key'; fg.add(pl);
     }
     fg.position.copy(starts[i]); fg.scale.setScalar(0.001);
-    fg.rotation.set(0.35 * (i % 2 ? 1 : -1), 0.7 * (i - 1.5), 0.25);
+    const rx = 0.35 * (i % 2 ? 1 : -1), ry = 0.7 * (i - 1.5), rz = 0.25;
+    fg.rotation.set(rx, ry, rz); fg.userData.initRot = { rx, ry, rz };
     frags.push(fg); keyMaster.add(fg);
   });
 
@@ -447,7 +448,7 @@ function chestIntro() {
       });
     } else if (phase === 'fuse') {
       const k = Math.min(1, phaseT / 1.15), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      frags.forEach((f, i) => { f.position.lerpVectors(starts[i], new THREE.Vector3(0, 0, 0), e); f.rotation.multiplyScalar(1 - e * 0.2); f.scale.setScalar(1); });
+      frags.forEach((f, i) => { f.position.lerpVectors(starts[i], new THREE.Vector3(0, 0, 0), e); const ir = f.userData.initRot; f.rotation.set(ir.rx * (1 - e), ir.ry * (1 - e), ir.rz * (1 - e)); f.scale.setScalar(1); });
       if (k >= 1) {
         frags.forEach(f => { f.position.set(0, 0, 0); f.rotation.set(0, 0, 0); });
         phase = 'ready'; phaseT = 0; burst(85, 'conf'); FinaleMusic.chime(); lockRing.visible = true;
