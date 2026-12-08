@@ -310,6 +310,7 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
 @keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
 @media(max-width:560px){.bot-txt{font-size:12.5px}.prog-pill{padding:5px 10px;gap:6px;font-size:11.5px}}
 </style>
+<link rel="preload" as="audio" href="audio/psycho-piano.m4a">
 </head>
 <body data-mute>
 <div class="bg-room" aria-hidden="true"></div>
@@ -331,13 +332,13 @@ h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;line-height:1.06;m
 
 <div class="hud-bottom">
   <div class="lockmsg" id="lockmsg" hidden></div>
-  <div class="prog-pill">
+  <div class="prog-pill" id="progPill" hidden>
     <span>Tiến độ: <strong id="progCount">0/12 ngăn</strong></span>
     <span id="locksWrap"></span>
   </div>
   <div class="controls">
     <button class="btn hud main" id="btnOpen" hidden>Khép cánh hộp</button>
-    <button class="btn hud" id="btnSpin">Xoay 360°</button>
+    <button class="btn hud" id="btnSpin">Xoay 180°</button>
   </div>
   <div class="testbar" id="testbar" hidden>
     <b>Chế độ thử:</b>
@@ -473,12 +474,103 @@ const sconceL = new THREE.PointLight(0xffcf9e, 0.85, 22); sconceL.position.set(-
 const sconceR = new THREE.PointLight(0xffcf9e, 0.85, 22); sconceR.position.set(6.5, 3.5, 3.5); scene.add(sconceR);
 const rimPink = new THREE.PointLight(0xffb5ce, 0.65, 18); rimPink.position.set(0, 4.5, -5.5); scene.add(rimPink);
 
-const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.ShadowMaterial({ opacity: 0.28 }));
-shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = -2.18; shadowPlane.receiveShadow = true;
+/* Grounded 3D Dark Burgundy-Crimson Silk Table */
+const BOX_Y = -0.88;
+const TABLE_Y = BOX_Y - 2.348; // exact flush contact with the 4 rose-gold box feet
+
+function makeSilkTableMaps() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 230, 30, 256, 256, 320);
+  grad.addColorStop(0, '#6a1b2f');
+  grad.addColorStop(0.45, '#4c1020');
+  grad.addColorStop(0.82, '#340915');
+  grad.addColorStop(1, '#24050e');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+  // Soft satin silk folds & sheen
+  for (let i = 0; i < 28; i++) {
+    const y = (i / 28) * 512;
+    const lg = g.createLinearGradient(0, y, 512, y + 36);
+    lg.addColorStop(0, 'rgba(255,190,205,0)');
+    lg.addColorStop(0.5, i % 2 === 0 ? 'rgba(255,180,198,0.055)' : 'rgba(18,2,8,0.09)');
+    lg.addColorStop(1, 'rgba(255,190,205,0)');
+    g.fillStyle = lg; g.fillRect(0, y, 512, 16);
+  }
+  // Fine diagonal silk weave
+  g.strokeStyle = 'rgba(255,215,222,0.025)'; g.lineWidth = 1;
+  for (let x = -512; x < 1024; x += 6) {
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 512, 512); g.stroke();
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2, 2);
+  const bump = new THREE.CanvasTexture(c);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(2, 2);
+  return { map, bump };
+}
+const silkMaps = makeSilkTableMaps();
+const matSilkTable = new THREE.MeshStandardMaterial({
+  map: silkMaps.map, bumpMap: silkMaps.bump, bumpScale: 0.03,
+  roughness: 0.44, metalness: 0.14
+});
+
+// Tabletop surface flush beneath the box feet
+const tableGeo = new THREE.PlaneGeometry(26, 13, 48, 24);
+const tPos = tableGeo.attributes.position;
+for (let i = 0; i < tPos.count; i++) {
+  const vx = tPos.getX(i), vy = tPos.getY(i);
+  const distBox = Math.max(0, Math.hypot(vx * 0.55, vy * 0.9) - 2.4);
+  const ripple = Math.sin(vx * 0.9 + vy * 0.45) * 0.035 * Math.min(1, distBox * 0.45);
+  tPos.setZ(i, ripple);
+}
+tableGeo.computeVertexNormals();
+const tableTop = new THREE.Mesh(tableGeo, matSilkTable);
+tableTop.rotation.x = -Math.PI / 2;
+tableTop.position.set(0, TABLE_Y, 0.8);
+tableTop.receiveShadow = true;
+scene.add(tableTop);
+
+// Soft rounded front edge & draped dark-crimson silk skirt
+const edgeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 26, 16), matSilkTable);
+edgeMesh.rotation.z = Math.PI / 2;
+edgeMesh.position.set(0, TABLE_Y - 0.12, 7.25);
+edgeMesh.receiveShadow = true;
+scene.add(edgeMesh);
+
+const skirtGeo = new THREE.PlaneGeometry(26, 7.5, 64, 12);
+const sPos = skirtGeo.attributes.position;
+for (let i = 0; i < sPos.count; i++) {
+  const vx = sPos.getX(i), vy = sPos.getY(i);
+  const drop = (3.75 - vy) / 7.5;
+  sPos.setZ(i, Math.sin(vx * 1.45) * 0.14 * drop + Math.cos(vx * 0.7) * 0.07 * drop);
+}
+skirtGeo.computeVertexNormals();
+const tableSkirt = new THREE.Mesh(skirtGeo, matSilkTable);
+tableSkirt.position.set(0, TABLE_Y - 3.85, 7.35);
+tableSkirt.receiveShadow = true;
+scene.add(tableSkirt);
+
+// Grounding contact AO shadow directly under the box base & feet
+const aoC = document.createElement('canvas'); aoC.width = 256; aoC.height = 256;
+const aoG = aoC.getContext('2d');
+const aoGrad = aoG.createRadialGradient(128, 128, 22, 128, 128, 122);
+aoGrad.addColorStop(0, 'rgba(14,2,6,0.72)');
+aoGrad.addColorStop(0.55, 'rgba(18,3,8,0.42)');
+aoGrad.addColorStop(1, 'rgba(18,3,8,0)');
+aoG.fillStyle = aoGrad; aoG.fillRect(0, 0, 256, 256);
+const contactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(5.6, 3.3),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(aoC), transparent: true, depthWrite: false })
+);
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.set(0, TABLE_Y + 0.004, 0);
+scene.add(contactShadow);
+
+const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.ShadowMaterial({ opacity: 0.42 }));
+shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = TABLE_Y + 0.006; shadowPlane.receiveShadow = true;
 scene.add(shadowPlane);
 
 const boxGroup = new THREE.Group();
-boxGroup.position.y = 0.05;
+boxGroup.position.y = BOX_Y;
 scene.add(boxGroup);
 
 const matPearl = new THREE.MeshStandardMaterial({ color: 0xfef4f6, roughness: 0.38, metalness: 0.06 });
@@ -666,10 +758,11 @@ function renderGrid() {
     o.frontMat.needsUpdate = true;
   });
   const doneCount = DRAWERS.filter(d => isDone(d.id)).length;
+  if ($('progPill')) $('progPill').hidden = !S.ribbon;
   $('progCount').textContent = `${doneCount}/12 ngăn`;
-  $('locksWrap').innerHTML = Object.entries(BIG).map(([k, v]) => {
+  $('locksWrap').innerHTML = Object.entries(BIG).map(([k]) => {
     const ok = bigDone(k);
-    return `<span class="lock-chip ${ok ? 'on' : ''}">${ok ? '🔓' : '🔒'} ${v.name}</span>`;
+    return `<span class="lock-chip ${ok ? 'on' : ''}" title="${ok ? 'Đã mở khóa' : 'Bí mật'}">${ok ? '🔑' : '🔒'}</span>`;
   }).join('');
 }
 
@@ -694,12 +787,14 @@ Promise.all([loadImg('images/rococo-front.jpg'), loadImg('images/rococo-drawer.j
 });
 
 /* ===== Camera Orbit & Interaction ===== */
-const cam = { theta: -0.26, phi: 0.14, r: 9.6, targetTheta: -0.26, targetPhi: 0.14, targetR: 9.6, autoSpin: false };
+const cam = { theta: -0.2, phi: 0.18, r: 14.2, targetTheta: -0.2, targetPhi: 0.18, targetR: 14.2, lookY: 0.15, autoSpin: false, spinDir: 1 };
 function fitCamera() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
-  const baseR = camera.aspect < 0.85 ? 11.8 / Math.max(0.58, camera.aspect * 1.1) : 9.4;
-  cam.r = cam.targetR = Math.min(16, Math.max(8.2, baseR));
+  const isPortrait = camera.aspect < 0.85;
+  cam.lookY = isPortrait ? 0.26 : 0.15;
+  const baseR = isPortrait ? Math.max(16.4, 13.4 / Math.max(0.56, camera.aspect * 1.05)) : 14.2;
+  cam.r = cam.targetR = Math.min(18.5, Math.max(12.2, baseR));
 }
 fitCamera(); addEventListener('resize', fitCamera);
 
@@ -751,8 +846,8 @@ cvs.addEventListener('pointermove', e => {
   }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-  cam.targetTheta -= dx * 0.0085;
-  cam.targetPhi = Math.max(-0.22, Math.min(0.62, cam.targetPhi + dy * 0.0055));
+  cam.targetTheta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.targetTheta - dx * 0.0085));
+  cam.targetPhi = Math.max(0.06, Math.min(0.46, cam.targetPhi + dy * 0.0055));
 });
 cvs.addEventListener('pointerup', e => {
   if (pullRib) {
@@ -772,7 +867,7 @@ cvs.addEventListener('pointerup', e => {
 cvs.addEventListener('pointercancel', () => { drag = null; pullRib = null; ribPullY = 0; });
 cvs.addEventListener('wheel', e => {
   if (!$('sheet').hidden) return;
-  e.preventDefault(); cam.targetR = Math.max(6.8, Math.min(16, cam.targetR + e.deltaY * 0.004));
+  e.preventDefault(); cam.targetR = Math.max(10.5, Math.min(20, cam.targetR + e.deltaY * 0.004));
 }, { passive: false });
 
 function onTap(x, y) {
@@ -797,8 +892,8 @@ function tryOpenBox(fromRibbon = false) {
     S.ribbon = false; save();
     $('btnOpen').hidden = true;
     drawerObjs.forEach(o => { o.targetZ = o.baseZ; });
-    cam.targetTheta = -0.26; cam.targetPhi = 0.14;
-    SFX.door(); greet(); tickCountdown();
+    cam.targetTheta = -0.2; cam.targetPhi = 0.18;
+    SFX.door(); renderGrid(); greet(); tickCountdown();
     return;
   }
   if (!fromRibbon) return;
@@ -810,8 +905,8 @@ function tryOpenBox(fromRibbon = false) {
   S.ribbon = true; save();
   $('btnOpen').hidden = false;
   $('btnOpen').textContent = 'Khép cánh hộp';
-  cam.targetTheta = 0; cam.targetPhi = 0.08;
-  SFX.swish(); burst(25); greet(); tickCountdown();
+  cam.targetTheta = 0; cam.targetPhi = 0.14;
+  SFX.swish(); burst(25); renderGrid(); greet(); tickCountdown();
 }
 
 $('btnOpen').addEventListener('click', () => { if (S.ribbon) tryOpenBox(); });
@@ -865,7 +960,7 @@ function greet() {
   if (!S.ribbon) return say(isOpen(9) ? 'Chào công chúa! Em kéo dải nơ lụa xuống để mở hộp quà nha 🎀' : `Hộp quà này sẽ mở vào ngày 9/12. Còn ${until(9)} nữa, em chờ anh chút nhé.`);
   if (isOpen(15)) return say(all ? 'Hôm nay là sinh nhật em! Ngăn 15 đang chờ em đó 🎂' : 'Sinh nhật vui vẻ! Ngăn 15 vẫn còn khóa, em mở nốt các ngăn trước nhé.');
   const n = DRAWERS.filter(x => x.day === t && x.id !== 'love').length;
-  say(n ? `Hôm nay có ${n === 2 ? 'hai ngăn' : 'một ngăn'} số ${t} đang chờ em. Chạm vào ngăn kéo để mở nha 🤫` : 'Em có thể chạm mở các ngăn đã sáng, hoặc kéo ngang để xoay hộp 360°.');
+  say(n ? `Hôm nay có ${n === 2 ? 'hai ngăn' : 'một ngăn'} số ${t} đang chờ em. Chạm vào ngăn kéo để mở nha 🤫` : 'Em có thể chạm mở các ngăn đã sáng, hoặc kéo ngang để xoay hộp 180°.');
 }
 
 /* Secret Test Mode (5 taps on avatar) */
@@ -1402,7 +1497,13 @@ if (S.ribbon) { $('btnOpen').hidden = false; $('btnOpen').textContent = 'Khép c
 const clock = new THREE.Clock();
 (function animate() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.getElapsedTime();
-  if (cam.autoSpin) cam.targetTheta += 0.011;
+  if (cam.autoSpin) {
+    cam.targetTheta += 0.0085 * cam.spinDir;
+    if (cam.targetTheta >= Math.PI / 2.2) { cam.targetTheta = Math.PI / 2.2; cam.spinDir = -1; }
+    else if (cam.targetTheta <= -Math.PI / 2.2) { cam.targetTheta = -Math.PI / 2.2; cam.spinDir = 1; }
+  }
+  cam.targetTheta = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cam.targetTheta));
+  cam.targetPhi = Math.max(0.06, Math.min(0.46, cam.targetPhi));
   cam.theta += (cam.targetTheta - cam.theta) * 0.07;
   cam.phi += (cam.targetPhi - cam.phi) * 0.07;
   cam.r += (cam.targetR - cam.r) * 0.07;
@@ -1410,8 +1511,8 @@ const clock = new THREE.Clock();
   const shx = shakeT > 0 ? Math.sin(shakeT * 1.8) * 0.12 * (shakeT-- / 18) : 0;
   boxGroup.position.x = shx;
 
-  camera.position.set(Math.sin(cam.theta) * Math.cos(cam.phi) * cam.r, Math.sin(cam.phi) * cam.r + 0.25, Math.cos(cam.theta) * Math.cos(cam.phi) * cam.r);
-  camera.lookAt(0, -0.05, 0);
+  camera.position.set(Math.sin(cam.theta) * Math.cos(cam.phi) * cam.r, Math.sin(cam.phi) * cam.r + cam.lookY + 0.25, Math.cos(cam.theta) * Math.cos(cam.phi) * cam.r);
+  camera.lookAt(0, cam.lookY, 0);
 
   sconceL.intensity = 0.8 + Math.sin(t * 2.1) * 0.08;
   sconceR.intensity = 0.8 + Math.cos(t * 1.9) * 0.08;
@@ -1502,23 +1603,38 @@ window.SFX = (() => {
   }
   function startSynth() { if (bgm || !on) return; bgm = setInterval(() => { if (on && !document.hidden) { tone(NOTES[step % NOTES.length], 0, 1.3, 'sine', .028); step++; } }, 480); }
   function stopBgm() { clearInterval(bgm); bgm = null; fadeTo(0); }
+  function initBgm() {
+    if (mp3 || mp3Failed) return;
+    mp3 = new Audio(BGM_SRCS[srcIdx]);
+    mp3.loop = true; mp3.preload = 'auto'; mp3.playsInline = true;
+    mp3.volume = BGM_VOL;
+    mp3.addEventListener('error', () => {
+      mp3 = null; srcIdx++;
+      if (srcIdx < BGM_SRCS.length) { initBgm(); startBgm(); }
+      else { mp3Failed = true; startSynth(); }
+    }, { once: true });
+    try { mp3.load(); } catch (e) {}
+  }
   function startBgm() {
     if (!on) return;
     if (mp3Failed) return startSynth();
-    if (!mp3) {
-      mp3 = new Audio(BGM_SRCS[srcIdx]); mp3.loop = true; mp3.preload = 'auto'; mp3.volume = 0;
-      mp3.addEventListener('error', () => {
-        mp3 = null; srcIdx++;
-        if (srcIdx < BGM_SRCS.length) startBgm(); else { mp3Failed = true; startSynth(); }
-      }, { once: true });
-    }
+    initBgm();
+    if (!mp3) return;
+    clearInterval(fadeT);
+    mp3.volume = BGM_VOL;
     if (mp3.paused) {
       const p = mp3.play();
-      if (p && p.then) p.then(() => fadeTo(BGM_VOL)).catch(() => {});
-      else fadeTo(BGM_VOL);
-    } else fadeTo(BGM_VOL);
+      if (p && p.catch) p.catch(() => {});
+    }
   }
-  document.addEventListener('visibilitychange', () => { if (!mp3) return; if (document.hidden) mp3.pause(); else if (on) mp3.play().catch(() => {}); });
+  // Preload & attempt immediate autoplay as soon as page opens
+  if (on) { initBgm(); startBgm(); }
+  document.addEventListener('DOMContentLoaded', () => { if (on) startBgm(); });
+  window.addEventListener('load', () => { if (on) startBgm(); });
+  document.addEventListener('visibilitychange', () => { if (!mp3) return; if (document.hidden) mp3.pause(); else if (on) startBgm(); });
+  const unlock = () => { if (on) startBgm(); };
+  document.addEventListener('touchstart', unlock, { capture: true, passive: true });
+  document.addEventListener('keydown', unlock, true);
   document.addEventListener('pointerdown', e => { if (on) startBgm(); const b = e.target.closest && e.target.closest('button,.btn,[role=button]'); if (b && !b.disabled && !b.closest('[data-nosfx]')) api.tap(); }, true);
   return api;
 })();
