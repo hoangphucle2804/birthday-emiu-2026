@@ -163,6 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="actions">
       <button class="btn main" id="btnPlay" disabled>Đánh bài</button>
       <button class="btn" id="btnPass" disabled>Bỏ lượt</button>
+      <button class="btn" id="btnHint" disabled>Gợi ý</button>
       <button class="btn" id="btnClear">Bỏ chọn</button>
       <button class="btn" id="btnNew">Chia ván mới</button>
     </div>
@@ -272,12 +273,20 @@ function render(animateThrow = false) {
     return cardHTML(id, selected.has(id), (off * 1.4).toFixed(1), (Math.abs(off) * Math.abs(off) * 0.42).toFixed(1));
   }).join('');
 
-  const valid = !over && turn === 0 && canBeat(lastCombo, classify([...selected]));
+  const selArr = [...selected];
+  const cls = classify(selArr);
+  const valid = !over && turn === 0 && canBeat(lastCombo, cls);
   $('btnPlay').disabled = !valid;
   $('btnPass').disabled = over || turn !== 0 || !lastCombo;
-  $('feltHint').textContent = over ? 'Ván bài kết thúc' : turn === 0
-    ? (lastCombo ? 'Lượt của Em: chọn bài lớn hơn để chặn hoặc Bỏ lượt' : 'Lượt của Em: đánh tự do (lẻ, đôi, sám, sảnh…)')
-    : `${NAMES[turn]} đang suy nghĩ…`;
+  if ($('btnHint')) $('btnHint').disabled = over || turn !== 0;
+  let hintTxt = '';
+  if (over) hintTxt = 'Ván bài kết thúc';
+  else if (turn !== 0) hintTxt = `${NAMES[turn]} đang suy nghĩ… (Bài em còn ${hands[0].length} lá)`;
+  else if (selArr.length && !cls) hintTxt = `⚠ Bộ ${selArr.length} lá đang chọn chưa hợp lệ (cần lẻ, đôi, sám, sảnh, tứ quý hoặc đôi thông)`;
+  else if (selArr.length && cls && !valid) hintTxt = `⚠ Bộ đang chọn chưa chặn được bài trên bàn (cần cùng loại và lớn hơn)`;
+  else if (valid) hintTxt = `✓ Hợp lệ! Bấm "Đánh bài" để ra bài (Bài em còn ${hands[0].length} lá)`;
+  else hintTxt = lastCombo ? `Lượt em (${hands[0].length} lá) · Chọn bài lớn hơn để chặn, hoặc Bỏ lượt` : `Lượt em (${hands[0].length} lá) · Đánh tự do (lẻ, đôi, sám, sảnh, đôi thông…)`;
+  $('feltHint').textContent = hintTxt;
 }
 
 function playMove(p, cards) {
@@ -352,6 +361,19 @@ $('hand').addEventListener('click', e => {
 });
 $('btnPlay').onclick = () => { const a = [...selected]; if (turn === 0 && canBeat(lastCombo, classify(a))) playMove(0, a); };
 $('btnPass').onclick = () => { if (turn === 0 && lastCombo) passTurn(0); };
+if ($('btnHint')) $('btnHint').onclick = () => {
+  if (over || turn !== 0) return;
+  const sug = botPick(hands[0], lastCombo);
+  selected.clear();
+  if (sug) {
+    sug.forEach(id => selected.add(id));
+    render();
+    $('say').textContent = 'Anh Bot gợi ý cho em nước này nè — bấm Đánh bài nếu ưng nha 🃏';
+  } else {
+    render();
+    $('say').textContent = 'Vòng này không có bài nào chặn được rồi, em bấm Bỏ lượt nha!';
+  }
+};
 $('btnClear').onclick = () => { selected.clear(); render(false); };
 $('btnNew').onclick = deal;
 deal();

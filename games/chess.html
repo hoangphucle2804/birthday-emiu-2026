@@ -75,6 +75,7 @@ h2{font-size:36px}
 
 <div class="hud bottom">
   <div class="status" id="status"></div>
+    <div id="capBar" style="width:100%;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);min-height:18px"></div>
   <button class="btn" id="undo">Đi lại (0)</button>
   <button class="btn" id="hint">Gọi anh trợ giúp (3)</button>
   <button class="btn" id="view">Đổi góc nhìn</button>
@@ -658,7 +659,17 @@ function say(t) {
 }
 const setStatus = t => { $('status').textContent = t; };
 function updateUndoBtn() { const u = $('undo'); u.style.display = level >= 0 && LEVELS[level].undo > 0 ? '' : 'none'; u.textContent = 'Đi lại (' + undos + ')'; u.disabled = undos <= 0 || busy || over || !history.length; }
-function updateHintBtn() { updateUndoBtn(); $('hint').textContent = 'Gọi anh trợ giúp (' + hints + ')'; $('hint').disabled = hints <= 0 || busy || over; }
+function renderCaptured() {
+  const bar = $('capBar'); if (!bar) return;
+  if (level < 0) { bar.innerHTML = ''; return; }
+  const init = { P:8, N:2, B:2, R:2, Q:1, p:8, n:2, b:2, r:2, q:1 };
+  const cur = {}; st.board.forEach(x => { if (x) cur[x] = (cur[x] || 0) + 1; });
+  const sym = { q:'♛', r:'♜', b:'♝', n:'♞', p:'♟', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙' };
+  const eCap = ['q','r','b','n','p'].map(k => sym[k].repeat(Math.max(0, init[k] - (cur[k] || 0)))).join('');
+  const bCap = ['Q','R','B','N','P'].map(k => sym[k].repeat(Math.max(0, init[k] - (cur[k] || 0)))).join('');
+  bar.innerHTML = (eCap ? `<span>Em ăn: <b style="color:#f0c37a;letter-spacing:1px">${eCap}</b></span>` : '') + (bCap ? `<span>Anh Bot ăn: <b style="color:#ff9bb0;letter-spacing:1px">${bCap}</b></span>` : '');
+}
+function updateHintBtn() { updateUndoBtn(); renderCaptured(); $('hint').textContent = 'Gọi anh trợ giúp (' + hints + ')'; $('hint').disabled = hints <= 0 || busy || over; }
 
 /* ---------- flow ---------- */
 function persistGame() { prog.game = over ? null : { level, fen: E.toFEN(st), hints, undos, history, last: lastMove }; save(); }
@@ -702,7 +713,7 @@ async function botMove() {
   else if (Math.random() < 0.25) say(pick(LINES.think));
   prevScore = r.score;
   if (end(s)) return;
-  setStatus('Lượt của em'); updateHintBtn(); persistGame();
+  setStatus(E.inCheck(st, 'w') ? '⚠ CHIẾU TƯỚNG! Lượt của em — hãy cứu Vua!' : 'Lượt của em'); updateHintBtn(); persistGame();
 }
 function end(s) {
   if (s === 'play' || s === 'check') return false;
@@ -771,13 +782,13 @@ $('hint').addEventListener('click', async () => {
   const r = await think(E.toFEN(st), { depth: 4, timeMs: 1500 });
   busy = false; clearSel(true);
   if (r && r.move) { hintMv = [r.move.from, r.move.to]; say(pick(LINES.hint)); }
-  setStatus('Lượt của em'); drawMarks(); updateHintBtn(); persistGame();
+  setStatus(E.inCheck(st, 'w') ? '⚠ CHIẾU TƯỚNG! Lượt của em — hãy cứu Vua!' : 'Lượt của em'); drawMarks(); updateHintBtn(); persistGame();
 });
 $('undo').addEventListener('click', () => {
   if (level < 0 || busy || over || undos <= 0 || !history.length || st.turn !== 'w') return;
   const h = history.pop(); undos--;
   st = E.fromFEN(h.fen); lastMove = h.last; selected = -1; targets = []; hintMv = null;
-  rebuild(); say(pick(LINES.undo)); setStatus('Lượt của em'); updateHintBtn(); persistGame();
+  rebuild(); say(pick(LINES.undo)); setStatus(E.inCheck(st, 'w') ? '⚠ CHIẾU TƯỚNG! Lượt của em — hãy cứu Vua!' : 'Lượt của em'); updateHintBtn(); persistGame();
 });
 let camAnim = null;
 

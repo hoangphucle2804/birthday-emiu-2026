@@ -39,7 +39,20 @@ h2{font-size:36px;margin:4px 0 8px}
 .cell.sel{background:var(--rose);color:#2a0716}
 .cell.user{color:var(--user);font-weight:600}
 .cell.sel.user{color:#2a0716}
-.cell.bad{color:var(--bad);background:#ffd9df}
+.cell.bad,.cell.sel.bad,.cell.sel.user.bad{color:#b80028 !important;background:#ffccd6 !important;box-shadow:inset 0 0 0 2px #e2354f;font-weight:700}
+.cell.dup-peer{background:#ffe4ea !important;box-shadow:inset 0 0 0 2px #ff5a79}
+.cell.shake{animation:cshake .34s ease-in-out}
+@keyframes cshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+.cell.ok-flash{animation:okflash .48s ease-out}
+@keyframes okflash{0%{background:#d6f5e3;box-shadow:inset 0 0 0 2px #36b37e}100%{}}
+.status-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent;margin-left:6px;vertical-align:middle}
+.status-pill.err{background:rgba(226,53,79,.22);border-color:rgba(255,107,138,.65);color:#ff9bb0;cursor:pointer}
+.status-pill.ok{background:rgba(92,214,158,.15);border-color:rgba(92,214,158,.4);color:#8be8be}
+.status-pill.done{background:rgba(240,195,122,.2);border-color:rgba(240,195,122,.5);color:var(--gold)}
+.stats-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:6px 12px;border-radius:14px;background:rgba(40,10,26,.58);border:1px solid var(--line)}
+.stats-bar b{color:var(--ink)}
+.stats-bar .mist b{color:#ff8fa3}
+.replay-note{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 18px;border-radius:22px;border:1px solid rgba(240,195,122,.55);background:linear-gradient(135deg,rgba(255,143,177,.2),rgba(240,195,122,.16));color:var(--gold);font-weight:700;font-size:14px;text-decoration:none;margin-bottom:6px}
 .cell.heart{background:linear-gradient(145deg,#ffe3a6,#f0c37a);color:#5a1229;animation:glow 1.4s ease-in-out infinite alternate}
 @keyframes glow{to{box-shadow:0 0 14px #ffd27a}}
 .notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(8px,2.2vw,11px);font-weight:600;color:#8a4b62;line-height:1}
@@ -76,7 +89,8 @@ h2{font-size:36px;margin:4px 0 8px}
     <div class="avatar">A</div>
     <div class="bubble" id="bubble"><b>Anh Bot</b><span id="say">Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌</span></div>
   </div>
-  <div class="head"><h1>Khay ngọc Sudoku</h1><span class="meta" id="meta"></span></div>
+  <div class="head"><h1>Khay ngọc Sudoku</h1><span class="meta"><button type="button" class="status-pill ok" id="statusPill" hidden></button></span></div>
+  <div class="stats-bar"><span>Ngọc: <b id="meta">0/81</b></span><span class="mist">Lỗi sai: <b id="mistakes">0</b></span><span>Thời gian: <b id="timer">00:00</b></span></div>
   <div class="tray"><div class="grid" id="grid" role="grid" aria-label="Bảng Sudoku 9 nhân 9"></div></div>
   <div class="pad" id="pad"></div>
   <div class="tools">
@@ -85,7 +99,7 @@ h2{font-size:36px;margin:4px 0 8px}
     <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>Hoàn tác</button>
     <button class="tool" id="hintBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span id="hintTxt">Trợ giúp (3)</span></button>
   </div>
-  <div class="note"><button id="reset">Chơi lại từ đầu</button></div>
+  <div class="note"><div id="replayWrap" hidden style="margin-bottom:8px"><button type="button" class="replay-note" id="replayNoteBtn">💌 Xem lại lời nhắn của anh</button></div><button id="reset">Chơi lại từ đầu</button></div>
 </div>
 
 <div class="overlay hide" id="modal"><div class="panel" id="modalBody"></div></div>
@@ -106,16 +120,17 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const $ = id => document.getElementById(id);
 const KEY = 'emiu-sudoku-demo';
 
-let S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0 };
+let S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0, mistakes: 0 };
 let sel = -1, noteMode = false, undo = [];
 let resumed = false;
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.vals && s.vals.length === 81) { S = s; resumed = true; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.vals && s.vals.length === 81) { S = s; if (typeof S.mistakes !== 'number') S.mistakes = 0; resumed = true; } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const row = i => Math.floor(i / 9), col = i => i % 9, box = i => Math.floor(row(i) / 3) * 3 + Math.floor(col(i) / 3);
 const peers = i => { const o = []; for (let j = 0; j < 81; j++) if (j !== i && (row(j) === row(i) || col(j) === col(i) || box(j) === box(i))) o.push(j); return o; };
 const PEERS = Array.from({ length: 81 }, (_, i) => peers(i));
 const conflict = i => S.vals[i] && PEERS[i].some(j => S.vals[j] === S.vals[i]);
+const wrongCell = i => !PUZ[i] && S.vals[i] && (conflict(i) || S.vals[i] !== SOL[i]);
 
 /* grid build */
 const grid = $('grid');
@@ -124,24 +139,51 @@ const cells = [...grid.children];
 $('pad').innerHTML = Array.from({ length: 9 }, (_, k) => `<button class="num" data-n="${k + 1}">${k + 1}<small></small></button>`).join('');
 const nums = [...$('pad').children];
 
+let modalGuardUntil = 0;
+
 function render() {
   const sv = sel >= 0 ? S.vals[sel] : 0;
   const pr = sel >= 0 ? new Set(PEERS[sel]) : new Set();
+  const selDupPeers = new Set();
+  if (sel >= 0 && sv) {
+    PEERS[sel].forEach(j => { if (S.vals[j] === sv) selDupPeers.add(j); });
+  }
+  let errCount = 0;
   cells.forEach((c, i) => {
     const v = S.vals[i], given = PUZ[i] !== 0;
-    c.className = `cell r${row(i)} c${col(i)}` + (given ? '' : ' user') + (S.done && HEART.has(i) ? ' heart' : '') + (i === sel ? ' sel' : pr.has(i) ? ' peer' : '') + (sv && v === sv && i !== sel ? ' same' : '') + (!given && conflict(i) ? ' bad' : '');
+    const isBad = !given && wrongCell(i);
+    if (isBad) errCount++;
+    const isDupPeer = selDupPeers.has(i);
+    c.className = `cell r${row(i)} c${col(i)}` + (given ? '' : ' user') + (S.done && HEART.has(i) ? ' heart' : '') + (i === sel ? ' sel' : pr.has(i) ? ' peer' : '') + (sv && v === sv && i !== sel ? ' same' : '') + (isDupPeer ? ' dup-peer' : '') + (isBad ? ' bad' : '');
     if (v) c.textContent = v;
     else if (S.notes[i].length) c.innerHTML = '<span class="notes">' + [1,2,3,4,5,6,7,8,9].map(n => `<span>${S.notes[i].includes(n) ? n : ''}</span>`).join('') + '</span>';
     else c.textContent = '';
-    c.setAttribute('aria-label', `Hàng ${row(i) + 1} cột ${col(i) + 1}${v ? ', ' + v : ', trống'}`);
+    c.setAttribute('aria-label', `Hàng ${row(i) + 1} cột ${col(i) + 1}${v ? ', ' + v + (isBad ? ' (chưa đúng)' : '') : ', trống'}`);
   });
-  nums.forEach((b, k) => { const n = k + 1, left = 9 - S.vals.filter(v => v === n).length; b.classList.toggle('doneN', left <= 0); b.querySelector('small').textContent = left > 0 ? left : ''; });
+  nums.forEach((b, k) => {
+    const n = k + 1;
+    const okCount = S.vals.filter((v, idx) => v === n && v === SOL[idx]).length;
+    const left = 9 - okCount;
+    b.classList.toggle('doneN', left <= 0);
+    b.querySelector('small').textContent = left > 0 ? left : '';
+  });
   $('hintTxt').textContent = 'Trợ giúp (' + S.hints + ')';
   $('hintBtn').disabled = S.hints <= 0 || S.done;
   $('undoBtn').disabled = !undo.length || S.done;
   $('notesBtn').classList.toggle('on', noteMode); $('notesBtn').setAttribute('aria-pressed', noteMode);
-  const filled = S.vals.filter(v => v).length;
-  $('meta').textContent = filled + '/81 viên ngọc';
+  const filled = S.vals.filter((v, idx) => v && v === SOL[idx]).length;
+  $('meta').textContent = filled + '/81';
+  $('mistakes').textContent = (S.mistakes || 0) + ' lần';
+  updateTimer();
+  const sp = $('statusPill');
+  if (S.done) {
+    sp.hidden = false; sp.className = 'status-pill done'; sp.textContent = '💛 Hoàn thành'; sp.title = '';
+  } else if (errCount > 0) {
+    sp.hidden = false; sp.className = 'status-pill err'; sp.textContent = `⚠ ${errCount} ô sai`; sp.title = 'Chạm để nhảy tới ô chưa đúng';
+  } else {
+    sp.hidden = false; sp.className = 'status-pill ok'; sp.textContent = '✓ Chuẩn rồi'; sp.title = '';
+  }
+  $('replayWrap').hidden = !S.done;
 }
 let idle;
 function say(t) {
@@ -151,43 +193,85 @@ const snapshot = () => ({ vals: S.vals.slice(), notes: S.notes.map(n => n.slice(
 
 function input(n) {
   if (sel < 0 || S.done || PUZ[sel] || S.hinted.includes(sel)) return;
+  const wasBad = wrongCell(sel);
   undo.push(snapshot()); if (undo.length > 200) undo.shift();
+  let anim = 'vpop';
   if (noteMode && !S.vals[sel]) {
     const a = S.notes[sel]; const k = a.indexOf(n); k >= 0 ? a.splice(k, 1) : a.push(n);
   } else {
     S.vals[sel] = S.vals[sel] === n ? 0 : n; S.notes[sel] = [];
     if (S.vals[sel]) {
-      PEERS[sel].forEach(j => { const k = S.notes[j].indexOf(n); if (k >= 0) S.notes[j].splice(k, 1); });
-      if (conflict(sel)) { say(pick(LINES.bad)); SFX.bad(); }
-      else if (unitDone(sel)) { say(pick(LINES.unit)); SFX.chime(); }
-      else if (Math.random() < 0.12) say(pick(LINES.good));
+      const dup = conflict(sel);
+      const wrong = S.vals[sel] !== SOL[sel];
+      if (!wrong) {
+        PEERS[sel].forEach(j => { const k = S.notes[j].indexOf(n); if (k >= 0) S.notes[j].splice(k, 1); });
+      }
+      if (dup) {
+        S.mistakes = (S.mistakes || 0) + 1;
+        say(`Ôi, số ${n} bị trùng trong hàng, cột hoặc khối 3×3 rồi em ơi! Xem ô viền đỏ nha.`);
+        SFX.bad();
+        anim = 'shake';
+      } else if (wrong) {
+        S.mistakes = (S.mistakes || 0) + 1;
+        say(`Số ${n} chưa đúng vị trí này rồi em ơi, thử số khác nha!`);
+        SFX.bad();
+        anim = 'shake';
+      } else if (unitDone(sel)) {
+        say(pick(LINES.unit));
+        SFX.chime();
+        anim = 'ok-flash';
+      } else {
+        anim = 'ok-flash';
+        if (wasBad) say('Đúng rồi nè! Viên ngọc vào chuẩn vị trí luôn ✨');
+        else if (Math.random() < 0.25) say(pick(LINES.good));
+      }
     }
   }
-  save(); render(); if (sel >= 0) cells[sel].classList.add('vpop'); checkWin();
+  save(); render();
+  if (sel >= 0) {
+    const el = cells[sel];
+    el.classList.remove('vpop', 'shake', 'ok-flash');
+    void el.offsetWidth;
+    el.classList.add(anim);
+  }
+  checkWin();
 }
 function unitDone(i) {
   const groups = [j => row(j) === row(i), j => col(j) === col(i), j => box(j) === box(i)];
-  return groups.some(f => { const cs = []; for (let j = 0; j < 81; j++) if (f(j)) cs.push(S.vals[j]); return cs.every(v => v) && new Set(cs).size === 9; });
+  return groups.some(f => { const cs = []; for (let j = 0; j < 81; j++) if (f(j)) cs.push(j); return cs.every(j => S.vals[j] && S.vals[j] === SOL[j]); });
 }
 function erase() {
   if (sel < 0 || S.done || PUZ[sel] || S.hinted.includes(sel)) return;
   if (!S.vals[sel] && !S.notes[sel].length) return;
-  undo.push(snapshot()); S.vals[sel] = 0; S.notes[sel] = []; save(); render();
+  undo.push(snapshot()); S.vals[sel] = 0; S.notes[sel] = []; save(); function updateTimer() {
+  const el = $('timer'); if (!el) return;
+  const ms = S.done ? (S.elapsed || 0) : Math.max(0, Date.now() - (S.started || Date.now()));
+  const sec = Math.floor(ms / 1000), mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+  el.textContent = `${mm}:${ss}`;
+}
+setInterval(() => { if (!S.done) updateTimer(); }, 1000);
+render();
 }
 function checkWin() {
   if (S.vals.some(v => !v)) return;
   if (S.vals.every((v, i) => v === SOL[i])) {
     S.done = true; S.elapsed = Date.now() - S.started; sel = -1; save(); render(); SFX.win();
     say('Anh chịu thua… khay ngọc đầy rồi, và nhìn kìa 💛');
-    setTimeout(winModal, 2200);
-  } else say('Khay đầy rồi nhưng vẫn còn viên chưa đúng chỗ, em soát lại nha.');
+    setTimeout(() => winModal(true), 2200);
+  } else say('Khay đầy rồi nhưng vẫn còn ô màu đỏ chưa đúng chỗ, em bấm "⚠ ô sai" ở trên để nhảy tới sửa nha.');
 }
 function keySvg() {
   return `<svg viewBox="0 0 150 56" aria-label="Mảnh chìa khóa"><circle cx="28" cy="28" r="20" fill="none" stroke="#f0c37a" stroke-width="7"/><path d="M28 18c-3-5-11-3-10 3 1 5 10 10 10 10s9-5 10-10c1-6-7-8-10-3z" fill="#ff8fb1"/><rect x="58" y="22" width="80" height="12" rx="3" fill="#f0c37a"/><rect x="112" y="34" width="7" height="12" rx="2" fill="#f0c37a"/><rect x="128" y="34" width="6" height="9" rx="2" fill="#f0c37a"/></svg>`;
 }
-function winModal() {
+function winModal(fresh = false) {
   const mins = Math.max(1, Math.round((S.elapsed || 0) / 60000));
-  $('modalBody').innerHTML = `<div class="eyebrow">Ổ khóa vàng đầu tiên đã mở</div><h2>Ổ khóa đầu tiên đã bật mở</h2><div class="key spark">${keySvg()}</div><p class="lead">Em lấp đầy khay ngọc sau khoảng ${mins} phút${S.hints < 3 ? ', dùng ' + (3 - S.hints) + ' lần trợ giúp' : ', không cần anh giúp lần nào'}. Trái tim trong khay là anh gửi em đó.</p><div class="row"><button class="btn" data-a="close">Ngắm trái tim</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+  const usedHints = Math.max(0, 3 - (typeof S.hints === 'number' ? S.hints : 3));
+  const mTxt = S.mistakes ? `, sai ${S.mistakes} lần` : ', không sai lần nào luôn';
+  const statLine = S.elapsed
+    ? `Em lấp đầy khay ngọc sau khoảng ${mins} phút${mTxt}${usedHints > 0 ? ', dùng ' + usedHints + ' lần trợ giúp' : ', không cần anh giúp lần nào'}. Trái tim trong khay là anh gửi em đó.`
+    : `Khay ngọc đã sáng rực rồi! Trái tim trong khay là anh gửi em đó.`;
+  $('modalBody').innerHTML = `<div class="eyebrow">Ổ khóa vàng đầu tiên đã mở</div><h2>Ổ khóa đầu tiên đã bật mở</h2><div class="key spark">${keySvg()}</div><p class="lead">${statLine}</p><div class="row"><button class="btn" data-a="close">Ngắm trái tim</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+  modalGuardUntil = fresh ? Date.now() + 1100 : 0;
   $('modal').classList.remove('hide');
 }
 function hint() {
@@ -219,11 +303,17 @@ $('reset').addEventListener('click', () => {
   $('modalBody').innerHTML = `<h2>Chơi lại từ đầu?</h2><p class="lead">Mọi viên ngọc em đã đặt sẽ bị gỡ ra.</p><div class="row"><button class="btn" data-a="close">Thôi</button><button class="btn main" data-a="reset">Chơi lại</button></div>`;
   $('modal').classList.remove('hide');
 });
+$('statusPill').addEventListener('click', () => {
+  const idx = S.vals.findIndex((v, i) => !PUZ[i] && wrongCell(i));
+  if (idx >= 0) { sel = idx; render(); cells[idx].scrollIntoView({ behavior: 'smooth', block: 'center' }); say(`Ô hàng ${row(idx) + 1}, cột ${col(idx) + 1} đang chưa đúng nè em.`); }
+});
+$('replayNoteBtn').addEventListener('click', () => winModal(false));
 $('modalBody').addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (!a) return;
+  if (a.dataset.a === 'close' && Date.now() < modalGuardUntil) return;
   $('modal').classList.add('hide');
   if (a.dataset.a === 'hint') hint();
-  if (a.dataset.a === 'reset') { S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0 }; undo = []; sel = -1; save(); render(); say('Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌'); }
+  if (a.dataset.a === 'reset') { S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0, mistakes: 0 }; undo = []; sel = -1; save(); render(); say('Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌'); }
 });
 document.addEventListener('keydown', e => {
   if (!$('modal').classList.contains('hide')) return;

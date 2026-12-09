@@ -65,6 +65,7 @@ h1{font:700 clamp(30px,6vw,42px)/1.05 'Dancing Script',cursive;margin:0}
   </div>
   <h1>Bắn Tàu Hoàng Gia · 8×8</h1>
   <div class="fleet-bar" id="fleetBar"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;border-radius:12px;background:rgba(40,10,26,.65);border:1px solid rgba(255,200,220,.2);font-size:13px;margin:4px 0 8px"><span id="bsTurn" style="font-weight:700;color:#f0c37a">🎯 Lượt của em</span><span id="bsStats" style="color:#d9b3c2">Đã bắn: 0 · Trúng: 0</span></div>
 
   <div class="boards">
     <div class="bcard">
@@ -147,6 +148,10 @@ function render() {
   $('fleetBar').innerHTML = enemy.ships.map(s => `<span class="fchip${s.hits >= s.len ? ' sunk' : ''}">${shipSVG(s.def, true)}<span>${s.def.name} (${s.len})</span></span>`).join('');
   $('eLeft').textContent = 'Còn ' + enemy.ships.filter(s => s.hits < s.len).length + '/5 tàu';
   $('pLeft').textContent = 'Còn ' + player.ships.filter(s => s.hits < s.len).length + '/5 tàu';
+  let totalShots = 0, totalHits = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (enemy.shots[r][c] > 0) totalShots++; if (enemy.shots[r][c] === 2) totalHits++; }
+  if ($('bsStats')) $('bsStats').textContent = `Đã bắn: ${totalShots} · Trúng: ${totalHits}${totalShots ? ' (' + Math.round(totalHits / totalShots * 100) + '%)' : ''}`;
+  if ($('bsTurn')) $('bsTurn').textContent = over ? '🏁 Kết thúc ván' : lock ? '⚓ Anh Bot đang ngắm bắn…' : '🎯 Lượt của em — chọn ô để bắn';
 
   $('eShips').innerHTML = shipLayerHTML(enemy, false);
   $('pShips').innerHTML = shipLayerHTML(player, true);
