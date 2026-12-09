@@ -368,6 +368,13 @@ html,body{overscroll-behavior-x:none}
 @keyframes rap-8-sm{to{background-position:-512px 0}}
 @keyframes rap-6-sm{to{background-position:-384px 0}}
 @media(prefers-reduced-motion:reduce){.rap-sprite,.rap-body,.rap-shadow{animation:none !important}}
+
+@keyframes tease-shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px) rotate(-.6deg)}36%{transform:translateX(7px) rotate(.6deg)}54%{transform:translateX(-5px)}72%{transform:translateX(5px)}}
+.tease-shake{animation:tease-shake .42s ease-in-out}
+.tease-pop{position:fixed;z-index:9999;pointer-events:none;font-size:24px;animation:tease-fly 1.45s ease-out forwards}
+@keyframes tease-fly{0%{opacity:0;transform:translateY(12px) scale(.6)}20%{opacity:1;transform:translateY(-10px) scale(1.15)}100%{opacity:0;transform:translateY(-120px) rotate(18deg) scale(.9)}}
+.debt-tag{display:inline-block;margin:8px auto 2px;padding:6px 12px;border-radius:12px;background:rgba(240,195,122,.16);border:1px dashed rgba(240,195,122,.6);color:#ffe8c2;font-size:12.5px;line-height:1.4}
+.dodge-btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 </style>
 <link rel="preload" as="audio" href="audio/psycho-piano.m4a">
 </head>
@@ -1292,6 +1299,50 @@ function center(obj) {
   };
 }
 
+const TEASE_DEBT = { caro: 0, mem: 0 };
+function teaseFX(el) {
+  if (el) { el.classList.remove('tease-shake'); void el.offsetWidth; el.classList.add('tease-shake'); }
+  const icons = ['😜','🥺','💨','🤭','😏'];
+  for (let i = 0; i < 9; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'tease-pop';
+    sp.textContent = icons[i % icons.length];
+    sp.style.left = (15 + Math.random() * 70) + 'vw';
+    sp.style.top = (42 + Math.random() * 28) + 'vh';
+    sp.style.animationDelay = (i * 0.06) + 's';
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 1700);
+  }
+}
+function teaseMsg(n) {
+  if (n <= 1) return 'Hơi đen tí thôi công chúa ơi, làm lại ván nữa là ăn liền! 🤭';
+  if (n === 2) return 'Ủa thua nữa hả công chúa? Để anh pha trà sữa cổ vũ tinh thần nha 🧋😜';
+  return 'Thôi thương quá à… có cần anh bật chế độ nhường không nè 😏💕';
+}
+function makeDodgeBtn(btn, finalLabel, onRealClick) {
+  if (!btn) return;
+  let dodges = 0;
+  btn.classList.add('dodge-btn');
+  const lines = ['Ê bình tĩnh đã 😜', 'Chưa cho bấm đâu hihi 🤭'];
+  const shifts = [[-46, -12], [48, 10]];
+  function dodge() {
+    const [dx, dy] = shifts[dodges % shifts.length];
+    btn.style.transform = `translate(${dx}px, ${dy}px)`;
+    btn.textContent = lines[dodges] || lines[0];
+    dodges++;
+    window.SFX && SFX.pop();
+    if (dodges >= 2) {
+      setTimeout(() => { btn.style.transform = 'translate(0,0)'; btn.textContent = finalLabel; }, 520);
+    }
+  }
+  btn.addEventListener('mouseenter', () => { if (dodges < 2) dodge(); });
+  btn.addEventListener('click', e => {
+    if (dodges < 2) { e.preventDefault(); dodge(); return; }
+    btn.style.transform = 'translate(0,0)';
+    onRealClick();
+  });
+}
+
 /* ===== Day 11 Big Game: Caro 11x11 ===== */
 function caro11() {
   const N = 11; let B = Array.from({ length: N }, () => Array(N).fill(0)), over = false, last = null, losses = 0, hist = [], undoLeft = 1;
@@ -1427,7 +1478,20 @@ function caro11() {
     setTimeout(() => {
       const mv = aiPick(); if (mv) { B[mv[0]][mv[1]] = 2; last = mv; }
       const aw = checkWin(2);
-      if (aw) { over = true; draw(aw); SFX.bad(); losses++; window.rapunzelReact && rapunzelReact('sad'); window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Thua lượt', duration: `${hist.length} nước`, detail: `Lần thua thứ ${losses}` }); $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
+      if (aw) { over = true; draw(aw); SFX.bad(); losses++; TEASE_DEBT.caro++;
+        teaseFX($('sheetIn'));
+        window.rapunzelReact && rapunzelReact('sad', 'Huhu Anh Bot ăn gian đó công chúa ơi! 💧');
+        window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Thua lượt', duration: `${hist.length} nước`, detail: `Lần thua thứ ${losses}` });
+        $('cmsg').innerHTML = `${teaseMsg(losses)}<br><span class="debt-tag">📝 Ghi sổ: nợ anh ${TEASE_DEBT.caro} cái ôm — thắng ván sau để xóa nợ!</span>`;
+        if (losses >= 2) $('cskip').hidden = false;
+        const oldCre = $('cre');
+        if (oldCre) {
+          const fresh = oldCre.cloneNode(true);
+          fresh.textContent = 'Ván mới phục thù 🔥';
+          oldCre.replaceWith(fresh);
+          makeDodgeBtn(fresh, 'Ván mới phục thù 🔥', () => { B = Array.from({ length: N }, () => Array(N).fill(0)); over = false; last = null; hist = []; undoLeft = 1; $('cmsg').textContent = 'Lượt của em ♥'; draw(); });
+        }
+        return; }
       over = false; draw(); $('cmsg').textContent = `Lượt của em ♥ · Nước ${hist.length + 1}`;
     }, 260);
   };
@@ -1476,8 +1540,8 @@ function memory(id) {
           over = true;
           window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 9 (nhỏ)', game: 'Lật thẻ tìm cặp', result: 'Hoàn thành', duration: `${moves}/${MAX_MOVES} lượt` });
           setTimeout(() => {
-            setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + miniWin(id, 'Trí nhớ siêu đỉnh!', `Em tìm đủ ${totalPairs} cặp chỉ sau ${moves} lượt lật. Còn anh thì chỉ cần nhớ một thứ thôi: em.`) + `<div style="text-align:center;margin-top:10px"><button class="btn sm" id="mAgainBtn">🔀 Xáo bài chơi thêm ván mới</button></div>`);
-            if ($('mAgainBtn')) $('mAgainBtn').onclick = () => memory(id);
+            setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + miniWin(id, 'Trí nhớ siêu đỉnh!', `Em tìm đủ ${totalPairs} cặp chỉ sau ${moves} lượt lật.${TEASE_DEBT.mem ? ' 💕 Đã xóa sạch ' + TEASE_DEBT.mem + ' cái ôm trong sổ nợ thành công!' : ' Còn anh thì chỉ cần nhớ một thứ thôi: em.'}`) + `<div style="text-align:center;margin-top:10px"><button class="btn sm" id="mAgainBtn">🔀 Xáo bài chơi thêm ván mới</button></div>`);
+            TEASE_DEBT.mem = 0; if ($('mAgainBtn')) $('mAgainBtn').onclick = () => memory(id);
             say('Ngăn 9 nhỏ xong rồi! Ngăn 9 lớn vẫn đang chờ em đó.');
           }, 600);
         }
@@ -1486,11 +1550,12 @@ function memory(id) {
         setTimeout(() => {
           a.classList.remove('f'); b.classList.remove('f'); open = []; busy = false;
           if (moves >= MAX_MOVES && got < totalPairs) {
-            over = true; SFX.bad();
-            window.rapunzelReact && rapunzelReact('sad');
+            over = true; SFX.bad(); TEASE_DEBT.mem++;
+            teaseFX($('sheetIn'));
+            window.rapunzelReact && rapunzelReact('sad', 'Huhu thẻ chạy trốn công chúa rồi! 💧');
             window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 9 (nhỏ)', game: 'Lật thẻ tìm cặp', result: 'Hết lượt', duration: `${got}/${totalPairs} cặp` });
-            setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + `<div class="win"><h2>Hết ${MAX_MOVES} lượt rồi!</h2><p>Em đã tìm được <b>${got}/${totalPairs} cặp</b> — suýt nữa là thắng rồi đó. Xáo bộ bài mới thử lại nha! 💕</p><button class="btn" id="mRetryBtn" style="margin-top:12px">🔀 Xáo bài mới chơi lại</button></div>`);
-            if ($('mRetryBtn')) $('mRetryBtn').onclick = () => memory(id);
+            setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + `<div class="win"><h2>Hết ${MAX_MOVES} lượt mất rồi! 😜</h2><p>Em tìm được <b>${got}/${totalPairs} cặp</b>. ${teaseMsg(TEASE_DEBT.mem)}</p><div class="debt-tag">📝 Ghi sổ: nợ anh ${TEASE_DEBT.mem} cái ôm — thắng ván sau để xóa nợ!</div><div style="margin-top:14px"><button class="btn" id="mRetryBtn">🔀 Xáo bài phục thù 🔥</button></div></div>`);
+            makeDodgeBtn($('mRetryBtn'), '🔀 Xáo bài phục thù 🔥', () => memory(id));
           }
         }, 560);
       }
