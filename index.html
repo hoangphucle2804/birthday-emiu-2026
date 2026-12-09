@@ -319,38 +319,36 @@ html,body{overscroll-behavior-x:none}
 @keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
 @media(max-width:560px){.bot-txt{font-size:12.5px}.prog-pill{padding:5px 10px;gap:6px;font-size:11.5px}}
 
-/* ===== Rapunzel Pixel Companion (Top of 3D Gift Box) ===== */
+/* ===== Rapunzel Pixel Companion (Beside Gift Box on Table · 4 Smooth States) ===== */
 .rap-wrap{position:fixed;left:0;top:0;z-index:26;pointer-events:none;will-change:transform}
-.rap-stage{position:relative;width:96px;height:144px;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rap-shadow{position:absolute;bottom:2px;left:50%;width:58px;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(12,2,8,.56) 0%,rgba(12,2,8,.20) 55%,transparent 75%);transition:transform .2s,opacity .2s;pointer-events:none}
-.rap-body{position:relative;width:96px;height:144px;transform-origin:50% 100%}
-.rap-sprite{width:96px;height:144px;background:url('images/rapunzel-idle.png') 0 0 / 576px 144px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38));animation:rap-idle .75s steps(6) infinite}
-.rap-stage.flip .rap-sprite{transform:scaleX(-1)}
-.rap-stage.walk .rap-sprite{background-image:url('images/rapunzel-walk.png');background-size:768px 144px;animation:rap-walk .6667s steps(8) infinite}
-.rap-stage.jump .rap-sprite{background-image:url('images/rapunzel-jump.png');background-size:576px 144px;animation:rap-idle .6s steps(6) 1 forwards}
-.rap-stage.jump .rap-body{animation:rap-jump-lift .6s cubic-bezier(.28,.84,.42,1)}
-.rap-stage.jump .rap-shadow{animation:rap-sh-jump .6s cubic-bezier(.28,.84,.42,1)}
-.rap-stage.happy .rap-sprite{background-image:url('images/rapunzel-happy.png');background-size:576px 144px;animation:rap-idle .6s steps(6) infinite}
-.rap-stage.happy .rap-shadow{animation:rap-sh-happy .6s ease-in-out infinite}
-.rap-stage.sad .rap-sprite{background-image:url('images/rapunzel-sad.png');background-size:576px 144px;animation:rap-idle .95s steps(6) infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38)) saturate(.88)}
+.rap-stage{position:relative;width:104px;height:156px;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rap-shadow{position:absolute;bottom:2px;left:50%;width:62px;height:13px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(12,2,8,.62) 0%,rgba(12,2,8,.24) 55%,transparent 75%);transition:transform .2s,opacity .2s;pointer-events:none}
+.rap-body{position:relative;width:104px;height:156px;transform-origin:50% 100%}
+.rap-sprite{width:104px;height:156px;background:url('images/rapunzel-idle.png') 0 0 / 832px 156px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 100%;filter:drop-shadow(0 5px 10px rgba(0,0,0,.42));animation:rap-8 .96s steps(8) infinite}
+.rap-stage.jump .rap-sprite{background-image:url('images/rapunzel-jump.png');background-size:832px 156px;animation:rap-8 .66s steps(8) 1 forwards}
+.rap-stage.jump .rap-body{animation:rap-jump-lift .66s cubic-bezier(.28,.84,.42,1)}
+.rap-stage.jump .rap-shadow{animation:rap-sh-jump .66s cubic-bezier(.28,.84,.42,1)}
+.rap-stage.happy .rap-sprite{background-image:url('images/rapunzel-happy.png');background-size:832px 156px;animation:rap-8 .72s steps(8) infinite}
+.rap-stage.happy .rap-shadow{animation:rap-sh-happy .36s ease-in-out infinite}
+.rap-stage.sad .rap-sprite{background-image:url('images/rapunzel-sad.png');background-size:624px 156px;animation:rap-6 1.05s steps(6) infinite;filter:drop-shadow(0 5px 10px rgba(0,0,0,.42)) saturate(.88)}
 .rap-emo{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:17px;pointer-events:none;white-space:nowrap;opacity:0}
 .rap-emo.pop{animation:rap-emo-float 1.35s ease-out forwards}
-.rap-bub{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.9);min-width:120px;max-width:210px;padding:6px 11px;border-radius:14px;background:rgba(42,11,28,.93);border:1px solid rgba(240,195,122,.55);color:#fff4f8;font:600 12px/1.35 Quicksand,sans-serif;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
-.rap-bub.on{opacity:1;transform:translateX(-50%) scale(1)}
-.rap-bub::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(42,11,28,.93)}
-@keyframes rap-idle{to{background-position:-576px 0}}
-@keyframes rap-walk{to{background-position:-768px 0}}
+.rap-bub{position:absolute;right:0;bottom:calc(100% + 6px);transform:scale(.9);transform-origin:85% 100%;min-width:130px;max-width:210px;padding:6px 11px;border-radius:14px;background:rgba(42,11,28,.93);border:1px solid rgba(240,195,122,.55);color:#fff4f8;font:600 12px/1.35 Quicksand,sans-serif;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.rap-bub.on{opacity:1;transform:scale(1)}
+.rap-bub::after{content:'';position:absolute;right:38px;top:100%;border:6px solid transparent;border-top-color:rgba(42,11,28,.93)}
+@keyframes rap-8{to{background-position:-832px 0}}
+@keyframes rap-6{to{background-position:-624px 0}}
 @keyframes rap-jump-lift{
   0%,100%{transform:translateY(0)}
-  45%{transform:translateY(-20px)}
+  44%{transform:translateY(-18px)}
 }
 @keyframes rap-sh-jump{
   0%,100%{transform:translateX(-50%) scale(1);opacity:.85}
-  45%{transform:translateX(-50%) scale(.66);opacity:.38}
+  44%{transform:translateX(-50%) scale(.64);opacity:.38}
 }
 @keyframes rap-sh-happy{
   0%,100%{transform:translateX(-50%) scale(1);opacity:.85}
-  50%{transform:translateX(-50%) scale(.84);opacity:.58}
+  50%{transform:translateX(-50%) scale(.82);opacity:.55}
 }
 @keyframes rap-emo-float{
   0%{opacity:0;transform:translate(-50%,8px) scale(.6)}
@@ -358,16 +356,16 @@ html,body{overscroll-behavior-x:none}
   100%{opacity:0;transform:translate(-50%,-40px) scale(.95)}
 }
 @media(max-width:640px){
-  .rap-stage,.rap-body,.rap-sprite{width:76px;height:114px}
-  .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .75s steps(6) infinite}
-  .rap-stage.walk .rap-sprite{background-size:608px 114px;animation:rap-walk-sm .6667s steps(8) infinite}
-  .rap-stage.jump .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .6s steps(6) 1 forwards}
-  .rap-stage.happy .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .6s steps(6) infinite}
-  .rap-stage.sad .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .95s steps(6) infinite}
-  .rap-shadow{width:46px;height:10px}
+  .rap-stage,.rap-body,.rap-sprite{width:80px;height:120px}
+  .rap-sprite{background-size:640px 120px;animation:rap-8-sm .96s steps(8) infinite}
+  .rap-stage.jump .rap-sprite{background-size:640px 120px;animation:rap-8-sm .66s steps(8) 1 forwards}
+  .rap-stage.happy .rap-sprite{background-size:640px 120px;animation:rap-8-sm .72s steps(8) infinite}
+  .rap-stage.sad .rap-sprite{background-size:480px 120px;animation:rap-6-sm 1.05s steps(6) infinite}
+  .rap-shadow{width:48px;height:10px}
+  .rap-bub::after{right:26px}
 }
-@keyframes rap-idle-sm{to{background-position:-456px 0}}
-@keyframes rap-walk-sm{to{background-position:-608px 0}}
+@keyframes rap-8-sm{to{background-position:-640px 0}}
+@keyframes rap-6-sm{to{background-position:-480px 0}}
 @media(prefers-reduced-motion:reduce){.rap-sprite,.rap-body,.rap-shadow{animation:none !important}}
 </style>
 <link rel="preload" as="audio" href="audio/psycho-piano.m4a">
@@ -1066,7 +1064,7 @@ function tryOpenBox(fromRibbon = false) {
   cam.targetTheta = 0; cam.targetPhi = 0.14;
   SFX.swish(); burst(25); renderGrid(); greet(); tickCountdown();
   window.EMIU_LOG && EMIU_LOG({ event: 'Mở hộp quà', drawer: 'Trang chủ', game: 'Hộp quà Công chúa', result: 'Đã kéo nơ' });
-  window.rapunzelReact && rapunzelReact('happy', 'Hộp quà mở rồi kìa em ơi!! 🎀✨');
+  window.rapunzelReact && rapunzelReact('happy', 'Hộp quà mở rồi kìa công chúa ơi!! 🎀✨');
 }
 
 $('btnOpen').addEventListener('click', () => { if (S.ribbon) tryOpenBox(); });
@@ -1202,7 +1200,7 @@ function openDrawer(obj, x, y) {
   if (!isOpen(d.day)) {
     SFX.bad(); shakeT = 16;
     say(`Ngăn ${d.day} chưa tới ngày mở đâu em. Còn ${until(d.day)} nữa 🤫`);
-    window.rapunzelReact && rapunzelReact('sad', `Ngăn ${d.day} chưa mở đâu em ơi 🤫`);
+    window.rapunzelReact && rapunzelReact('sad', `Ngăn ${d.day} chưa mở đâu công chúa ơi 🤫`);
     return;
   }
   if (d.id === 'c') return center(obj);
@@ -1910,15 +1908,12 @@ const clock = new THREE.Clock();
   for (const o of drawerObjs) o.group.position.z += (o.targetZ - o.group.position.z) * 0.14;
   renderer.render(scene, camera);
   {
-    const vL = new THREE.Vector3(-BW * 0.42, BH / 2 + WALL * 0.72, 0.22);
-    const vR = new THREE.Vector3(BW * 0.42, BH / 2 + WALL * 0.72, 0.22);
-    boxGroup.localToWorld(vL); vL.project(camera);
-    boxGroup.localToWorld(vR); vR.project(camera);
-    const x1 = (vL.x * 0.5 + 0.5) * innerWidth;
-    const x2 = (vR.x * 0.5 + 0.5) * innerWidth;
-    const y1 = (-vL.y * 0.5 + 0.5) * innerHeight;
-    const y2 = (-vR.y * 0.5 + 0.5) * innerHeight;
-    window.__rapBoxTop = { leftX: Math.min(x1, x2), rightX: Math.max(x1, x2), y: (y1 + y2) * 0.5 };
+    const vSide = new THREE.Vector3(BW * 0.5 + 0.92, -2.34, 0.35);
+    boxGroup.localToWorld(vSide); vSide.project(camera);
+    window.__rapBoxSide = {
+      x: (vSide.x * 0.5 + 0.5) * innerWidth,
+      y: (-vSide.y * 0.5 + 0.5) * innerHeight
+    };
   }
   requestAnimationFrame(animate);
 })();
@@ -2059,32 +2054,31 @@ window.EMIU_LOG = (() => {
   const bub = document.getElementById('rapBub');
   const emo = document.getElementById('rapEmo');
   if (!wrap || !stage) return;
-  ['idle','walk','jump','happy','sad'].forEach(k=>{const im=new Image();im.src=`images/rapunzel-${k}.png`;});
+  ['idle','jump','happy','sad'].forEach(k=>{const im=new Image();im.src=`images/rapunzel-${k}.png`;});
 
   const TAP_LINES = [
     'Hì hì, công chúa chạm em đó hả? 💛',
-    'Chúc em sinh nhật thật vui nha ✨',
-    'Mở thử ngăn hôm nay đi em 🎀',
-    'Tóc dài bay bay trên nóc hộp nè~ 💫',
-    'Em giỏi quá trời luôn á 💕'
+    'Chúc công chúa sinh nhật thật vui nha ✨',
+    'Mở thử ngăn hôm nay đi công chúa 🎀',
+    'Em đứng kế bên cổ vũ công chúa nè~ 💫',
+    'Công chúa giỏi quá trời luôn á 💕'
   ];
   const HAPPY_LINES = [
-    'Giỏi quá đi mất!! 🎉💛',
+    'Công chúa giỏi quá đi mất!! 🎉💛',
     'Hoan hô công chúa!! ✨💕',
-    'Đỉnh nóc kịch trần luôn á 👑'
+    'Công chúa đỉnh nóc kịch trần luôn á 👑'
   ];
   const SAD_LINES = [
-    'Huhu chưa được rồi, thử lại nha 💧',
-    'Tiếc quá à… cố lên em ơi 🥺',
-    'Chưa tới ngày mở đâu nè 🤫'
+    'Huhu chưa được rồi, công chúa thử lại nha 💧',
+    'Tiếc quá à… cố lên công chúa ơi 🥺',
+    'Chưa tới ngày mở đâu công chúa ơi 🤫'
   ];
 
-  // Normalized position u in [0.08 .. 0.92] along the top roof of the 3D gift box
-  let u = 0.5, targetU = 0.5, dir = 1, state = 'idle';
-  let stateUntil = performance.now() + 2400;
-  let emoLockUntil = 0, bubTimer = 0, lastT = performance.now();
+  let state = 'idle';
+  let emoLockUntil = 0, nextIdleHop = performance.now() + 9000;
+  let bubTimer = 0;
 
-  function spriteSize() { return innerWidth <= 640 ? [76, 114] : [96, 144]; }
+  function spriteSize() { return innerWidth <= 640 ? [80, 120] : [104, 156]; }
   function showBub(text, ms = 2600) {
     if (!bub) return;
     bub.textContent = text;
@@ -2102,27 +2096,27 @@ window.EMIU_LOG = (() => {
 
   function react(mood, customMsg) {
     const now = performance.now();
-    stage.classList.remove('walk', 'jump', 'happy', 'sad');
+    stage.classList.remove('jump', 'happy', 'sad');
     void stage.offsetWidth;
     if (mood === 'jump') {
       state = 'jump';
-      emoLockUntil = now + 660;
-      stateUntil = now + 2200;
+      emoLockUntil = now + 680;
+      nextIdleHop = now + 9000 + Math.random() * 5000;
       stage.classList.add('jump');
       spawnEmo('✨');
       if (customMsg !== false) showBub(customMsg || TAP_LINES[Math.floor(Math.random() * TAP_LINES.length)]);
       window.SFX && SFX.pop();
     } else if (mood === 'happy') {
       state = 'happy';
-      emoLockUntil = now + 2000;
-      stateUntil = now + 3200;
+      emoLockUntil = now + 2100;
+      nextIdleHop = now + 10000 + Math.random() * 5000;
       stage.classList.add('happy');
       spawnEmo('💛✨♥');
       showBub(customMsg || HAPPY_LINES[Math.floor(Math.random() * HAPPY_LINES.length)], 3200);
     } else if (mood === 'sad') {
       state = 'sad';
-      emoLockUntil = now + 2000;
-      stateUntil = now + 3000;
+      emoLockUntil = now + 2100;
+      nextIdleHop = now + 10000 + Math.random() * 5000;
       stage.classList.add('sad');
       spawnEmo('💧');
       showBub(customMsg || SAD_LINES[Math.floor(Math.random() * SAD_LINES.length)], 2800);
@@ -2134,63 +2128,36 @@ window.EMIU_LOG = (() => {
   stage.addEventListener('click', e => {
     e.stopPropagation();
     tapCount++;
-    if (tapCount % 5 === 0) react('happy', 'Yêu em nhiều lắm luôn á! 💛✨');
+    if (tapCount % 5 === 0) react('happy', 'Em yêu công chúa nhiều lắm luôn á! 💛✨');
     else react('jump');
   });
   stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stage.click(); } });
 
-  function pickNextWalk(now) {
-    let nu = 0.1 + Math.random() * 0.8;
-    if (Math.abs(nu - u) < 0.28) nu = u < 0.5 ? 0.72 + Math.random() * 0.18 : 0.1 + Math.random() * 0.18;
-    targetU = Math.max(0.08, Math.min(0.92, nu));
-    dir = targetU >= u ? 1 : -1;
-    stage.classList.toggle('flip', dir < 0);
-    stage.classList.remove('jump', 'happy', 'sad');
-    stage.classList.add('walk');
-    state = 'walk';
-    stateUntil = now + 8000;
-  }
-
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastT) / 1000);
-    lastT = now;
     const sheetOpen = document.getElementById('sheet') && !document.getElementById('sheet').hidden;
     wrap.style.opacity = sheetOpen ? '0.2' : '1';
     wrap.style.transition = 'opacity .25s';
 
     if (now >= emoLockUntil) {
-      if (state === 'jump' || state === 'happy' || state === 'sad') {
+      if (state !== 'idle') {
         stage.classList.remove('jump', 'happy', 'sad');
         state = 'idle';
-      }
-      if (state === 'walk' && !sheetOpen) {
-        const speedU = 0.22; // traverses ~22% of box roof per second
-        const du = targetU - u;
-        if (Math.abs(du) <= speedU * dt + 0.008) {
-          u = targetU;
-          state = 'idle';
-          stage.classList.remove('walk');
-          stateUntil = now + 2400 + Math.random() * 2600;
-        } else {
-          u += Math.sign(du) * speedU * dt;
-        }
-      } else if (state === 'idle' && !sheetOpen && now >= stateUntil) {
-        if (Math.random() < 0.16) react('jump', false);
-        else pickNextWalk(now);
+      } else if (!sheetOpen && now >= nextIdleHop) {
+        react('jump', false);
       }
     }
 
     const [sw, sh] = spriteSize();
-    const roof = window.__rapBoxTop;
+    const side = window.__rapBoxSide;
     let px, py;
-    if (roof && isFinite(roof.leftX) && isFinite(roof.rightX) && isFinite(roof.y)) {
-      const span = Math.max(20, roof.rightX - roof.leftX);
-      px = roof.leftX + u * span - sw * 0.5;
-      // Plant shoes cleanly on top of the 3D box roof (+6px accounts for 5px bottom transparent margin in sprite)
-      py = Math.max(44, roof.y - sh + 6);
+    if (side && isFinite(side.x) && isFinite(side.y)) {
+      px = Math.max(8, Math.min(innerWidth - sw - 8, side.x - sw * 0.5));
+      // Rest shoes flush on the crimson silk table beside the box, safely above bottom HUD
+      const maxPy = innerHeight - sh - (innerWidth <= 640 ? 74 : 68);
+      py = Math.max(80, Math.min(maxPy, side.y - sh + 8));
     } else {
-      px = innerWidth * 0.5 - sw * 0.5;
-      py = Math.max(60, innerHeight * 0.28 - sh);
+      px = innerWidth - sw - 16;
+      py = innerHeight - sh - 76;
     }
     wrap.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
     requestAnimationFrame(loop);
