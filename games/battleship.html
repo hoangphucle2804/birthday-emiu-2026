@@ -255,7 +255,21 @@ function aiTurn() {
   if (sid >= 0) {
     player.shots[r][c] = 2; player.ships[sid].hits++;
     const sh = player.ships[sid];
-    $('say').textContent = sh.hits >= sh.len ? `BÙM! Anh Bot đánh chìm ${sh.def.name} của em rồi 😏` : 'Trúng rồi! Anh Bot đang lần theo dấu tàu của em…';
+    // Heavy cannon: Bot hits deal x2 damage (splashes to 1 adjacent undamaged cell of the same ship!)
+    let splashed = false;
+    if (sh.hits < sh.len) {
+      const adj = sh.cells.filter(([sr, sc]) => player.shots[sr][sc] === 0 && (Math.abs(sr - r) + Math.abs(sc - c) === 1));
+      const fallback = adj.length ? adj : sh.cells.filter(([sr, sc]) => player.shots[sr][sc] === 0);
+      if (fallback.length) {
+        const [sr, sc] = fallback[Math.floor(Math.random() * fallback.length)];
+        player.shots[sr][sc] = 2;
+        sh.hits++;
+        splashed = true;
+      }
+    }
+    $('say').textContent = sh.hits >= sh.len
+      ? `💥 BÙM! Phát trọng pháo của Anh Bot đánh chìm ${sh.def.name} của em rồi 😏`
+      : (splashed ? '💥 TRỌNG PHÁO! Anh Bot bắn trúng gây mất 2 ô máu tàu của em!' : 'Trúng rồi! Anh Bot đang lần theo dấu tàu của em…');
     window.SFX && SFX.bad();
     if (player.ships.every(s => s.hits >= s.len)) {
       over = true; render();
