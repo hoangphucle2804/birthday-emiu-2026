@@ -171,15 +171,89 @@ function render() {
   }).join('');
 }
 
+function pickSmartShot() {
+  // Collect all unsunk hit cells (fair: only uses cells AI already hit & knows aren't sunk yet)
+  const sunkSet = new Set();
+  player.ships.forEach(s => { if (s.hits >= s.len) s.cells.forEach(([r, c]) => sunkSet.add(r + ',' + c)); });
+  const activeHits = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (player.shots[r][c] === 2 && !sunkSet.has(r + ',' + c)) activeHits.push([r, c]);
+  }
+  const aliveLens = player.ships.filter(s => s.hits < s.len).map(s => s.len);
+
+  // Build probability density map from remaining ship lengths
+  const heat = Array.from({ length: N }, () => Array(N).fill(0));
+  for (const len of aliveLens) {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      // Horizontal placement
+      if (c + len <= N) {
+        let ok = true, hitOverlap = 0;
+        for (let k = 0; k < len; k++) {
+          const st = player.shots[r][c + k];
+          if (st === 1 || sunkSet.has(r + ',' + (c + k))) { ok = false; break; }
+          if (st === 2) hitOverlap++;
+        }
+        if (ok) {
+          const w = activeHits.length ? (hitOverlap > 0 ? 12 + hitOverlap * 28 : 0.2) : 1;
+          for (let k = 0; k < len; k++) if (player.shots[r][c + k] === 0) heat[r][c + k] += w;
+        }
+      }
+      // Vertical placement
+      if (r + len <= N) {
+        let ok = true, hitOverlap = 0;
+        for (let k = 0; k < len; k++) {
+          const st = player.shots[r + k][c];
+          if (st === 1 || sunkSet.has((r + k) + ',' + c)) { ok = false; break; }
+          if (st === 2) hitOverlap++;
+        }
+        if (ok) {
+          const w = activeHits.length ? (hitOverlap > 0 ? 12 + hitOverlap * 28 : 0.2) : 1;
+          for (let k = 0; k < len; k++) if (player.shots[r + k][c] === 0) heat[r + k][c] += w;
+        }
+      }
+    }
+  }
+
+  // Extra boost for cells directly extending an aligned pair of active hits
+  if (activeHits.length >= 2) {
+    for (let i = 0; i < activeHits.length; i++) for (let j = i + 1; j < activeHits.length; j++) {
+      const [r1, c1] = activeHits[i], [r2, c2] = activeHits[j];
+      if (r1 === r2 && Math.abs(c1 - c2) === 1) {
+        const minC = Math.min(c1, c2) - 1, maxC = Math.max(c1, c2) + 1;
+        if (minC >= 0 && player.shots[r1][minC] === 0) heat[r1][minC] += 180;
+        if (maxC < N && player.shots[r1][maxC] === 0) heat[r1][maxC] += 180;
+      }
+      if (c1 === c2 && Math.abs(r1 - r2) === 1) {
+        const minR = Math.min(r1, r2) - 1, maxR = Math.max(r1, r2) + 1;
+        if (minR >= 0 && player.shots[minR][c1] === 0) heat[minR][c1] += 180;
+        if (maxR < N && player.shots[maxR][c1] === 0) heat[maxR][c1] += 180;
+      }
+    }
+  } else if (activeHits.length === 1) {
+    const [hr, hc] = activeHits[0];
+    [[hr-1,hc],[hr+1,hc],[hr,hc-1],[hr,hc+1]].forEach(([nr, nc]) => {
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N && player.shots[nr][nc] === 0) heat[nr][nc] += 60;
+    });
+  }
+
+  // Pick highest-probability cell (with parity tie-break during hunt mode)
+  let bestScore = -1, bestCells = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (player.shots[r][c] !== 0) continue;
+    const score = heat[r][c] + (!activeHits.length && (r + c) % 2 === 0 ? 0.35 : 0);
+    if (score > bestScore + 0.01) { bestScore = score; bestCells = [[r, c]]; }
+    else if (Math.abs(score - bestScore) <= 0.01) bestCells.push([r, c]);
+  }
+  return bestCells[Math.floor(Math.random() * bestCells.length)];
+}
+
 function aiTurn() {
   if (over) return;
-  let tg = null;
-  while (aiQ.length) { const [r, c] = aiQ.shift(); if (r>=0&&r<N&&c>=0&&c<N&&player.shots[r][c]===0) { tg = [r, c]; break; } }
-  if (!tg) { const cs = []; for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (player.shots[r][c]===0&&(r+c)%2===0) cs.push([r,c]); if (!cs.length) for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (player.shots[r][c]===0) cs.push([r,c]); tg = cs[Math.floor(Math.random()*cs.length)]; }
+  const tg = pickSmartShot();
+  if (!tg) return;
   const [r, c] = tg, sid = player.board[r][c];
   if (sid >= 0) {
     player.shots[r][c] = 2; player.ships[sid].hits++;
-    [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].sort(()=>Math.random()-.5).forEach(x => aiQ.push(x));
     const sh = player.ships[sid];
     $('say').textContent = sh.hits >= sh.len ? `BÙM! Anh Bot đánh chìm ${sh.def.name} của em rồi 😏` : 'Trúng rồi! Anh Bot đang lần theo dấu tàu của em…';
     window.SFX && SFX.bad();
