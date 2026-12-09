@@ -2238,6 +2238,20 @@ window.EMIU_LOG = (() => {
   if (!wrap || !stage) return;
   ['idle','jump','happy','sad'].forEach(k=>{const im=new Image();im.src=`images/rapunzel-${k}.png?v=2`;});
 
+  const DAILY_LINES = {
+    9:  'Ngày đầu tiên mở hộp quà rồi công chúa ơi! Vào chơi Sudoku & Lật thẻ thôi nào 🎀',
+    10: 'Ngày 10 rồi nè công chúa! Hôm nay có Từ bí mật & Phá Két Đá Quý siêu cuốn 💎',
+    11: 'Ngày 11 toàn game gay cấn: Phòng tập bắn, Bắn chữ với Cờ Caro của Anh Bot đó công chúa 🎯',
+    12: 'Hôm nay có Ghép ảnh và vụ án Hồ sơ 03 siêu cuốn — điều tra viên công chúa sẵn sàng chưa? 🔍',
+    13: 'Ngày 13 đông vui lắm: Friends, Bắn Tàu trọng pháo với Tiến Lên 3 Bot — cố lên công chúa! ⚓🃏',
+    14: 'Còn đúng 1 ngày nữa là sinh nhật rồi! Hôm nay giải Tám quân hậu & Ô chữ mở ổ khóa cuối nha ♛',
+    15: '🎂 CHÚC MỪNG SINH NHẬT CÔNG CHÚA!! Mở ngay Ngăn 15 & Rương quà Sinh nhật thôi nào 🎉💛✨'
+  };
+  function todayLine() {
+    const n = new Date();
+    const d = (n.getFullYear() === 2026 && n.getMonth() === 11) ? n.getDate() : 9;
+    return DAILY_LINES[d] || DAILY_LINES[9];
+  }
   const TAP_LINES = [
     'Hì hì, công chúa chạm em đó hả? 💛',
     'Chúc công chúa sinh nhật thật vui nha ✨',
@@ -2286,7 +2300,7 @@ window.EMIU_LOG = (() => {
       nextIdleHop = now + 9000 + Math.random() * 5000;
       stage.classList.add('jump');
       spawnEmo('✨');
-      if (customMsg !== false) showBub(customMsg || TAP_LINES[Math.floor(Math.random() * TAP_LINES.length)]);
+      if (customMsg !== false) showBub(customMsg || (Math.random() < 0.42 ? todayLine() : TAP_LINES[Math.floor(Math.random() * TAP_LINES.length)]));
       window.SFX && SFX.pop();
     } else if (mood === 'happy') {
       state = 'happy';
@@ -2332,6 +2346,7 @@ window.EMIU_LOG = (() => {
 
     requestAnimationFrame(loop);
   }
+  setTimeout(() => { if (!document.getElementById('sheet') || document.getElementById('sheet').hidden) showBub(todayLine(), 4200); }, 1300);
   requestAnimationFrame(loop);
 })();
 </script>
