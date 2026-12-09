@@ -208,6 +208,7 @@ html,body{overscroll-behavior-x:none}
 .status.ok{background:rgba(240,195,122,.18);color:var(--gold)}
 .status.no{background:rgba(255,255,255,.08);color:var(--muted)}
 .note{background:linear-gradient(180deg,#fff8f0,#f6e7d8);color:#3a1028;border-radius:14px;padding:22px 20px;font-size:16px;line-height:1.75;white-space:pre-wrap;box-shadow:inset 0 0 0 1px rgba(179,58,98,.2)}
+.note-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}.note-card{background:linear-gradient(180deg,#fff8f0,#f6e7d8);color:#3a1028;border-radius:14px;padding:16px 18px;box-shadow:inset 0 0 0 1px rgba(179,58,98,.22)}.note-card .nk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a03459;margin-bottom:4px}.note-card h4{margin:0 0 6px;font:700 22px 'Dancing Script',cursive;color:#5a1229}.note-card p{margin:0;font-size:15px;line-height:1.65;white-space:pre-wrap}.replay-bar{display:flex;justify-content:center;margin:0 0 10px}.btn.note-btn{background:linear-gradient(135deg,rgba(255,143,177,.22),rgba(240,195,122,.18));border-color:rgba(240,195,122,.55);color:var(--gold)}
 
 /* Memory */
 .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;perspective:900px}
@@ -339,6 +340,7 @@ html,body{overscroll-behavior-x:none}
   </div>
   <div class="controls">
     <button class="btn hud main" id="btnOpen" hidden>Khép cánh hộp</button>
+    <button class="btn hud" id="btnNotes" hidden>💌 Lời nhắn</button>
     <button class="btn hud" id="btnSpin">Xoay 180°</button>
   </div>
   <div class="testbar" id="testbar" hidden>
@@ -379,6 +381,19 @@ const LOVE_NOTE = `Ngăn này không có trò chơi nào cả.
 Anh chỉ muốn nói: cảm ơn em vì đã kiên nhẫn mở từng ngăn, từng ngày một. Nếu hôm nào em mệt, cứ mở ngăn này ra đọc lại nhé.
 
 Anh luôn ở đây.`;
+const DEFAULT_NOTES = {
+  love: { k: 'Ngăn trái tim · Ngày 9', title: 'Một lời nhắn nhỏ', text: LOVE_NOTE },
+  b9:   { k: 'Ngăn 9 · Khay ngọc Sudoku', title: 'Ổ khóa đầu tiên đã bật mở', text: 'Em đã lấp đầy khay ngọc Sudoku rồi! Trái tim vàng trong khay là anh gửi em đó.' },
+  m9:   { k: 'Ngăn 9 · Lật thẻ tìm cặp', title: 'Trí nhớ siêu đỉnh!', text: 'Em tìm đủ 8 cặp thẻ toàn những thứ em thích. Còn anh thì chỉ cần nhớ một thứ thôi: em.' },
+  m10:  { k: 'Ngăn 10 · Wordle & Phá Két', title: 'YÊU EM ♥', text: 'Em vừa đoán ra từ bí mật vừa phá két đá quý thành công! Ngăn 10 xong sạch sẽ luôn.' },
+  m11:  { k: 'Ngăn 11 · Ngắm bắn & Bắn chữ', title: 'Hoàn thành cả 2 trò!', text: 'Tay bắn tỉa và tay gõ phím đỉnh cao. Công chúa của anh giỏi quá trời!' },
+  b11:  { k: 'Ngăn 11 · Cờ Caro', title: 'Ổ khóa thứ hai đã mở ♥', text: 'Đủ 5 trái tim liên tiếp, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.' },
+  m12:  { k: 'Ngăn 12 · Ghép ảnh', title: 'Mảnh ghép hoàn hảo', text: 'Có những thứ chỉ cần đặt cạnh nhau là thành một bức tranh — giống như anh với em vậy.' },
+  b12:  { k: 'Ngăn 12 · Hồ sơ 03', title: 'Chiếc chìa trái tim thứ ba', text: 'Vụ án đã khép lại. Chiếc chìa này anh giao cho em — nó mở được nhiều thứ hơn một chiếc hộp nhạc. Cảm ơn em, điều tra viên giỏi nhất của anh.' },
+  m13:  { k: 'Ngăn 13 · Friends, Bắn Tàu & Tiến Lên', title: 'Đô đốc & Công chúa về Nhất! 👑', text: 'Fan cứng Friends, đánh chìm hạm đội Anh Bot và về Nhất Tiến Lên luôn — ngăn 13 hoàn hảo!' },
+  m14:  { k: 'Ngăn 14 · Tám quân hậu', title: 'Nữ hoàng logic ♛', text: 'Tám quân hậu, không quân nào đụng quân nào. Em giỏi thật đó.' },
+  b14:  { k: 'Ngăn 14 · Ô chữ của Công chúa', title: 'Ổ khóa cuối cùng đã bật mở', text: 'Bốn ổ khóa đã mở hết. Ngăn 15 sẽ chờ em vào đúng ngày sinh nhật 💕' }
+};
 const DRAWERS = [
   { id: 'b9', day: 9 },   { id: 'm9', day: 9 },   { id: 'm10', day: 10 },
   { id: 'm11', day: 11 }, { id: 'b11', day: 11 }, { id: 'love', day: 9 },
@@ -390,8 +405,8 @@ const DRAWERS = [
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'emiu-advent3';
-let S = { ribbon: false, minis: {} };
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(S, s); } catch (e) {}
+let S = { ribbon: false, minis: {}, notes: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(S, s); if (!S.notes) S.notes = {}; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const readLS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const openAt = d => new Date(YEAR, MONTH, d, 0, 0, 0);
@@ -756,6 +771,11 @@ function renderGrid() {
   });
   const doneCount = DRAWERS.filter(d => isDone(d.id)).length;
   if ($('progPill')) $('progPill').hidden = !S.ribbon;
+  if ($('btnNotes')) {
+    const unlockedCount = Object.keys(DEFAULT_NOTES).filter(k => isDone(k)).length;
+    $('btnNotes').hidden = !(S.ribbon && unlockedCount > 0);
+    $('btnNotes').textContent = `💌 Lời nhắn (${unlockedCount})`;
+  }
   $('progCount').textContent = `${doneCount}/12 ngăn`;
   $('locksWrap').innerHTML = Object.entries(BIG).map(([k]) => {
     const ok = bigDone(k);
@@ -1048,26 +1068,61 @@ $('avatarBtn').addEventListener('click', () => {
 let onClose = null;
 function sheet(html, close) {
   onClose = close || null;
+  sheetLockBackdrop = false;
+  sheetGuardUntil = 0;
   $('sheetIn').innerHTML = html;
   const s = $('sheet'); s.hidden = false;
   requestAnimationFrame(() => s.classList.add('on'));
-  $('sheetIn').querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet);
+  $('sheetIn').querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (Date.now() < sheetGuardUntil) return; closeSheet(); });
 }
-function setIn(h) { $('sheetIn').innerHTML = h; $('sheetIn').querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet); }
+let sheetLockBackdrop = false, sheetGuardUntil = 0;
+function setIn(h, opts = {}) {
+  if (opts.lockBackdrop !== undefined) sheetLockBackdrop = !!opts.lockBackdrop;
+  if (opts.guardMs !== undefined) sheetGuardUntil = opts.guardMs ? Date.now() + opts.guardMs : 0;
+  $('sheetIn').innerHTML = h;
+  $('sheetIn').querySelectorAll('[data-close]').forEach(b => b.onclick = () => { if (Date.now() < sheetGuardUntil) return; closeSheet(); });
+}
 function closeSheet() {
   const s = $('sheet'); s.classList.remove('on');
+  sheetLockBackdrop = false; sheetGuardUntil = 0;
   setTimeout(() => { s.hidden = true; $('sheetIn').innerHTML = ''; }, 300);
   drawerObjs.forEach(o => { o.targetZ = o.baseZ; });
   if (onClose) onClose(); onClose = null;
   renderGrid();
 }
-$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet' && !sheetLockBackdrop && Date.now() >= sheetGuardUntil) closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden && !sheetLockBackdrop && Date.now() >= sheetGuardUntil) closeSheet(); });
 const head = (k, t) => `<div class="sh"><div><div class="k">${k}</div><h2>${t}</h2></div><button class="x" data-close aria-label="Đóng">×</button></div>`;
+function getNoteFor(id) {
+  const saved = S.notes && S.notes[id];
+  const def = DEFAULT_NOTES[id];
+  if (saved) return { k: (def && def.k) || id, title: saved.title || (def && def.title) || 'Lời nhắn của anh', text: saved.text || (def && def.text) || '' };
+  return def || null;
+}
+function openSingleNote(id, onBack) {
+  const n = getNoteFor(id); if (!n) return;
+  const backBtn = onBack ? `<button class="btn" id="noteBack">Quay lại</button>` : '';
+  setIn(`${head(n.k, n.title)}<div class="note">${esc(n.text)}</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">${backBtn}<button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true });
+  if (onBack && $('noteBack')) $('noteBack').onclick = onBack;
+}
+function openNotesBook() {
+  const unlocked = Object.keys(DEFAULT_NOTES).filter(k => isDone(k)).map(k => getNoteFor(k)).filter(Boolean);
+  const body = unlocked.length
+    ? `<div class="note-list">${unlocked.map(n => `<div class="note-card"><div class="nk">${esc(n.k)}</div><h4>${esc(n.title)}</h4><p>${esc(n.text)}</p></div>`).join('')}</div>`
+    : `<p class="lead">Em mở các ngăn và hoàn thành trò chơi để sưu tập lời nhắn của anh nha 💌</p>`;
+  sheet(`${head('Sổ lời nhắn của anh', 'Những lời nhắn em đã mở')} ${body}<div style="text-align:center;margin-top:16px"><button class="btn main" data-close>Đóng lại</button></div>`);
+  sheetLockBackdrop = true;
+}
+if ($('btnNotes')) $('btnNotes').onclick = openNotesBook;
 function miniWin(id, title, text) {
-  S.minis[id] = true; save(); burst(120); SFX.win();
+  S.minis[id] = true;
+  if (!S.notes) S.notes = {};
+  S.notes[id] = { title, text };
+  save(); burst(120); SFX.win();
+  sheetLockBackdrop = true;
+  sheetGuardUntil = Date.now() + 1100;
   const left = Object.keys(MINI).filter(k => !S.minis[k]).length;
-  return `<div class="win"><h3>${title}</h3><p>${text}</p><p style="font-size:13px">${left ? `Còn ${left} trò nhỏ trong hộp.` : 'Em đã chơi hết các trò nhỏ rồi!'}</p><button class="btn main" data-close>Cất lại vào hộp</button></div>`;
+  return `<div class="win"><h3>${title}</h3><div class="note" style="text-align:left;margin:12px 0">${esc(text)}</div><p style="font-size:13px">${left ? `Còn ${left} trò nhỏ trong hộp.` : 'Em đã chơi hết các trò nhỏ rồi!'}</p><button class="btn main" data-close>Cất lại vào hộp</button></div>`;
 }
 
 /* ===== Drawer Open Dispatch ===== */
@@ -1090,14 +1145,17 @@ function openDrawer(obj, x, y) {
 function love() {
   S.minis.love = true; save();
   sheet(`${head('Ngăn trái tim', 'Một lời nhắn nhỏ')}<div class="note">${esc(LOVE_NOTE)}</div><div style="text-align:center;margin-top:16px"><button class="btn main" data-close>Cất lại vào hộp</button></div>`);
+  sheetLockBackdrop = true;
 }
 
 /* ===== Big Games & Finale ===== */
 function big(id) {
   const b = BIG[id], done = bigDone(id);
-  const action = b.href ? `<a class="btn main" href="${b.href}">${done ? 'Chơi lại' : 'Vào chơi'}</a>` : `<button class="btn main" id="playCaro">${done ? 'Chơi lại' : 'Vào chơi'}</button>`;
-  sheet(`${head('Ngăn ' + b.day + ' · trò lớn', b.title)}<div class="bigcard"><div class="ic">${b.ic}</div><p class="lead">${b.desc}</p><span class="status ${done ? 'ok' : 'no'}">${done ? 'Đã hoàn thành · ổ khóa đã mở ✓' : 'Chưa hoàn thành'}</span><div style="display:flex;flex-direction:column;gap:10px;align-items:center">${action}${done ? '' : `<button class="btn sm" id="lifeline">Bí quá? Nhờ Anh Bot mở khóa hộ</button>`}</div></div>`);
+  const action = b.href ? `<a class="btn main" href="${b.href}">${done ? 'Vào lại trò chơi' : 'Vào chơi'}</a>` : `<button class="btn main" id="playCaro">${done ? 'Chơi lại' : 'Vào chơi'}</button>`;
+  const noteBtn = done ? `<button class="btn note-btn" id="viewBigNote">💌 Xem lại lời nhắn của anh</button>` : '';
+  sheet(`${head('Ngăn ' + b.day + ' · trò lớn', b.title)}<div class="bigcard"><div class="ic">${b.ic}</div><p class="lead">${b.desc}</p><span class="status ${done ? 'ok' : 'no'}">${done ? 'Đã hoàn thành · ổ khóa đã mở ✓' : 'Chưa hoàn thành'}</span><div style="display:flex;flex-direction:column;gap:10px;align-items:center">${noteBtn}${action}${done ? '' : `<button class="btn sm" id="lifeline">Bí quá? Nhờ Anh Bot mở khóa hộ</button>`}</div></div>`);
   const pc = $('playCaro'); if (pc) pc.onclick = () => caro11(id);
+  const vn = $('viewBigNote'); if (vn) vn.onclick = () => openSingleNote(id, () => big(id));
   const ll = $('lifeline');
   if (ll) ll.onclick = () => {
     setIn(`${head('Phao cứu sinh của Anh Bot', b.title)}<div class="win"><h3>Anh Bot giúp em một tay nhé</h3><p>Nếu ván này khó quá, anh có thể mở giúp em ổ khóa ngày ${b.day} để không lỡ quà sinh nhật. Em vẫn vào chơi lại bất cứ lúc nào được nha.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="llBack">Để em tự thử lại</button><button class="btn main" id="llOk">Nhờ Anh Bot mở khóa</button></div></div>`);
@@ -1140,7 +1198,7 @@ function center(obj) {
 
 /* ===== Day 11 Big Game: Caro 11x11 ===== */
 function caro11() {
-  const N = 11; let B = Array.from({ length: N }, () => Array(N).fill(0)), over = false, last = null, losses = 0;
+  const N = 11; let B = Array.from({ length: N }, () => Array(N).fill(0)), over = false, last = null, losses = 0, hist = [];
   const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
   function checkWin(who) {
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c] === who) {
@@ -1184,19 +1242,31 @@ function caro11() {
       const cls = `cc${v === 1 ? ' p' : v === 2 ? ' ai' : ''}${last && last[0] === r && last[1] === c ? ' last' : ''}${winSet.has(r + ',' + c) ? ' w' : ''}`;
       return `<button class="${cls}" data-r="${r}" data-c="${c}" ${v || over ? 'disabled' : ''}>${v === 1 ? '♥' : v === 2 ? '★' : ''}</button>`;
     }).join('')).join('');
+    if ($('cundo')) $('cundo').disabled = over || !hist.length;
   }
   function winUnlock() {
     try { const cur = readLS('emiu-caro11') || {}; cur.done = true; localStorage.setItem('emiu-caro11', JSON.stringify(cur)); } catch (e) {}
     burst(100); SFX.win(); renderGrid();
-    setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><p>Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</p><button class="btn main" data-close>Cất lại vào hộp</button></div>`);
+    if (!S.notes) S.notes = {};
+    S.notes.b11 = { title: 'Công chúa thắng rồi ♥', text: 'Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.' };
+    save();
+    setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><div class="note" style="text-align:left;margin:12px 0">Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</div><button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true, guardMs: 1100 });
     say('Ngăn 11 lớn xong rồi! Mai là ngăn 12 nha em.');
   }
-  setIn(`${head('Ngăn 11 · trò lớn', 'Cờ Caro với Anh Bot')}<p class="lead">Xếp đủ <b>5 trái tim ♥</b> liên tiếp để hạ Anh Bot ★ và mở ổ khóa vàng thứ hai!</p><div class="caro" id="cb"></div><div class="msg" id="cmsg">Lượt của em ♥</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="cre">Ván mới</button><button class="btn sm" id="cskip" hidden>Anh Bot nhường em đó ♥</button></div>`);
-  $('cre').onclick = () => { B = Array.from({ length: N }, () => Array(N).fill(0)); over = false; last = null; $('cmsg').textContent = 'Lượt của em ♥'; draw(); };
+  setIn(`${head('Ngăn 11 · trò lớn', 'Cờ Caro với Anh Bot')}<p class="lead">Xếp đủ <b>5 trái tim ♥</b> liên tiếp để hạ Anh Bot ★ và mở ổ khóa vàng thứ hai!</p><div class="caro" id="cb"></div><div class="msg" id="cmsg">Lượt của em ♥</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="cundo" disabled>Đi lại</button><button class="btn sm" id="cre">Ván mới</button><button class="btn sm" id="cskip" hidden>Anh Bot nhường em đó ♥</button></div>`);
+  $('cre').onclick = () => { B = Array.from({ length: N }, () => Array(N).fill(0)); over = false; last = null; hist = []; $('cmsg').textContent = 'Lượt của em ♥'; draw(); };
+  $('cundo').onclick = () => {
+    if (over || !hist.length) return;
+    const prev = hist.pop();
+    B = prev.B; last = prev.last;
+    $('cmsg').textContent = `Đã đi lại · Lượt của em ♥ (Nước ${hist.length + 1})`;
+    draw();
+  };
   $('cskip').onclick = winUnlock;
   $('cb').onclick = e => {
     const b = e.target.closest('[data-r]'); if (!b || over) return;
     const r = +b.dataset.r, c = +b.dataset.c; if (B[r][c]) return;
+    hist.push({ B: B.map(row => row.slice()), last: last ? last.slice() : null });
     B[r][c] = 1; last = [r, c];
     const pw = checkWin(1); if (pw) { over = true; draw(pw); SFX.win(); setTimeout(winUnlock, 650); return; }
     if (B.every(row => row.every(Boolean))) { over = true; draw(); $('cmsg').textContent = 'Hòa rồi! Chơi lại ván nữa nhé.'; return; }
@@ -1205,7 +1275,7 @@ function caro11() {
       const mv = aiPick(); if (mv) { B[mv[0]][mv[1]] = 2; last = mv; }
       const aw = checkWin(2);
       if (aw) { over = true; draw(aw); SFX.bad(); losses++; $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
-      over = false; draw(); $('cmsg').textContent = 'Lượt của em ♥';
+      over = false; draw(); $('cmsg').textContent = `Lượt của em ♥ · Nước ${hist.length + 1}`; if ($('cundo')) $('cundo').disabled = !hist.length;
     }, 260);
   };
   draw();
@@ -1224,7 +1294,9 @@ const ICONS = {
 };
 function memory(id) {
   const keys = Object.keys(ICONS), deck = keys.concat(keys).sort(() => Math.random() - .5);
-  sheet(`${head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp')}<p class="lead">Tám cặp thẻ, toàn là những thứ em thích. Lật hai thẻ giống nhau để giữ chúng lại.</p><div class="mem" id="mem">${deck.map((k, i) => `<button class="mc" data-k="${k}" aria-label="Thẻ ${i + 1}"><span class="a"></span><span class="b"><svg viewBox="0 0 100 100">${ICONS[k]}</svg></span></button>`).join('')}</div><div class="stat"><span id="mv">0 lượt lật</span><span id="pr">0/8 cặp</span></div>`);
+  const rb = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
+  sheet(`${head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp')}${rb}<p class="lead">Tám cặp thẻ, toàn là những thứ em thích. Lật hai thẻ giống nhau để giữ chúng lại.</p><div class="mem" id="mem">${deck.map((k, i) => `<button class="mc" data-k="${k}" aria-label="Thẻ ${i + 1}"><span class="a"></span><span class="b"><svg viewBox="0 0 100 100">${ICONS[k]}</svg></span></button>`).join('')}</div><div class="stat"><span id="mv">0 lượt lật</span><span id="pr">0/8 cặp</span></div>`);
+  if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => memory(id));
   let open = [], moves = 0, got = 0, busy = false;
   $('mem').onclick = e => {
     const c = e.target.closest('.mc'); if (!c || busy || c.classList.contains('f')) return;
@@ -1244,9 +1316,11 @@ function memory(id) {
 /* ===== MINI 10 HUB (Wordle + Mastermind) & MINI 13 HUB (Friends + Battleship + Tiến Lên) ===== */
 function mini10Hub(id) {
   const d1 = !!S.minis.m10_wordle, d2 = !!S.minis.m10_mm;
-  sheet(`${head('Ngăn 10 · 2 thử thách', 'Từ bí mật & Phá Két Đá Quý')}<p class="lead">Ngăn 10 có <b>2 trò đấu trí</b>. Hoàn thành cả hai để thắp sáng dấu ♥ ngăn 10 nhé!</p><div class="m11hub"><button class="m11card" id="goWd"><div><b>1. Từ bí mật (Wordle)</b><small>Đoán từ 5 chữ cái bí mật anh nói mỗi ngày</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><button class="m11card" id="goMM"><div><b>2. Phá Két Đá Quý (Mastermind)</b><small>Giải mã chuỗi 4 viên ngọc của Anh Bot trong 8 lượt</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Chơi'}</span></button></div>`);
+  const rb10 = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
+  sheet(`${head('Ngăn 10 · 2 thử thách', 'Từ bí mật & Phá Két Đá Quý')}${rb10}<p class="lead">Ngăn 10 có <b>2 trò đấu trí</b>. Hoàn thành cả hai để thắp sáng dấu ♥ ngăn 10 nhé!</p><div class="m11hub"><button class="m11card" id="goWd"><div><b>1. Từ bí mật (Wordle)</b><small>Đoán từ 5 chữ cái bí mật anh nói mỗi ngày</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><button class="m11card" id="goMM"><div><b>2. Phá Két Đá Quý (Mastermind)</b><small>Giải mã chuỗi 4 viên ngọc của Anh Bot trong 8 lượt</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Chơi'}</span></button></div>`);
   $('goWd').onclick = () => wordle(id);
   $('goMM').onclick = () => mastermind(id);
+  if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => mini10Hub(id));
 }
 function mastermind(id) {
   const COLS_MM = [
@@ -1297,7 +1371,9 @@ function mastermind(id) {
 }
 function mini13Hub(id) {
   const d1 = !!S.minis.m13_friends, d2 = !!(readLS('emiu-battleship')?.done), d3 = !!(readLS('emiu-tienlen')?.done);
-  sheet(`${head('Ngăn 13 · 3 thử thách', 'Friends, Bắn Tàu & Tiến Lên')}<p class="lead">Ngăn 13 có tới <b>3 trò đối kháng cực cuốn</b> cho em tha hồ chiến với hội Bot nhé!</p><div class="m11hub"><button class="m11card" id="goFr"><div><b>1. Đố vui Friends</b><small>6 câu hỏi kiểm tra độ fan cứng Friends</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><a class="m11card" href="games/battleship.html" style="text-decoration:none"><div><b>2. Bắn Tàu với Anh Bot (8×8)</b><small>Đấu tâm lý đánh chìm 5 chiến hạm của Anh Bot</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Vào đấu'}</span></a><a class="m11card" href="games/tienlen.html" style="text-decoration:none"><div><b>3. Tiến Lên Miền Nam (đấu 3 Bot)</b><small>Đấu 4 người với Anh Bot, Clove Bot & Joey Bot</small></div><span class="m11tag ${d3 ? 'ok' : ''}">${d3 ? 'Xong ✓' : 'Vào sòng'}</span></a></div>`);
+  const rb_mini13Hub = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
+  sheet(`${head('Ngăn 13 · 3 thử thách', 'Friends, Bắn Tàu & Tiến Lên')}${rb_mini13Hub}<p class="lead">Ngăn 13 có tới <b>3 trò đối kháng cực cuốn</b> cho em tha hồ chiến với hội Bot nhé!</p><div class="m11hub"><button class="m11card" id="goFr"><div><b>1. Đố vui Friends</b><small>6 câu hỏi kiểm tra độ fan cứng Friends</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><a class="m11card" href="games/battleship.html" style="text-decoration:none"><div><b>2. Bắn Tàu với Anh Bot (8×8)</b><small>Đấu tâm lý đánh chìm 5 chiến hạm của Anh Bot</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Vào đấu'}</span></a><a class="m11card" href="games/tienlen.html" style="text-decoration:none"><div><b>3. Tiến Lên Miền Nam (đấu 3 Bot)</b><small>Đấu 4 người với Anh Bot, Clove Bot & Joey Bot</small></div><span class="m11tag ${d3 ? 'ok' : ''}">${d3 ? 'Xong ✓' : 'Vào sòng'}</span></a></div>`);
+  if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => mini13Hub(id));
   $('goFr').onclick = () => friends(id);
 }
 
@@ -1338,7 +1414,9 @@ function wordle(id) {
 /* ===== MINI 3: Day 11 Hub (Aim + Typing Shooter) ===== */
 function mini11Hub(id) {
   const d1 = !!S.minis.m11_aim, d2 = !!S.minis.m11_type;
-  sheet(`${head('Ngăn 11 · trò nhỏ', 'Hai thử thách tốc độ')}<p class="lead">Ngăn 11 có <b>2 trò nhỏ</b>. Em hoàn thành cả hai để mở trọn vẹn ngăn này nha!</p><div class="m11hub"><button class="m11card" id="goAim"><div><b>1. Phòng tập bắn của Clove</b><small>Bắn trúng 20 trái tim trong 30 giây</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><button class="m11card" id="goType"><div><b>2. Bắn chữ tốc độ</b><small>Gõ phá 24 từ rơi (3 đợt tăng tốc khó dần)</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Chơi'}</span></button></div>`);
+  const rb_mini11Hub = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
+  sheet(`${head('Ngăn 11 · trò nhỏ', 'Hai thử thách tốc độ')}${rb_mini11Hub}<p class="lead">Ngăn 11 có <b>2 trò nhỏ</b>. Em hoàn thành cả hai để mở trọn vẹn ngăn này nha!</p><div class="m11hub"><button class="m11card" id="goAim"><div><b>1. Phòng tập bắn của Clove</b><small>Bắn trúng 20 trái tim trong 30 giây</small></div><span class="m11tag ${d1 ? 'ok' : ''}">${d1 ? 'Xong ✓' : 'Chơi'}</span></button><button class="m11card" id="goType"><div><b>2. Bắn chữ tốc độ</b><small>Gõ phá 24 từ rơi (3 đợt tăng tốc khó dần)</small></div><span class="m11tag ${d2 ? 'ok' : ''}">${d2 ? 'Xong ✓' : 'Chơi'}</span></button></div>`);
+  if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => mini11Hub(id));
   $('goAim').onclick = () => aim(id);
   $('goType').onclick = () => typeShoot(id);
 }
@@ -1456,7 +1534,9 @@ function slide(id) {
   const stepRand = () => { const n = nb(empty).filter(x => x !== prev); const p = n[Math.floor(Math.random() * n.length)]; [tiles[empty], tiles[p]] = [tiles[p], tiles[empty]]; prev = empty; empty = p; };
   for (let i = 0; i < 160; i++) stepRand();
   while (tiles.every((t, i) => t === i)) { stepRand(); stepRand(); }
-  sheet(`${head('Ngăn 12 · trò nhỏ', 'Ghép lại tấm ảnh')}<p class="lead">Tấm ảnh của em bị xáo trộn rồi. Chạm vào ô cạnh ô trống để trượt nó về đúng chỗ. Trên laptop có thể dùng phím mũi tên.</p><div class="sl" id="sl"></div><div class="stat"><span id="smv">0 bước</span><button class="btn sm" id="speek">Giữ để xem ảnh gốc</button></div>`);
+  const rb_slide = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
+  sheet(`${head('Ngăn 12 · trò nhỏ', 'Ghép lại tấm ảnh')}${rb_slide}<p class="lead">Tấm ảnh của em bị xáo trộn rồi. Chạm vào ô cạnh ô trống để trượt nó về đúng chỗ. Trên laptop có thể dùng phím mũi tên.</p><div class="sl" id="sl"></div><div class="stat"><span id="smv">0 bước</span><button class="btn sm" id="speek">Giữ để xem ảnh gốc</button></div>`);
+  if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => slide(id));
   function draw() {
     $('sl').innerHTML = tiles.map((t, i) => t === 8 ? '<div class="st e"></div>' : `<button class="st" data-i="${i}" style="background-image:url('${img}');background-position:${(t % 3) * 50}% ${Math.floor(t / 3) * 50}%" aria-label="Mảnh ${t + 1}"><small>${t + 1}</small></button>`).join('');
   }
@@ -1515,8 +1595,10 @@ const QREG = [[1,1,0,0,2,2,2,2],[1,1,3,3,2,2,2,2],[4,4,3,3,2,2,2,2],[4,4,4,3,3,6
 const QSOL = [2,0,5,3,1,7,4,6];
 const QCOL = ['#fbd3de','#fde2c4','#cfe0fa','#e3d7fb','#d4efdf','#fff0b0','#f2a6be','#ffd2c7'];
 function queens(id) {
-  const N = 8; let B = Array.from({ length: N }, () => Array(N).fill(0)), hints = 2;
-  sheet(`${head('Ngăn 14 · trò nhỏ', 'Tám quân hậu')}<p class="lead">Đặt 8 quân hậu sao cho mỗi <b>hàng</b>, mỗi <b>cột</b> và mỗi <b>vùng màu</b> có đúng một quân, và không hai quân nào <b>chạm nhau</b> (kể cả chéo). Chạm 1 lần đánh ×, chạm lần nữa đặt hậu.</p><div id="qb" style="display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(360px,88vw);aspect-ratio:1;margin:0 auto;border:3px solid #3a1028;border-radius:8px;overflow:hidden;background:#3a1028"></div><div class="msg" id="qmsg"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="qclr">Xóa hết</button><button class="btn sm" id="qhint">Gợi ý (còn 2)</button></div>`);
+  const N = 8; let B = Array.from({ length: N }, () => Array(N).fill(0)), hints = 2, qhist = [];
+  const rb_queens = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
+  sheet(`${head('Ngăn 14 · trò nhỏ', 'Tám quân hậu')}${rb_queens}<p class="lead">Đặt 8 quân hậu sao cho mỗi <b>hàng</b>, mỗi <b>cột</b> và mỗi <b>vùng màu</b> có đúng một quân, và không hai quân nào <b>chạm nhau</b> (kể cả chéo). Chạm 1 lần đánh ×, chạm lần nữa đặt hậu.</p><div id="qb" style="display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(360px,88vw);aspect-ratio:1;margin:0 auto;border:3px solid #3a1028;border-radius:8px;overflow:hidden;background:#3a1028"></div><div class="msg" id="qmsg"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="qundo" disabled>Hoàn tác</button><button class="btn sm" id="qclr">Xóa hết</button><button class="btn sm" id="qhint">Gợi ý (còn 2)</button></div>`);
+  if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => queens(id));
   function conflicts() {
     const qs = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c] === 2) qs.push([r, c]);
     const bad = new Set();
@@ -1532,14 +1614,15 @@ function queens(id) {
       const g = QREG[r][c], bt = r && QREG[r - 1][c] !== g ? 3 : 1, bl = c && QREG[r][c - 1] !== g ? 3 : 1;
       return `<button data-r="${r}" data-c="${c}" style="border:0;border-top:${bt}px solid #3a1028;border-left:${bl}px solid #3a1028;background:${QCOL[g]};display:grid;place-items:center;font-size:clamp(16px,5vw,26px);font-weight:700;color:${bad.has(r + ',' + c) ? '#d4213d' : '#3a1028'};padding:0">${v === 2 ? '♛' : v === 1 ? '<span style="opacity:.45;font-size:.7em">×</span>' : ''}</button>`;
     }).join('')).join('');
-    $('qhint').textContent = `Gợi ý (còn ${hints})`; $('qhint').disabled = hints <= 0;
+    $('qhint').textContent = `Gợi ý (còn ${hints})`; $('qhint').disabled = hints <= 0; if ($('qundo')) $('qundo').disabled = !qhist.length;
     $('qmsg').textContent = bad.size ? 'Có quân hậu đang đụng nhau (màu đỏ) nè.' : qs.length ? `${qs.length}/8 quân hậu` : '';
     if (qs.length === N && !bad.size) setTimeout(() => { setIn(head('Ngăn 14 · trò nhỏ', 'Tám quân hậu') + miniWin(id, 'Nữ hoàng logic ♛', 'Tám quân hậu, không quân nào đụng quân nào. Em giỏi thật đó.')); say('Ngăn 14 nhỏ xong! Ngăn 14 lớn là ổ khóa cuối cùng.'); }, 550);
   }
-  const setCell = (r, c, v) => { B[r][c] = v; draw(); };
+  const setCell = (r, c, v) => { qhist.push(B.map(row => row.slice())); if (qhist.length > 80) qhist.shift(); B[r][c] = v; draw(); };
   $('qb').onclick = e => { const b = e.target.closest('[data-r]'); if (b) setCell(+b.dataset.r, +b.dataset.c, (B[+b.dataset.r][+b.dataset.c] + 1) % 3); };
   $('qb').oncontextmenu = e => { const b = e.target.closest('[data-r]'); if (!b) return; e.preventDefault(); const r = +b.dataset.r, c = +b.dataset.c; setCell(r, c, B[r][c] === 1 ? 0 : 1); };
-  $('qclr').onclick = () => { B = B.map(row => row.map(() => 0)); draw(); };
+  $('qundo').onclick = () => { if (!qhist.length) return; B = qhist.pop(); draw(); };
+  $('qclr').onclick = () => { qhist.push(B.map(row => row.slice())); B = B.map(row => row.map(() => 0)); draw(); };
   $('qhint').onclick = () => { if (hints <= 0) return; const r = QSOL.findIndex((c, r) => B[r][c] !== 2); if (r < 0) return; for (let c = 0; c < N; c++) if (B[r][c] === 2) B[r][c] = 0; B[r][QSOL[r]] = 2; hints--; draw(); };
   draw();
 }
