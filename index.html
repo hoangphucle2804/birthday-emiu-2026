@@ -376,7 +376,7 @@ html,body{overscroll-behavior-x:none}
 .debt-tag{display:inline-block;margin:8px auto 2px;padding:6px 12px;border-radius:12px;background:rgba(240,195,122,.16);border:1px dashed rgba(240,195,122,.6);color:#ffe8c2;font-size:12.5px;line-height:1.4}
 .dodge-btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
 </style>
-<link rel="preload" as="audio" href="audio/psycho-piano.m4a">
+<link rel="preload" as="audio" href="audio/rv-feel-my-rhythm-piano.m4a">
 </head>
 <body data-mute>
 <div class="bg-room" aria-hidden="true"></div>
@@ -2123,9 +2123,36 @@ window.SFX = (() => {
     get on() { return on; },
     set(v) { on = v; try { localStorage.setItem('emiu-sound', v ? '1' : '0'); } catch (e) {} if (!v) stopBgm(); else startBgm(); }
   };
-  const BGM_SRCS = ['audio/psycho-piano.m4a', 'audio/psycho-piano.mp3'], BGM_VOL = 0.30;
+  const BGM_TRACKS = [
+    { file: 'rv-feel-my-rhythm-piano.m4a', title: 'Feel My Rhythm (Piano) · Red Velvet' },
+    { file: 'psycho-piano.m4a',            title: 'Psycho (Piano) · Red Velvet' },
+    { file: 'exo-first-snow-piano.m4a',    title: 'The First Snow (Piano) · EXO' },
+    { file: 'bp-stay-piano.m4a',           title: 'STAY (Piano) · BLACKPINK' },
+    { file: 'exo-dont-go-piano.m4a',       title: "Don't Go (Piano) · EXO" },
+    { file: 'rv-bad-boy.m4a',              title: 'Bad Boy · Red Velvet' },
+    { file: 'bp-kill-this-love-piano.m4a', title: 'Kill This Love (Piano) · BLACKPINK' },
+    { file: 'jennie-solo.m4a',             title: 'SOLO · JENNIE' },
+    { file: 'jennie-you-and-me.m4a',       title: 'You & Me · JENNIE' },
+    { file: 'exo-monster.m4a',             title: 'Monster · EXO' },
+    { file: 'jennie-like-jennie.m4a',      title: 'like JENNIE · JENNIE' },
+    { file: 'jennie-mantra.m4a',           title: 'Mantra · JENNIE' },
+    { file: 'exo-love-shot.m4a',           title: 'Love Shot · EXO' },
+    { file: 'friends-piano.m4a',           title: 'Friends (Piano)' }
+  ];
+  const BGM_VOL = 0.28;
   const NOTES = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 440.00, 523.25, 659.25, 880.00, 659.25, 523.25, 349.23, 440.00, 523.25, 698.46, 523.25, 440.00, 392.00, 493.88, 587.33, 783.99, 587.33, 493.88];
-  let bgm = null, step = 0, mp3 = null, srcIdx = 0, mp3Failed = false, fadeT = null;
+  let bgm = null, step = 0, mp3 = null, trackIdx = 0, failCount = 0, mp3Failed = false, fadeT = null, toastEl = null, toastT = null;
+  function showTrackToast(title) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.style.cssText = 'position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:9001;padding:6px 12px;border-radius:999px;background:rgba(30,8,18,.88);border:1px solid rgba(240,195,122,.5);color:#ffe8c2;font:600 12px/1.2 Quicksand,system-ui,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .25s;opacity:0';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = '🎵 ' + title;
+    toastEl.style.opacity = '1';
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
+  }
   function fadeTo(target) {
     if (!mp3) return;
     clearInterval(fadeT);
@@ -2140,14 +2167,26 @@ window.SFX = (() => {
   function stopBgm() { clearInterval(bgm); bgm = null; fadeTo(0); }
   function initBgm() {
     if (mp3 || mp3Failed) return;
-    mp3 = new Audio(BGM_SRCS[srcIdx]);
-    mp3.loop = true; mp3.preload = 'auto'; mp3.playsInline = true;
+    mp3 = new Audio('audio/' + BGM_TRACKS[trackIdx].file);
+    mp3.preload = 'auto'; mp3.playsInline = true;
     mp3.volume = BGM_VOL;
+    mp3.addEventListener('ended', () => {
+      if (!on) return;
+      failCount = 0;
+      trackIdx = (trackIdx + 1) % BGM_TRACKS.length;
+      mp3.src = 'audio/' + BGM_TRACKS[trackIdx].file;
+      mp3.play().catch(() => {});
+    });
     mp3.addEventListener('error', () => {
-      mp3 = null; srcIdx++;
-      if (srcIdx < BGM_SRCS.length) { initBgm(); startBgm(); }
-      else { mp3Failed = true; startSynth(); }
-    }, { once: true });
+      failCount++;
+      if (failCount < BGM_TRACKS.length) {
+        trackIdx = (trackIdx + 1) % BGM_TRACKS.length;
+        mp3.src = 'audio/' + BGM_TRACKS[trackIdx].file;
+        if (on) mp3.play().catch(() => {});
+      } else {
+        mp3 = null; mp3Failed = true; startSynth();
+      }
+    });
     try { mp3.load(); } catch (e) {}
   }
   function startBgm() {
@@ -2162,6 +2201,21 @@ window.SFX = (() => {
       if (p && p.catch) p.catch(() => {});
     }
   }
+  api.nextTrack = () => {
+    mp3Failed = false; failCount = 0;
+    trackIdx = (trackIdx + 1) % BGM_TRACKS.length;
+    if (!on) { on = true; try { localStorage.setItem('emiu-sound', '1'); } catch (e) {} }
+    if (!mp3) initBgm();
+    if (mp3) {
+      clearInterval(fadeT);
+      mp3.src = 'audio/' + BGM_TRACKS[trackIdx].file;
+      mp3.volume = BGM_VOL;
+      mp3.play().catch(() => {});
+    }
+    showTrackToast(BGM_TRACKS[trackIdx].title);
+    return BGM_TRACKS[trackIdx].title;
+  };
+  api.trackTitle = () => BGM_TRACKS[trackIdx].title;
   // Preload & attempt immediate autoplay as soon as page opens
   if (on) { initBgm(); startBgm(); }
   document.addEventListener('DOMContentLoaded', () => { if (on) startBgm(); });
@@ -2178,7 +2232,13 @@ window.SFX = (() => {
   const icon = o => o ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
   const b = document.createElement('button'); b.setAttribute('aria-label', 'Bật/tắt âm thanh'); b.dataset.nosfx = ''; b.innerHTML = icon(SFX.on);
   b.onclick = () => { SFX.set(!SFX.on); b.innerHTML = icon(SFX.on); if (SFX.on) SFX.chime(); };
-  box.appendChild(b); document.body.appendChild(box);
+  const nxt = document.createElement('button');
+  nxt.setAttribute('aria-label', 'Đổi bài nhạc nền');
+  nxt.title = 'Đổi bài nhạc nền';
+  nxt.dataset.nosfx = '';
+  nxt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>';
+  nxt.onclick = () => { SFX.nextTrack(); b.innerHTML = icon(SFX.on); };
+  box.appendChild(b); box.appendChild(nxt); document.body.appendChild(box);
 })();
 </script>
 <div id="trx" aria-hidden="true"><svg viewBox="0 0 100 90"><defs><linearGradient id="trxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#f0c37a"/><stop offset="1" stop-color="#c9974a"/></linearGradient></defs><path d="M50 84 C 18 62, 4 38, 20 22 C 32 10, 50 18, 50 32 C 50 18, 68 10, 80 22 C 96 38, 82 62, 50 84Z" fill="url(#trxg)"/></svg></div>
