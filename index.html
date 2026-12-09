@@ -1299,7 +1299,7 @@ function center(obj) {
   };
 }
 
-const TEASE_DEBT = { caro: 0, mem: 0 };
+const TEASE_DEBT = { caro: 0, mem: 0, aim: 0 };
 function teaseFX(el) {
   if (el) { el.classList.remove('tease-shake'); void el.offsetWidth; el.classList.add('tease-shake'); }
   const icons = ['😜','🥺','💨','🤭','😏'];
@@ -1681,31 +1681,82 @@ function mini11Hub(id) {
   $('goType').onclick = () => typeShoot(id);
 }
 function aim(id) {
-  const NEED = 20, TIME = 30;
-  setIn(`${head('Ngăn 11 · trò 1/2', 'Phòng tập bắn của Clove')}<p class="lead">Bắn trúng ${NEED} trái tim trong ${TIME} giây. Tim sẽ nhỏ dần rồi biến mất, nhanh tay lên!</p><div class="hud"><span>Trúng <b id="ah">0</b>/${NEED}</span><span>Còn <b id="at">${TIME}</b>s</span></div><div class="arena" id="arena"><div class="center" id="acen"><div><p class="lead">Sẵn sàng chưa đặc vụ?</p><button class="btn main" id="ago">Bắt đầu</button></div></div></div>`);
-  let hits = 0, t = TIME, spawnT = null, tickT = null;
+  const NEED = 22, TIME = 30;
+  setIn(`${head('Ngăn 11 · trò 1/2', 'Phòng tập bắn của Clove')}<p class="lead">Đạt <b>${NEED} điểm</b> trong ${TIME} giây! Tim hồng <b>+1</b>, tim vàng di chuyển <b>+2</b>, tránh bia bẫy <b>💔 (-2 điểm)</b> nhé!</p><div class="hud"><span>Điểm <b id="ah">0</b>/${NEED}</span><span>Còn <b id="at">${TIME}</b>s</span></div><div class="arena" id="arena"><div class="center" id="acen"><div><p class="lead">Sẵn sàng chưa đặc vụ?</p><button class="btn main" id="ago">Bắt đầu</button></div></div></div>`);
+  let hits = 0, trapsHit = 0, t = TIME, spawnT = null, tickT = null;
   const stop = () => { clearInterval(spawnT); clearInterval(tickT); };
   onClose = stop;
-  const heart = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,143,177,.6)" stroke-width="3"/><path d="M50 80 C 20 60, 14 38, 28 30 C 38 24, 50 32, 50 40 C 50 32, 62 24, 72 30 C 86 38, 80 60, 50 80Z" fill="#ff5f8f"/><circle cx="50" cy="50" r="3" fill="#fff"/></svg>';
+  const svgPink = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,143,177,.65)" stroke-width="3"/><path d="M50 80 C 20 60, 14 38, 28 30 C 38 24, 50 32, 50 40 C 50 32, 62 24, 72 30 C 86 38, 80 60, 50 80Z" fill="#ff5f8f"/><circle cx="50" cy="50" r="3" fill="#fff"/></svg>';
+  const svgGold = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(247,201,102,.9)" stroke-width="4"/><path d="M50 80 C 20 60, 14 38, 28 30 C 38 24, 50 32, 50 40 C 50 32, 62 24, 72 30 C 86 38, 80 60, 50 80Z" fill="#f7c966"/><circle cx="50" cy="50" r="4" fill="#fff8dc"/></svg>';
+  const svgTrap = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="rgba(42,10,24,.88)" stroke="#ff4757" stroke-width="4" stroke-dasharray="9 6"/><text x="50" y="64" text-anchor="middle" font-size="44">💔</text></svg>';
+
+  function popTxt(a, x, y, txt, color) {
+    const p = document.createElement('span');
+    p.className = 'hit'; p.textContent = txt;
+    p.style.left = x; p.style.top = y;
+    if (color) p.style.color = color;
+    a.appendChild(p); setTimeout(() => p.remove(), 650);
+  }
+
   function spawn() {
     const a = $('arena'); if (!a) return stop();
+    const roll = Math.random();
+    const kind = roll < 0.24 ? 'trap' : (hits >= 4 && roll < 0.44 ? 'gold' : 'pink');
     const b = document.createElement('button'); b.className = 'tg';
-    const life = Math.max(900, 1500 - hits * 25);
-    b.style.setProperty('--life', life + 'ms'); b.style.left = 8 + Math.random() * 84 + '%'; b.style.top = 10 + Math.random() * 80 + '%'; b.innerHTML = heart;
-    b.onpointerdown = e => { e.stopPropagation(); hits++; SFX.pop(); $('ah').textContent = hits; const p = document.createElement('span'); p.className = 'hit'; p.textContent = '+1'; p.style.left = b.style.left; p.style.top = b.style.top; a.appendChild(p); setTimeout(() => p.remove(), 600); b.remove(); if (hits >= NEED) finish(true); };
-    a.appendChild(b); setTimeout(() => b.remove(), life);
+    const life = kind === 'gold' ? Math.max(950, 1450 - hits * 18) : Math.max(880, 1450 - hits * 22);
+    const sx = 8 + Math.random() * 80, sy = 12 + Math.random() * 76;
+    b.style.setProperty('--life', life + 'ms');
+    b.style.left = sx + '%'; b.style.top = sy + '%';
+    b.innerHTML = kind === 'trap' ? svgTrap : (kind === 'gold' ? svgGold : svgPink);
+
+    if (kind === 'gold') {
+      const ex = Math.max(8, Math.min(86, sx + (Math.random() < 0.5 ? -26 : 26)));
+      const ey = Math.max(12, Math.min(84, sy + (Math.random() - 0.5) * 28));
+      b.style.transition = `left ${life}ms linear, top ${life}ms linear`;
+      requestAnimationFrame(() => { b.style.left = ex + '%'; b.style.top = ey + '%'; });
+    }
+
+    b.onpointerdown = e => {
+      e.stopPropagation();
+      if (kind === 'trap') {
+        trapsHit++; hits = Math.max(0, hits - 2);
+        SFX.bad(); $('ah').textContent = hits;
+        popTxt(a, b.style.left, b.style.top, '-2 😜', '#ff6b81');
+        a.classList.remove('tease-shake'); void a.offsetWidth; a.classList.add('tease-shake');
+        window.rapunzelReact && rapunzelReact('sad', 'Ái da bắn nhầm bia bẫy rồi công chúa ơi! 😜');
+      } else {
+        const pts = kind === 'gold' ? 2 : 1;
+        hits += pts;
+        kind === 'gold' ? SFX.chime() : SFX.pop();
+        $('ah').textContent = hits;
+        popTxt(a, b.style.left, b.style.top, kind === 'gold' ? '+2 ✨' : '+1', kind === 'gold' ? '#ffe082' : '');
+      }
+      b.remove();
+      if (hits >= NEED) finish(true);
+    };
+    a.appendChild(b);
+    setTimeout(() => b.remove(), life);
   }
+
   function finish(win) {
     stop(); const a = $('arena'); if (!a) return;
     a.querySelectorAll('.tg').forEach(x => x.remove());
     if (win) {
       S.minis.m11_aim = true; save();
-      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (1/2)', game: 'Phòng tập bắn của Clove', result: 'Hoàn thành', duration: `Còn ${t}s`, detail: `${hits}/${NEED} tim` });
-      if (S.minis.m11_type) { setIn(head('Ngăn 11 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'Hoàn thành cả 2 trò!', 'Tay bắn tỉa và tay gõ phím đỉnh cao. Ngăn 11 lớn đang chờ em đó.')); say('Ngăn 11 nhỏ xong hết rồi! Giờ mở ngăn 11 lớn (Cờ Caro) đi em.'); }
-      else { burst(60); SFX.win(); setIn(`${head('Ngăn 11 · trò 1/2', 'Phòng tập bắn của Clove')}<div class="win"><h3>Headshot! 🎯</h3><p>Em bắn đủ ${NEED} trái tim với ${t} giây còn dư. Còn trò 2 (Bắn chữ tốc độ) nữa nha!</p><button class="btn main" id="nextType">Chơi tiếp Bắn chữ tốc độ →</button></div>`); $('nextType').onclick = () => typeShoot(id); }
-    } else { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (1/2)', game: 'Phòng tập bắn của Clove', result: 'Thua lượt', detail: `Trúng ${hits}/${NEED} tim` }); a.innerHTML = `<div class="center"><div><p class="lead">Hết giờ! Em trúng ${hits}/${NEED}.</p><button class="btn main" id="ago2">Thử lại</button></div></div>`; $('ago2').onclick = () => aim(id); }
+      const cleared = TEASE_DEBT.aim; TEASE_DEBT.aim = 0;
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (1/2)', game: 'Phòng tập bắn của Clove', result: 'Hoàn thành', duration: `Còn ${t}s`, mistakes: `Bẫy: ${trapsHit}`, detail: `${hits}/${NEED} điểm` });
+      if (S.minis.m11_type) { setIn(head('Ngăn 11 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'Hoàn thành cả 2 trò!', `Tay bắn tỉa và tay gõ phím đỉnh cao.${cleared ? ' 💕 Đã xóa sạch ' + cleared + ' cái ôm trong sổ nợ!' : ' Ngăn 11 lớn đang chờ em đó.'}`)); say('Ngăn 11 nhỏ xong hết rồi! Giờ mở ngăn 11 lớn (Cờ Caro) đi em.'); }
+      else { burst(60); SFX.win(); setIn(`${head('Ngăn 11 · trò 1/2', 'Phòng tập bắn của Clove')}<div class="win"><h3>Headshot! 🎯</h3><p>Em đạt ${hits}/${NEED} điểm với ${t} giây còn dư.${cleared ? `<br><span class="debt-tag">💕 Đã xóa sạch ${cleared} cái ôm trong sổ nợ!</span>` : ''} Còn trò 2 (Bắn chữ tốc độ) nữa nha!</p><button class="btn main" id="nextType">Chơi tiếp Bắn chữ tốc độ →</button></div>`); $('nextType').onclick = () => typeShoot(id); }
+    } else {
+      TEASE_DEBT.aim++;
+      SFX.bad(); teaseFX($('sheetIn'));
+      window.rapunzelReact && rapunzelReact('sad', 'Huhu bia chạy nhanh quá công chúa ơi! 💧');
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (1/2)', game: 'Phòng tập bắn của Clove', result: 'Thua lượt', mistakes: `Bẫy: ${trapsHit}`, detail: `Đạt ${hits}/${NEED} điểm` });
+      a.innerHTML = `<div class="center"><div><p class="lead">Hết giờ! Em đạt <b>${hits}/${NEED} điểm</b>. ${teaseMsg(TEASE_DEBT.aim)}</p><div class="debt-tag">📝 Ghi sổ: nợ anh ${TEASE_DEBT.aim} cái ôm — phục thù để xóa nợ!</div><div style="margin-top:12px"><button class="btn main" id="ago2">Bắn lại phục thù 🔥</button></div></div></div>`;
+      makeDodgeBtn($('ago2'), 'Bắn lại phục thù 🔥', () => aim(id));
+    }
   }
-  $('ago').onclick = () => { $('acen').remove(); spawn(); spawnT = setInterval(spawn, 620); tickT = setInterval(() => { t--; const at = $('at'); if (!at) return stop(); at.textContent = t; if (t <= 0) finish(false); }, 1000); };
+  $('ago').onclick = () => { $('acen').remove(); spawn(); spawnT = setInterval(spawn, 560); tickT = setInterval(() => { t--; const at = $('at'); if (!at) return stop(); at.textContent = t; if (t <= 0) finish(false); }, 1000); };
 }
 function typeShoot(id) {
   const GOAL = 24;
@@ -1905,7 +1956,11 @@ const QCOL = ['#fbd3de','#fde2c4','#cfe0fa','#e3d7fb','#d4efdf','#fff0b0','#f2a6
 function queens(id) {
   const N = 8; let B = Array.from({ length: N }, () => Array(N).fill(0)), hints = 2, qhist = [];
   const rb_queens = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
-  sheet(`${head('Ngăn 14 · trò nhỏ', 'Tám quân hậu')}${rb_queens}<p class="lead">Đặt 8 quân hậu sao cho mỗi <b>hàng</b>, mỗi <b>cột</b> và mỗi <b>vùng màu</b> có đúng một quân, và không hai quân nào <b>chạm nhau</b> (kể cả chéo). Chạm 1 lần đánh ×, chạm lần nữa đặt hậu.</p><div id="qb" style="display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(360px,88vw);aspect-ratio:1;margin:0 auto;border:3px solid #3a1028;border-radius:8px;overflow:hidden;background:#3a1028"></div><div class="msg" id="qmsg"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="qundo" disabled>Hoàn tác</button><button class="btn sm" id="qclr">Xóa hết</button><button class="btn sm" id="qhint">Gợi ý (còn 2)</button></div>`);
+  let qSec = 0, qDone = false;
+  const fmtQ = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const qTimer = setInterval(() => { if (qDone) return; qSec++; const el = $('qtime'); if (el) el.textContent = fmtQ(qSec); else clearInterval(qTimer); }, 1000);
+  onClose = () => clearInterval(qTimer);
+  sheet(`${head('Ngăn 14 · trò nhỏ', 'Tám quân hậu')}${rb_queens}<p class="lead">Đặt 8 quân hậu sao cho mỗi <b>hàng</b>, mỗi <b>cột</b> và mỗi <b>vùng màu</b> có đúng một quân, không chạm nhau (kể cả chéo). Giải dưới <b>3 phút</b> không gợi ý để nhận huy hiệu <b>⚡ Nữ hoàng tốc độ</b>!</p><div class="stat"><span>⏱ Thời gian: <b id="qtime">00:00</b></span><span id="qbadge">Mục tiêu: &lt; 03:00</span></div><div id="qb" style="display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(360px,88vw);aspect-ratio:1;margin:0 auto;border:3px solid #3a1028;border-radius:8px;overflow:hidden;background:#3a1028"></div><div class="msg" id="qmsg"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="qundo" disabled>Hoàn tác</button><button class="btn sm" id="qclr">Xóa hết</button><button class="btn sm" id="qhint">Gợi ý (còn 2)</button></div>`);
   if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => queens(id));
   function conflicts() {
     const qs = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c] === 2) qs.push([r, c]);
@@ -1924,7 +1979,20 @@ function queens(id) {
     }).join('')).join('');
     $('qhint').textContent = `Gợi ý (còn ${hints})`; $('qhint').disabled = hints <= 0; if ($('qundo')) $('qundo').disabled = !qhist.length;
     $('qmsg').textContent = bad.size ? 'Có quân hậu đang đụng nhau (màu đỏ) nè.' : qs.length ? `${qs.length}/8 quân hậu` : '';
-    if (qs.length === N && !bad.size) { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 14 (nhỏ)', game: 'Tám quân hậu', result: 'Hoàn thành', mistakes: `Dùng ${2 - hints} gợi ý` }); setTimeout(() => { setIn(head('Ngăn 14 · trò nhỏ', 'Tám quân hậu') + miniWin(id, 'Nữ hoàng logic ♛', 'Tám quân hậu, không quân nào đụng quân nào. Em giỏi thật đó.')); say('Ngăn 14 nhỏ xong! Ngăn 14 lớn là ổ khóa cuối cùng.'); }, 550); }
+    if (qs.length === N && !bad.size && !qDone) {
+      qDone = true; clearInterval(qTimer);
+      const speedQueen = qSec <= 180 && hints === 2;
+      const tStr = fmtQ(qSec);
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 14 (nhỏ)', game: 'Tám quân hậu', result: 'Hoàn thành', duration: tStr, mistakes: `Dùng ${2 - hints} gợi ý`, detail: speedQueen ? '⚡ Nữ hoàng tốc độ' : '' });
+      setTimeout(() => {
+        const title = speedQueen ? '⚡ Nữ hoàng tốc độ ♛' : 'Nữ hoàng logic ♛';
+        const msg = speedQueen
+          ? `Xuất sắc! Em giải sạch 8 quân hậu chỉ trong ${tStr} mà không cần 1 gợi ý nào — xứng danh Nữ hoàng tốc độ! ⚡💕`
+          : `Tám quân hậu hoàn hảo sau ${tStr}, không quân nào đụng quân nào. Em giỏi thật đó.`;
+        setIn(head('Ngăn 14 · trò nhỏ', 'Tám quân hậu') + miniWin(id, title, msg));
+        say('Ngăn 14 nhỏ xong! Ngăn 14 lớn là ổ khóa cuối cùng.');
+      }, 550);
+    }
   }
   const setCell = (r, c, v) => { qhist.push(B.map(row => row.slice())); if (qhist.length > 80) qhist.shift(); B[r][c] = v; draw(); };
   $('qb').onclick = e => { const b = e.target.closest('[data-r]'); if (b) setCell(+b.dataset.r, +b.dataset.c, (B[+b.dataset.r][+b.dataset.c] + 1) % 3); };
