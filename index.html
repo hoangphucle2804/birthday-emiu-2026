@@ -318,6 +318,57 @@ html,body{overscroll-behavior-x:none}
 #trx:not(.out) svg{animation:trxb 1s ease-in-out infinite}
 @keyframes trxb{50%{transform:translate(-50%,-50%) scale(1.12)}}
 @media(max-width:560px){.bot-txt{font-size:12.5px}.prog-pill{padding:5px 10px;gap:6px;font-size:11.5px}}
+
+/* ===== Rapunzel Pixel Companion (Top of 3D Gift Box) ===== */
+.rap-wrap{position:fixed;left:0;top:0;z-index:26;pointer-events:none;will-change:transform}
+.rap-stage{position:relative;width:96px;height:144px;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rap-shadow{position:absolute;bottom:2px;left:50%;width:58px;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(12,2,8,.56) 0%,rgba(12,2,8,.20) 55%,transparent 75%);transition:transform .2s,opacity .2s;pointer-events:none}
+.rap-body{position:relative;width:96px;height:144px;transform-origin:50% 100%}
+.rap-sprite{width:96px;height:144px;background:url('images/rapunzel-idle.png') 0 0 / 576px 144px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38));animation:rap-idle .75s steps(6) infinite}
+.rap-stage.flip .rap-sprite{transform:scaleX(-1)}
+.rap-stage.walk .rap-sprite{background-image:url('images/rapunzel-walk.png');background-size:768px 144px;animation:rap-walk .6667s steps(8) infinite}
+.rap-stage.jump .rap-sprite{background-image:url('images/rapunzel-jump.png');background-size:576px 144px;animation:rap-idle .6s steps(6) 1 forwards}
+.rap-stage.jump .rap-body{animation:rap-jump-lift .6s cubic-bezier(.28,.84,.42,1)}
+.rap-stage.jump .rap-shadow{animation:rap-sh-jump .6s cubic-bezier(.28,.84,.42,1)}
+.rap-stage.happy .rap-sprite{background-image:url('images/rapunzel-happy.png');background-size:576px 144px;animation:rap-idle .6s steps(6) infinite}
+.rap-stage.happy .rap-shadow{animation:rap-sh-happy .6s ease-in-out infinite}
+.rap-stage.sad .rap-sprite{background-image:url('images/rapunzel-sad.png');background-size:576px 144px;animation:rap-idle .95s steps(6) infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.38)) saturate(.88)}
+.rap-emo{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:17px;pointer-events:none;white-space:nowrap;opacity:0}
+.rap-emo.pop{animation:rap-emo-float 1.35s ease-out forwards}
+.rap-bub{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.9);min-width:120px;max-width:210px;padding:6px 11px;border-radius:14px;background:rgba(42,11,28,.93);border:1px solid rgba(240,195,122,.55);color:#fff4f8;font:600 12px/1.35 Quicksand,sans-serif;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.rap-bub.on{opacity:1;transform:translateX(-50%) scale(1)}
+.rap-bub::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(42,11,28,.93)}
+@keyframes rap-idle{to{background-position:-576px 0}}
+@keyframes rap-walk{to{background-position:-768px 0}}
+@keyframes rap-jump-lift{
+  0%,100%{transform:translateY(0)}
+  45%{transform:translateY(-20px)}
+}
+@keyframes rap-sh-jump{
+  0%,100%{transform:translateX(-50%) scale(1);opacity:.85}
+  45%{transform:translateX(-50%) scale(.66);opacity:.38}
+}
+@keyframes rap-sh-happy{
+  0%,100%{transform:translateX(-50%) scale(1);opacity:.85}
+  50%{transform:translateX(-50%) scale(.84);opacity:.58}
+}
+@keyframes rap-emo-float{
+  0%{opacity:0;transform:translate(-50%,8px) scale(.6)}
+  20%{opacity:1;transform:translate(-50%,-8px) scale(1.1)}
+  100%{opacity:0;transform:translate(-50%,-40px) scale(.95)}
+}
+@media(max-width:640px){
+  .rap-stage,.rap-body,.rap-sprite{width:76px;height:114px}
+  .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .75s steps(6) infinite}
+  .rap-stage.walk .rap-sprite{background-size:608px 114px;animation:rap-walk-sm .6667s steps(8) infinite}
+  .rap-stage.jump .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .6s steps(6) 1 forwards}
+  .rap-stage.happy .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .6s steps(6) infinite}
+  .rap-stage.sad .rap-sprite{background-size:456px 114px;animation:rap-idle-sm .95s steps(6) infinite}
+  .rap-shadow{width:46px;height:10px}
+}
+@keyframes rap-idle-sm{to{background-position:-456px 0}}
+@keyframes rap-walk-sm{to{background-position:-608px 0}}
+@media(prefers-reduced-motion:reduce){.rap-sprite,.rap-body,.rap-shadow{animation:none !important}}
 </style>
 <link rel="preload" as="audio" href="audio/psycho-piano.m4a">
 </head>
@@ -355,6 +406,15 @@ html,body{overscroll-behavior-x:none}
     <button class="btn sm" id="tAll">Đánh dấu 4 trò lớn xong</button>
     <button class="btn sm" id="tReset">Xóa toàn bộ tiến độ</button>
     <button class="btn sm" id="tOff">Tắt chế độ thử</button>
+  </div>
+</div>
+
+<div class="rap-wrap" id="rapWrap" aria-label="Công chúa Rapunzel">
+  <div class="rap-stage" id="rapStage" role="button" tabindex="0" aria-label="Chạm vào công chúa Rapunzel">
+    <div class="rap-bub" id="rapBub"></div>
+    <div class="rap-emo" id="rapEmo"></div>
+    <div class="rap-shadow"></div>
+    <div class="rap-body"><div class="rap-sprite"></div></div>
   </div>
 </div>
 
@@ -1006,6 +1066,7 @@ function tryOpenBox(fromRibbon = false) {
   cam.targetTheta = 0; cam.targetPhi = 0.14;
   SFX.swish(); burst(25); renderGrid(); greet(); tickCountdown();
   window.EMIU_LOG && EMIU_LOG({ event: 'Mở hộp quà', drawer: 'Trang chủ', game: 'Hộp quà Công chúa', result: 'Đã kéo nơ' });
+  window.rapunzelReact && rapunzelReact('happy', 'Hộp quà mở rồi kìa em ơi!! 🎀✨');
 }
 
 $('btnOpen').addEventListener('click', () => { if (S.ribbon) tryOpenBox(); });
@@ -1125,6 +1186,7 @@ function openNotesBook() {
 if ($('btnNotes')) $('btnNotes').onclick = openNotesBook;
 function miniWin(id, title, text) {
   S.minis[id] = true;
+  window.rapunzelReact && rapunzelReact('happy');
   if (!S.notes) S.notes = {};
   S.notes[id] = { title, text };
   save(); burst(120); SFX.win();
@@ -1140,6 +1202,7 @@ function openDrawer(obj, x, y) {
   if (!isOpen(d.day)) {
     SFX.bad(); shakeT = 16;
     say(`Ngăn ${d.day} chưa tới ngày mở đâu em. Còn ${until(d.day)} nữa 🤫`);
+    window.rapunzelReact && rapunzelReact('sad', `Ngăn ${d.day} chưa mở đâu em ơi 🤫`);
     return;
   }
   if (d.id === 'c') return center(obj);
@@ -1341,7 +1404,7 @@ function caro11() {
     setTimeout(() => {
       const mv = aiPick(); if (mv) { B[mv[0]][mv[1]] = 2; last = mv; }
       const aw = checkWin(2);
-      if (aw) { over = true; draw(aw); SFX.bad(); losses++; window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Thua lượt', duration: `${hist.length} nước`, detail: `Lần thua thứ ${losses}` }); $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
+      if (aw) { over = true; draw(aw); SFX.bad(); losses++; window.rapunzelReact && rapunzelReact('sad'); window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Thua lượt', duration: `${hist.length} nước`, detail: `Lần thua thứ ${losses}` }); $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
       over = false; draw(); $('cmsg').textContent = `Lượt của em ♥ · Nước ${hist.length + 1}`;
     }, 260);
   };
@@ -1846,6 +1909,17 @@ const clock = new THREE.Clock();
 
   for (const o of drawerObjs) o.group.position.z += (o.targetZ - o.group.position.z) * 0.14;
   renderer.render(scene, camera);
+  {
+    const vL = new THREE.Vector3(-BW * 0.42, BH / 2 + WALL * 0.72, 0.22);
+    const vR = new THREE.Vector3(BW * 0.42, BH / 2 + WALL * 0.72, 0.22);
+    boxGroup.localToWorld(vL); vL.project(camera);
+    boxGroup.localToWorld(vR); vR.project(camera);
+    const x1 = (vL.x * 0.5 + 0.5) * innerWidth;
+    const x2 = (vR.x * 0.5 + 0.5) * innerWidth;
+    const y1 = (-vL.y * 0.5 + 0.5) * innerHeight;
+    const y2 = (-vR.y * 0.5 + 0.5) * innerHeight;
+    window.__rapBoxTop = { leftX: Math.min(x1, x2), rightX: Math.max(x1, x2), y: (y1 + y2) * 0.5 };
+  }
   requestAnimationFrame(animate);
 })();
 
@@ -1976,6 +2050,152 @@ window.EMIU_LOG = (() => {
       }).catch(() => {});
     } catch (e) {}
   };
+})();
+</script>
+<script>
+(() => {
+  const wrap = document.getElementById('rapWrap');
+  const stage = document.getElementById('rapStage');
+  const bub = document.getElementById('rapBub');
+  const emo = document.getElementById('rapEmo');
+  if (!wrap || !stage) return;
+  ['idle','walk','jump','happy','sad'].forEach(k=>{const im=new Image();im.src=`images/rapunzel-${k}.png`;});
+
+  const TAP_LINES = [
+    'Hì hì, công chúa chạm em đó hả? 💛',
+    'Chúc em sinh nhật thật vui nha ✨',
+    'Mở thử ngăn hôm nay đi em 🎀',
+    'Tóc dài bay bay trên nóc hộp nè~ 💫',
+    'Em giỏi quá trời luôn á 💕'
+  ];
+  const HAPPY_LINES = [
+    'Giỏi quá đi mất!! 🎉💛',
+    'Hoan hô công chúa!! ✨💕',
+    'Đỉnh nóc kịch trần luôn á 👑'
+  ];
+  const SAD_LINES = [
+    'Huhu chưa được rồi, thử lại nha 💧',
+    'Tiếc quá à… cố lên em ơi 🥺',
+    'Chưa tới ngày mở đâu nè 🤫'
+  ];
+
+  // Normalized position u in [0.08 .. 0.92] along the top roof of the 3D gift box
+  let u = 0.5, targetU = 0.5, dir = 1, state = 'idle';
+  let stateUntil = performance.now() + 2400;
+  let emoLockUntil = 0, bubTimer = 0, lastT = performance.now();
+
+  function spriteSize() { return innerWidth <= 640 ? [76, 114] : [96, 144]; }
+  function showBub(text, ms = 2600) {
+    if (!bub) return;
+    bub.textContent = text;
+    bub.classList.add('on');
+    clearTimeout(bubTimer);
+    bubTimer = setTimeout(() => bub.classList.remove('on'), ms);
+  }
+  function spawnEmo(sym) {
+    if (!emo) return;
+    emo.textContent = sym;
+    emo.classList.remove('pop');
+    void emo.offsetWidth;
+    emo.classList.add('pop');
+  }
+
+  function react(mood, customMsg) {
+    const now = performance.now();
+    stage.classList.remove('walk', 'jump', 'happy', 'sad');
+    void stage.offsetWidth;
+    if (mood === 'jump') {
+      state = 'jump';
+      emoLockUntil = now + 660;
+      stateUntil = now + 2200;
+      stage.classList.add('jump');
+      spawnEmo('✨');
+      if (customMsg !== false) showBub(customMsg || TAP_LINES[Math.floor(Math.random() * TAP_LINES.length)]);
+      window.SFX && SFX.pop();
+    } else if (mood === 'happy') {
+      state = 'happy';
+      emoLockUntil = now + 2000;
+      stateUntil = now + 3200;
+      stage.classList.add('happy');
+      spawnEmo('💛✨♥');
+      showBub(customMsg || HAPPY_LINES[Math.floor(Math.random() * HAPPY_LINES.length)], 3200);
+    } else if (mood === 'sad') {
+      state = 'sad';
+      emoLockUntil = now + 2000;
+      stateUntil = now + 3000;
+      stage.classList.add('sad');
+      spawnEmo('💧');
+      showBub(customMsg || SAD_LINES[Math.floor(Math.random() * SAD_LINES.length)], 2800);
+    }
+  }
+  window.rapunzelReact = react;
+
+  let tapCount = 0;
+  stage.addEventListener('click', e => {
+    e.stopPropagation();
+    tapCount++;
+    if (tapCount % 5 === 0) react('happy', 'Yêu em nhiều lắm luôn á! 💛✨');
+    else react('jump');
+  });
+  stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stage.click(); } });
+
+  function pickNextWalk(now) {
+    let nu = 0.1 + Math.random() * 0.8;
+    if (Math.abs(nu - u) < 0.28) nu = u < 0.5 ? 0.72 + Math.random() * 0.18 : 0.1 + Math.random() * 0.18;
+    targetU = Math.max(0.08, Math.min(0.92, nu));
+    dir = targetU >= u ? 1 : -1;
+    stage.classList.toggle('flip', dir < 0);
+    stage.classList.remove('jump', 'happy', 'sad');
+    stage.classList.add('walk');
+    state = 'walk';
+    stateUntil = now + 8000;
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const sheetOpen = document.getElementById('sheet') && !document.getElementById('sheet').hidden;
+    wrap.style.opacity = sheetOpen ? '0.2' : '1';
+    wrap.style.transition = 'opacity .25s';
+
+    if (now >= emoLockUntil) {
+      if (state === 'jump' || state === 'happy' || state === 'sad') {
+        stage.classList.remove('jump', 'happy', 'sad');
+        state = 'idle';
+      }
+      if (state === 'walk' && !sheetOpen) {
+        const speedU = 0.22; // traverses ~22% of box roof per second
+        const du = targetU - u;
+        if (Math.abs(du) <= speedU * dt + 0.008) {
+          u = targetU;
+          state = 'idle';
+          stage.classList.remove('walk');
+          stateUntil = now + 2400 + Math.random() * 2600;
+        } else {
+          u += Math.sign(du) * speedU * dt;
+        }
+      } else if (state === 'idle' && !sheetOpen && now >= stateUntil) {
+        if (Math.random() < 0.16) react('jump', false);
+        else pickNextWalk(now);
+      }
+    }
+
+    const [sw, sh] = spriteSize();
+    const roof = window.__rapBoxTop;
+    let px, py;
+    if (roof && isFinite(roof.leftX) && isFinite(roof.rightX) && isFinite(roof.y)) {
+      const span = Math.max(20, roof.rightX - roof.leftX);
+      px = roof.leftX + u * span - sw * 0.5;
+      // Plant shoes cleanly on top of the 3D box roof (+6px accounts for 5px bottom transparent margin in sprite)
+      py = Math.max(44, roof.y - sh + 6);
+    } else {
+      px = innerWidth * 0.5 - sw * 0.5;
+      py = Math.max(60, innerHeight * 0.28 - sh);
+    }
+    wrap.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
