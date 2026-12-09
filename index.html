@@ -1005,6 +1005,7 @@ function tryOpenBox(fromRibbon = false) {
   $('btnOpen').textContent = 'Khép cánh hộp';
   cam.targetTheta = 0; cam.targetPhi = 0.14;
   SFX.swish(); burst(25); renderGrid(); greet(); tickCountdown();
+  window.EMIU_LOG && EMIU_LOG({ event: 'Mở hộp quà', drawer: 'Trang chủ', game: 'Hộp quà Công chúa', result: 'Đã kéo nơ' });
 }
 
 $('btnOpen').addEventListener('click', () => { if (S.ribbon) tryOpenBox(); });
@@ -1152,6 +1153,7 @@ function openDrawer(obj, x, y) {
 }
 function love() {
   S.minis.love = true; save();
+  window.EMIU_LOG && EMIU_LOG({ event: 'Đọc lời nhắn', drawer: 'Ngăn trái tim', game: 'Lời nhắn nhỏ', result: 'Hoàn thành' });
   sheet(`${head('Ngăn trái tim', 'Một lời nhắn nhỏ')}<div class="note">${esc(LOVE_NOTE)}</div><div style="text-align:center;margin-top:16px"><button class="btn main" data-close>Cất lại vào hộp</button></div>`);
   sheetLockBackdrop = true;
 }
@@ -1312,6 +1314,7 @@ function caro11() {
     burst(100); SFX.win(); renderGrid();
     if (!S.notes) S.notes = {};
     S.notes.b11 = { title: 'Công chúa thắng rồi ♥', text: 'Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.' };
+    window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Hoàn thành', duration: `${hist.length} nước`, mistakes: `Đi lại còn ${undoLeft}` });
     save();
     setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><div class="note" style="text-align:left;margin:12px 0">Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</div><button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true, guardMs: 1100 });
     say('Ngăn 11 lớn xong rồi! Mai là ngăn 12 nha em.');
@@ -1338,7 +1341,7 @@ function caro11() {
     setTimeout(() => {
       const mv = aiPick(); if (mv) { B[mv[0]][mv[1]] = 2; last = mv; }
       const aw = checkWin(2);
-      if (aw) { over = true; draw(aw); SFX.bad(); losses++; $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
+      if (aw) { over = true; draw(aw); SFX.bad(); losses++; window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Thua lượt', duration: `${hist.length} nước`, detail: `Lần thua thứ ${losses}` }); $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
       over = false; draw(); $('cmsg').textContent = `Lượt của em ♥ · Nước ${hist.length + 1}`;
     }, 260);
   };
@@ -1371,7 +1374,7 @@ function memory(id) {
       if (a.dataset.k === b.dataset.k) {
         a.classList.add('m'); b.classList.add('m'); open = []; got++; SFX.chime(); $('pr').textContent = got + '/8 cặp';
         const r = b.getBoundingClientRect(); burst(18, r.left + r.width / 2, r.top + r.height / 2);
-        if (got === 8) setTimeout(() => { setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + miniWin(id, 'Trí nhớ siêu đỉnh!', `Em tìm đủ 8 cặp sau ${moves} lượt lật. Còn anh thì chỉ cần nhớ một thứ thôi: em.`)); say('Ngăn 9 nhỏ xong rồi! Ngăn 9 lớn vẫn đang chờ em đó.'); }, 650);
+        if (got === 8) { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 9 (nhỏ)', game: 'Lật thẻ tìm cặp', result: 'Hoàn thành', duration: `${moves} lượt lật` }); setTimeout(() => { setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + miniWin(id, 'Trí nhớ siêu đỉnh!', `Em tìm đủ 8 cặp sau ${moves} lượt lật. Còn anh thì chỉ cần nhớ một thứ thôi: em.`)); say('Ngăn 9 nhỏ xong rồi! Ngăn 9 lớn vẫn đang chờ em đó.'); }, 650); }
       } else { busy = true; setTimeout(() => { a.classList.remove('f'); b.classList.remove('f'); open = []; busy = false; }, 750); }
     }
   };
@@ -1422,10 +1425,12 @@ function mastermind(id) {
       guesses.push({ g: [...cur], cl }); cur = [];
       if (cl.exact === 4) {
         S.minis.m10_mm = true; save();
+        window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 10 (2/2)', game: 'Phá Két Đá Quý', result: 'Hoàn thành', duration: `${guesses.length}/8 lượt` });
         if (S.minis.m10_wordle) { setIn(head('Ngăn 10 · hoàn thành', 'Phá két thành công!') + miniWin(id, 'Bậc thầy giải mã 💎', `Em phá két đá quý sau ${guesses.length} lượt và hoàn thành cả 2 trò ngăn 10!`)); say('Ngăn 10 xong sạch sẽ luôn!'); }
         else { burst(60); SFX.win(); setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Mở két thành công! 💎</h3><p>Em giải ra mật mã sau ${guesses.length} lượt. Còn trò 1 (Wordle) nữa nha!</p><button class="btn main" id="goWd2">Chơi tiếp Wordle →</button></div>`); $('goWd2').onclick = () => wordle(id); }
       } else if (guesses.length >= MAX) {
         SFX.bad();
+        window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 10 (2/2)', game: 'Phá Két Đá Quý', result: 'Thua lượt', duration: '8/8 lượt' });
         setIn(`${head('Ngăn 10 · trò 2/2', 'Phá Két Đá Quý')}<div class="win"><h3>Hết 8 lượt rồi!</h3><p>Mã bí mật của Anh Bot là:</p><div class="mm-pegs" style="justify-content:center;margin-bottom:14px">${secret.map(i => `<span class="mm-peg on" style="background-image:url('${COLS_MM[i].img}');border-color:${COLS_MM[i].ring}"></span>`).join('')}</div><button class="btn main" id="mmRe">Thử ván mới</button></div>`);
         $('mmRe').onclick = () => mastermind(id);
       } else { SFX.tap(); draw(); }
@@ -1462,8 +1467,8 @@ function wordle(id) {
         flipping = false;
         const wkb = $('wkb'); if (!wkb) return;
         wkb.querySelectorAll('[data-k]').forEach(b => { const s = keyState[b.dataset.k]; if (s) b.className = s; });
-        if (win) { over = true; S.minis.m10_wordle = true; save(); setTimeout(() => { if (S.minis.m10_mm) { setIn(head('Ngăn 10 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'YÊU EM ♥', `Em đoán ra sau ${r} lần và mở xong cả 2 trò ngăn 10!`)); say('Ngăn 10 xong hết rồi! Mai có hai ngăn mới đang chờ em đó 😏'); } else { burst(60); SFX.win(); setIn(`${head('Ngăn 10 · trò 1/2', 'Từ bí mật')}<div class="win"><h3>YÊU EM ♥</h3><p>Em đoán ra sau ${r} lần! Còn trò 2 (Phá Két Đá Quý của Anh Bot) nữa nha.</p><button class="btn main" id="goMM2">Chơi tiếp Phá Két Đá Quý →</button></div>`); $('goMM2').onclick = () => mastermind(id); } }, 450); }
-        else if (r >= rows) { over = true; $('wmsg').innerHTML = 'Hết lượt rồi! <button class="btn sm" id="wre">Chơi lại</button>'; $('wre').onclick = () => wordle(id); }
+        if (win) { over = true; S.minis.m10_wordle = true; save(); window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 10 (1/2)', game: 'Từ bí mật (Wordle)', result: 'Hoàn thành', duration: `${r}/6 lượt` }); setTimeout(() => { if (S.minis.m10_mm) { setIn(head('Ngăn 10 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'YÊU EM ♥', `Em đoán ra sau ${r} lần và mở xong cả 2 trò ngăn 10!`)); say('Ngăn 10 xong hết rồi! Mai có hai ngăn mới đang chờ em đó 😏'); } else { burst(60); SFX.win(); setIn(`${head('Ngăn 10 · trò 1/2', 'Từ bí mật')}<div class="win"><h3>YÊU EM ♥</h3><p>Em đoán ra sau ${r} lần! Còn trò 2 (Phá Két Đá Quý của Anh Bot) nữa nha.</p><button class="btn main" id="goMM2">Chơi tiếp Phá Két Đá Quý →</button></div>`); $('goMM2').onclick = () => mastermind(id); } }, 450); }
+        else if (r >= rows) { over = true; window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 10 (1/2)', game: 'Từ bí mật (Wordle)', result: 'Thua lượt', duration: '6/6 lượt' }); $('wmsg').innerHTML = 'Hết lượt rồi! <button class="btn sm" id="wre">Chơi lại</button>'; $('wre').onclick = () => wordle(id); }
         else $('wmsg').textContent = ['Gần rồi đó!', 'Thử lại nha em.', 'Nhìn ô màu hồng kìa.'][r % 3];
       }, 5 * 200 + 240);
       return;
@@ -1512,9 +1517,10 @@ function aim(id) {
     a.querySelectorAll('.tg').forEach(x => x.remove());
     if (win) {
       S.minis.m11_aim = true; save();
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (1/2)', game: 'Phòng tập bắn của Clove', result: 'Hoàn thành', duration: `Còn ${t}s`, detail: `${hits}/${NEED} tim` });
       if (S.minis.m11_type) { setIn(head('Ngăn 11 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'Hoàn thành cả 2 trò!', 'Tay bắn tỉa và tay gõ phím đỉnh cao. Ngăn 11 lớn đang chờ em đó.')); say('Ngăn 11 nhỏ xong hết rồi! Giờ mở ngăn 11 lớn (Cờ Caro) đi em.'); }
       else { burst(60); SFX.win(); setIn(`${head('Ngăn 11 · trò 1/2', 'Phòng tập bắn của Clove')}<div class="win"><h3>Headshot! 🎯</h3><p>Em bắn đủ ${NEED} trái tim với ${t} giây còn dư. Còn trò 2 (Bắn chữ tốc độ) nữa nha!</p><button class="btn main" id="nextType">Chơi tiếp Bắn chữ tốc độ →</button></div>`); $('nextType').onclick = () => typeShoot(id); }
-    } else { a.innerHTML = `<div class="center"><div><p class="lead">Hết giờ! Em trúng ${hits}/${NEED}.</p><button class="btn main" id="ago2">Thử lại</button></div></div>`; $('ago2').onclick = () => aim(id); }
+    } else { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (1/2)', game: 'Phòng tập bắn của Clove', result: 'Thua lượt', detail: `Trúng ${hits}/${NEED} tim` }); a.innerHTML = `<div class="center"><div><p class="lead">Hết giờ! Em trúng ${hits}/${NEED}.</p><button class="btn main" id="ago2">Thử lại</button></div></div>`; $('ago2').onclick = () => aim(id); }
   }
   $('ago').onclick = () => { $('acen').remove(); spawn(); spawnT = setInterval(spawn, 620); tickT = setInterval(() => { t--; const at = $('at'); if (!at) return stop(); at.textContent = t; if (t <= 0) finish(false); }, 1000); };
 }
@@ -1629,9 +1635,10 @@ function typeShoot(id) {
     const ar = $('tpArena'); if (!ar) return;
     if (win) {
       S.minis.m11_type = true; save();
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (2/2)', game: 'Bắn chữ tốc độ', result: 'Hoàn thành', duration: `${score}/${GOAL} từ`, detail: `Còn ${lives} mạng` });
       if (S.minis.m11_aim) { setIn(head('Ngăn 11 · hoàn thành', 'Tuyệt vời!') + miniWin(id, 'Hoàn thành cả 2 trò!', 'Em vượt qua cả phòng tập bắn lẫn bão từ rơi tốc độ cao! Ngăn 11 lớn đang chờ em đó.')); say('Ngăn 11 nhỏ xong hết rồi! Giờ mở ngăn 11 lớn (Cờ Caro) đi em.'); }
       else { burst(60); SFX.win(); setIn(`${head('Ngăn 11 · trò 2/2', 'Bắn chữ tốc độ')}<div class="win"><h3>Siêu tốc độ! ⚡</h3><p>Em phá sạch ${GOAL} từ ở cả 3 đợt! Còn trò 1 (Phòng tập bắn của Clove) nữa nha.</p><button class="btn main" id="nextAim">Chơi tiếp Phòng tập bắn →</button></div>`); $('nextAim').onclick = () => aim(id); }
-    } else { ar.innerHTML = `<div class="center"><div><p class="lead">Hết mạng rồi! Em phá được ${score}/${GOAL} từ.</p><button class="btn main" id="tpRe">Thử lại</button></div></div>`; $('tpRe').onclick = () => typeShoot(id); }
+    } else { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (2/2)', game: 'Bắn chữ tốc độ', result: 'Thua lượt', detail: `Phá được ${score}/${GOAL} từ` }); ar.innerHTML = `<div class="center"><div><p class="lead">Hết mạng rồi! Em phá được ${score}/${GOAL} từ.</p><button class="btn main" id="tpRe">Thử lại</button></div></div>`; $('tpRe').onclick = () => typeShoot(id); }
   }
   $('tpGo').onclick = () => { $('tpcen').remove(); running = true; lastT = performance.now(); spawnAcc = 1.2; addEventListener('keydown', onKey); $('tpInp').focus(); raf = requestAnimationFrame(tick); };
 }
@@ -1657,6 +1664,7 @@ function slide(id) {
     const i = +b.dataset.i, em = tiles.indexOf(8); if (!nb(em).includes(i)) return;
     [tiles[i], tiles[em]] = [tiles[em], tiles[i]]; moves++; $('smv').textContent = moves + ' bước'; if (moves >= 60 && $('shelp')) $('shelp').hidden = false; draw();
     if (tiles.every((t, k) => t === k)) {
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 12 (nhỏ)', game: 'Ghép ảnh 3×3', result: 'Hoàn thành', duration: `${moves} bước` });
       $('sl').innerHTML = `<div style="grid-column:1/-1;grid-row:1/-1;border-radius:10px;background:url('${img}') center/cover"></div>`;
       setTimeout(() => { setIn(head('Ngăn 12 · trò nhỏ', 'Ghép lại tấm ảnh') + miniWin(id, 'Mảnh ghép hoàn hảo', `Em ghép xong sau ${moves} bước. Có những thứ chỉ cần đặt cạnh nhau là thành một bức tranh.`)); say('Ngăn 12 nhỏ xong! Ngăn 12 lớn hơi dài, em pha ly trà rồi hãy mở nha.'); }, 1100);
     }
@@ -1667,6 +1675,7 @@ function slide(id) {
   const unpeek = () => { const s = $('sl'); if (!s) return; s.style.background = ''; [...s.children].forEach(c => c.style.opacity = ''); };
   $('speek').onpointerup = unpeek; $('speek').onpointerleave = unpeek; $('speek').onpointercancel = unpeek;
   if ($('shelp')) $('shelp').onclick = () => {
+    window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 12 (nhỏ)', game: 'Ghép ảnh 3×3', result: 'Hoàn thành', duration: `${moves} bước`, detail: 'Nhờ Anh Bot ghép hộ' });
     tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
     $('sl').innerHTML = `<div style="grid-column:1/-1;grid-row:1/-1;border-radius:10px;background:url('${img}') center/cover"></div>`;
     setTimeout(() => { setIn(head('Ngăn 12 · trò nhỏ', 'Ghép lại tấm ảnh') + miniWin(id, 'Mảnh ghép hoàn hảo', 'Anh Bot phụ em ghép nốt phần cuối nè. Có những thứ chỉ cần đặt cạnh nhau là thành một bức tranh.')); say('Ngăn 12 nhỏ xong! Ngăn 12 lớn hơi dài, em pha ly trà rồi hãy mở nha.'); }, 900);
@@ -1688,8 +1697,8 @@ function friends(id) {
   const shell = () => `${head('Ngăn 13 · trò nhỏ', 'Đố vui Friends')}<div class="prog"><i style="width:${i / qs.length * 100}%"></i></div>`;
   function show() {
     if (i >= qs.length) {
-      if (score >= 4) { S.minis.m13_friends = true; save(); burst(60); SFX.win(); setIn(`${head('Ngăn 13 · trò 1/3', 'Đố vui Friends')}<div class="win"><h3>${score}/${qs.length} câu đúng!</h3><p>Fan cứng Friends là đây! Em còn 2 trò đấu máy cực cuốn (Bắn Tàu & Tiến Lên 3 Bot) trong ngăn 13 đó.</p><button class="btn main" id="back13">Về danh sách ngăn 13 →</button></div>`); $('back13').onclick = () => mini13Hub(id); }
-      else { setIn(shell() + `<div class="win"><h3>${score}/${qs.length}</h3><p>Cần ít nhất 4 câu đúng nha. Xem lại vài tập rồi thử lại?</p><button class="btn main" id="fre">Chơi lại</button></div>`); $('fre').onclick = () => friends(id); }
+      if (score >= 4) { S.minis.m13_friends = true; save(); window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (1/3)', game: 'Đố vui Friends', result: 'Hoàn thành', duration: `${score}/${qs.length} câu` }); burst(60); SFX.win(); setIn(`${head('Ngăn 13 · trò 1/3', 'Đố vui Friends')}<div class="win"><h3>${score}/${qs.length} câu đúng!</h3><p>Fan cứng Friends là đây! Em còn 2 trò đấu máy cực cuốn (Bắn Tàu & Tiến Lên 3 Bot) trong ngăn 13 đó.</p><button class="btn main" id="back13">Về danh sách ngăn 13 →</button></div>`); $('back13').onclick = () => mini13Hub(id); }
+      else { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (1/3)', game: 'Đố vui Friends', result: 'Thua lượt', duration: `${score}/${qs.length} câu` }); setIn(shell() + `<div class="win"><h3>${score}/${qs.length}</h3><p>Cần ít nhất 4 câu đúng nha. Xem lại vài tập rồi thử lại?</p><button class="btn main" id="fre">Chơi lại</button></div>`); $('fre').onclick = () => friends(id); }
       return;
     }
     const [q, o, a] = qs[i];
@@ -1732,7 +1741,7 @@ function queens(id) {
     }).join('')).join('');
     $('qhint').textContent = `Gợi ý (còn ${hints})`; $('qhint').disabled = hints <= 0; if ($('qundo')) $('qundo').disabled = !qhist.length;
     $('qmsg').textContent = bad.size ? 'Có quân hậu đang đụng nhau (màu đỏ) nè.' : qs.length ? `${qs.length}/8 quân hậu` : '';
-    if (qs.length === N && !bad.size) setTimeout(() => { setIn(head('Ngăn 14 · trò nhỏ', 'Tám quân hậu') + miniWin(id, 'Nữ hoàng logic ♛', 'Tám quân hậu, không quân nào đụng quân nào. Em giỏi thật đó.')); say('Ngăn 14 nhỏ xong! Ngăn 14 lớn là ổ khóa cuối cùng.'); }, 550);
+    if (qs.length === N && !bad.size) { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 14 (nhỏ)', game: 'Tám quân hậu', result: 'Hoàn thành', mistakes: `Dùng ${2 - hints} gợi ý` }); setTimeout(() => { setIn(head('Ngăn 14 · trò nhỏ', 'Tám quân hậu') + miniWin(id, 'Nữ hoàng logic ♛', 'Tám quân hậu, không quân nào đụng quân nào. Em giỏi thật đó.')); say('Ngăn 14 nhỏ xong! Ngăn 14 lớn là ổ khóa cuối cùng.'); }, 550); }
   }
   const setCell = (r, c, v) => { qhist.push(B.map(row => row.slice())); if (qhist.length > 80) qhist.shift(); B[r][c] = v; draw(); };
   $('qb').onclick = e => { const b = e.target.closest('[data-r]'); if (b) setCell(+b.dataset.r, +b.dataset.c, (B[+b.dataset.r][+b.dataset.c] + 1) % 3); };
@@ -1762,6 +1771,7 @@ if (TEST) {
 
 /* ===== Animation Loop (Cách A: Silk uncurls L & R -> dissolves into gold dust -> slow royal doors open) ===== */
 let doorAng = S.ribbon ? 2.15 : 0, ribTime = S.ribbon ? 2.6 : 0, dustBurstDone = S.ribbon, doorBurstDone = S.ribbon;
+try { if (!sessionStorage.getItem('emiu-logged-visit')) { sessionStorage.setItem('emiu-logged-visit', '1'); setTimeout(() => window.EMIU_LOG && EMIU_LOG({ event: 'Mở web', drawer: 'Trang chủ', game: 'Hộp quà Công chúa', detail: S.ribbon ? 'Hộp đang mở' : 'Hộp đang đóng' }), 400); } } catch (e) {}
 if (S.ribbon) { $('btnOpen').hidden = false; $('btnOpen').textContent = 'Khép cánh hộp'; cam.theta = cam.targetTheta = 0; cam.phi = cam.targetPhi = 0.08; }
 const clock = new THREE.Clock();
 (function animate() {
@@ -1931,6 +1941,41 @@ window.SFX = (() => {
   window.navTo = (href, x, y) => { if (rm) { location.href = href; return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { location.href = href; }, 820); };
   document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
   addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+<script>
+window.EMIU_LOG = (() => {
+  const URL = 'https://script.google.com/macros/s/AKfycbzVjbojj5F6cut2nzQzmXTWHQkZWYYnSV6I0Ali3blesvOeJuMf3hXeWi3PMkcfc1rb/exec';
+  function deviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    const browser = /Zalo/i.test(ua) ? 'Zalo' : /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Web';
+    return `${os} · ${browser} (${innerWidth}×${innerHeight})`;
+  }
+  function isTest() {
+    try { return location.hash === '#anh-thu' || localStorage.getItem('emiu-test') === '1'; } catch (e) { return false; }
+  }
+  return function log(p) {
+    try {
+      const payload = Object.assign({
+        event: '', drawer: '', game: '', result: '', duration: '', mistakes: '', detail: '',
+        device: deviceInfo()
+      }, p || {});
+      if (isTest()) payload.detail = (payload.detail ? payload.detail + ' ' : '') + '[Chế độ thử]';
+      fetch(URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  };
 })();
 </script>
 </body>
