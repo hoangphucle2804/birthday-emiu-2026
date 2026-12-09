@@ -411,5 +411,97 @@ window.EMIU_LOG = (() => {
   };
 })();
 </script>
+<script>
+(() => {
+  if (window.__EMIU_GAME_BGM) return;
+  window.__EMIU_GAME_BGM = true;
+  const BGM_VOL = 0.22;
+  let bgmOn = true;
+  try {
+    if (localStorage.getItem('emiu-bgm') === '0') bgmOn = false;
+    if (localStorage.getItem('emiu-sound') === '0') bgmOn = false;
+  } catch (e) {}
+
+  let aud = null, fadeT = null;
+  function fade(target) {
+    if (!aud) return;
+    clearInterval(fadeT);
+    fadeT = setInterval(() => {
+      if (!aud) return clearInterval(fadeT);
+      const d = target - aud.volume;
+      if (Math.abs(d) < 0.02) {
+        aud.volume = target;
+        if (target === 0) aud.pause();
+        clearInterval(fadeT);
+      } else {
+        aud.volume = Math.max(0, Math.min(1, aud.volume + (d > 0 ? 0.02 : -0.02)));
+      }
+    }, 55);
+  }
+  function ensureAud() {
+    if (aud) return aud;
+    aud = new Audio('../audio/psycho-piano.m4a');
+    aud.loop = true; aud.preload = 'auto'; aud.playsInline = true;
+    aud.volume = 0;
+    return aud;
+  }
+  function startPlay() {
+    if (!bgmOn || document.hidden) return;
+    if (window.SFX && !SFX.on) return;
+    const a = ensureAud();
+    const p = a.play();
+    if (p && p.then) p.then(() => fade(BGM_VOL)).catch(() => {});
+    else fade(BGM_VOL);
+  }
+  function stopPlay() { fade(0); }
+
+  // Hook into existing SFX.set so muting master sound also pauses BGM
+  if (window.SFX && typeof SFX.set === 'function') {
+    const origSet = SFX.set.bind(SFX);
+    SFX.set = v => { origSet(v); if (!v) stopPlay(); else if (bgmOn) startPlay(); syncBtn(); };
+  }
+
+  let mbtn = null;
+  const noteIcon = on => on
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+  function syncBtn() {
+    if (!mbtn) return;
+    const active = bgmOn && (!window.SFX || SFX.on);
+    mbtn.innerHTML = noteIcon(active);
+    mbtn.title = active ? 'Tắt nhạc nền' : 'Bật nhạc nền';
+    mbtn.setAttribute('aria-label', mbtn.title);
+    mbtn.style.opacity = active ? '1' : '0.62';
+  }
+  function mountBtn() {
+    const pill = document.querySelector('.uxpill');
+    if (!pill || document.getElementById('bgmToggleBtn')) return;
+    mbtn = document.createElement('button');
+    mbtn.id = 'bgmToggleBtn';
+    mbtn.type = 'button';
+    mbtn.setAttribute('data-nosfx', '1');
+    mbtn.onclick = () => {
+      bgmOn = !bgmOn;
+      try { localStorage.setItem('emiu-bgm', bgmOn ? '1' : '0'); } catch (e) {}
+      if (bgmOn) { if (window.SFX && !SFX.on) SFX.set(true); startPlay(); }
+      else stopPlay();
+      syncBtn();
+    };
+    pill.appendChild(mbtn);
+    syncBtn();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBtn);
+  else mountBtn();
+  setTimeout(mountBtn, 250);
+
+  const unlock = () => { startPlay(); };
+  document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+  document.addEventListener('keydown', unlock, { once: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPlay();
+    else if (bgmOn) startPlay();
+  });
+})();
+</script>
 </body>
 </html>
