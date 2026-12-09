@@ -1198,7 +1198,7 @@ function center(obj) {
 
 /* ===== Day 11 Big Game: Caro 11x11 ===== */
 function caro11() {
-  const N = 11; let B = Array.from({ length: N }, () => Array(N).fill(0)), over = false, last = null, losses = 0, hist = [];
+  const N = 11; let B = Array.from({ length: N }, () => Array(N).fill(0)), over = false, last = null, losses = 0, hist = [], undoLeft = 1;
   const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
   function checkWin(who) {
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (B[r][c] === who) {
@@ -1242,7 +1242,7 @@ function caro11() {
       const cls = `cc${v === 1 ? ' p' : v === 2 ? ' ai' : ''}${last && last[0] === r && last[1] === c ? ' last' : ''}${winSet.has(r + ',' + c) ? ' w' : ''}`;
       return `<button class="${cls}" data-r="${r}" data-c="${c}" ${v || over ? 'disabled' : ''}>${v === 1 ? '♥' : v === 2 ? '★' : ''}</button>`;
     }).join('')).join('');
-    if ($('cundo')) $('cundo').disabled = over || !hist.length;
+    if ($('cundo')) { $('cundo').textContent = `Đi lại (${undoLeft})`; $('cundo').disabled = over || undoLeft <= 0 || !hist.length; }
   }
   function winUnlock() {
     try { const cur = readLS('emiu-caro11') || {}; cur.done = true; localStorage.setItem('emiu-caro11', JSON.stringify(cur)); } catch (e) {}
@@ -1253,13 +1253,14 @@ function caro11() {
     setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><div class="note" style="text-align:left;margin:12px 0">Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</div><button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true, guardMs: 1100 });
     say('Ngăn 11 lớn xong rồi! Mai là ngăn 12 nha em.');
   }
-  setIn(`${head('Ngăn 11 · trò lớn', 'Cờ Caro với Anh Bot')}<p class="lead">Xếp đủ <b>5 trái tim ♥</b> liên tiếp để hạ Anh Bot ★ và mở ổ khóa vàng thứ hai!</p><div class="caro" id="cb"></div><div class="msg" id="cmsg">Lượt của em ♥</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="cundo" disabled>Đi lại</button><button class="btn sm" id="cre">Ván mới</button><button class="btn sm" id="cskip" hidden>Anh Bot nhường em đó ♥</button></div>`);
-  $('cre').onclick = () => { B = Array.from({ length: N }, () => Array(N).fill(0)); over = false; last = null; hist = []; $('cmsg').textContent = 'Lượt của em ♥'; draw(); };
+  setIn(`${head('Ngăn 11 · trò lớn', 'Cờ Caro với Anh Bot')}<p class="lead">Xếp đủ <b>5 trái tim ♥</b> liên tiếp để hạ Anh Bot ★ và mở ổ khóa vàng thứ hai!</p><div class="caro" id="cb"></div><div class="msg" id="cmsg">Lượt của em ♥</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="cundo" disabled>Đi lại (1)</button><button class="btn sm" id="cre">Ván mới</button><button class="btn sm" id="cskip" hidden>Anh Bot nhường em đó ♥</button></div>`);
+  $('cre').onclick = () => { B = Array.from({ length: N }, () => Array(N).fill(0)); over = false; last = null; hist = []; undoLeft = 1; $('cmsg').textContent = 'Lượt của em ♥'; draw(); };
   $('cundo').onclick = () => {
-    if (over || !hist.length) return;
+    if (over || undoLeft <= 0 || !hist.length) return;
     const prev = hist.pop();
+    undoLeft--;
     B = prev.B; last = prev.last;
-    $('cmsg').textContent = `Đã đi lại · Lượt của em ♥ (Nước ${hist.length + 1})`;
+    $('cmsg').textContent = `Đã đi lại (hết lượt đi lại ván này) · Lượt của em ♥`;
     draw();
   };
   $('cskip').onclick = winUnlock;
@@ -1275,7 +1276,7 @@ function caro11() {
       const mv = aiPick(); if (mv) { B[mv[0]][mv[1]] = 2; last = mv; }
       const aw = checkWin(2);
       if (aw) { over = true; draw(aw); SFX.bad(); losses++; $('cmsg').textContent = 'Anh Bot thắng mất rồi! Thử lại ván nữa nha.'; if (losses >= 2) $('cskip').hidden = false; return; }
-      over = false; draw(); $('cmsg').textContent = `Lượt của em ♥ · Nước ${hist.length + 1}`; if ($('cundo')) $('cundo').disabled = !hist.length;
+      over = false; draw(); $('cmsg').textContent = `Lượt của em ♥ · Nước ${hist.length + 1}`;
     }, 260);
   };
   draw();
