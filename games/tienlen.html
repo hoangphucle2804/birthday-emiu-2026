@@ -305,10 +305,12 @@ function playMove(p, cards) {
     over = true; render(true);
     if (p === 0) {
       try { localStorage.setItem(LS_KEY, JSON.stringify({ done: true })); } catch (e) {}
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (3/3)', game: 'Tiến Lên 3 Bot', result: 'Hoàn thành' });
       window.SFX && SFX.win();
       $('modalBody').innerHTML = `<h2>Công chúa về Nhất! 👑</h2><p>Em đánh gục cả Anh Bot, Clove Bot lẫn Joey Bot! Ngăn Tiến Lên đã hoàn thành ♥</p><div class="row"><button class="btn main" id="mRe">Đánh ván nữa</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
     } else {
       window.SFX && SFX.bad();
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (3/3)', game: 'Tiến Lên 3 Bot', result: 'Thua lượt', detail: `${NAMES[p]} về Nhất` });
       $('modalBody').innerHTML = `<h2>${NAMES[p]} về Nhất mất rồi!</h2><p>Chia ván mới phục thù ngay nha em!</p><div class="row"><button class="btn main" id="mRe">Đấu lại ngay</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
     }
     $('modal').hidden = false; $('mRe').onclick = deal;
@@ -399,6 +401,41 @@ window.SFX = (() => {
   const b = document.createElement('button'); b.innerHTML = icon(SFX.on); b.onclick = () => { SFX.set(!SFX.on); b.innerHTML = icon(SFX.on); }; box.appendChild(b);
   const a = document.createElement('a'); a.href = '../index.html'; a.innerHTML = '← Hộp quà'; box.appendChild(a);
   document.body.appendChild(box);
+})();
+</script>
+<script>
+window.EMIU_LOG = (() => {
+  const URL = 'https://script.google.com/macros/s/AKfycbzVjbojj5F6cut2nzQzmXTWHQkZWYYnSV6I0Ali3blesvOeJuMf3hXeWi3PMkcfc1rb/exec';
+  function deviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    const browser = /Zalo/i.test(ua) ? 'Zalo' : /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Web';
+    return `${os} · ${browser} (${innerWidth}×${innerHeight})`;
+  }
+  function isTest() {
+    try { return location.hash === '#anh-thu' || localStorage.getItem('emiu-test') === '1'; } catch (e) { return false; }
+  }
+  return function log(p) {
+    try {
+      const payload = Object.assign({
+        event: '', drawer: '', game: '', result: '', duration: '', mistakes: '', detail: '',
+        device: deviceInfo()
+      }, p || {});
+      if (isTest()) payload.detail = (payload.detail ? payload.detail + ' ' : '') + '[Chế độ thử]';
+      fetch(URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  };
 })();
 </script>
 </body>

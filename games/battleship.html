@@ -259,6 +259,7 @@ function aiTurn() {
     window.SFX && SFX.bad();
     if (player.ships.every(s => s.hits >= s.len)) {
       over = true; render();
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (2/3)', game: 'Bắn Tàu', result: 'Thua lượt', detail: $('bsStats') ? $('bsStats').textContent : '' });
       $('modalBody').innerHTML = `<h2>Anh Bot thắng ván này!</h2><p>Làm lại ván mới để phục thù nha em!</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn main" id="mRe">Bắn lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
       $('modal').hidden = false; $('mRe').onclick = start; return;
     }
@@ -277,6 +278,7 @@ $('eGrid').addEventListener('click', e => {
     if (enemy.ships.every(s => s.hits >= s.len)) {
       over = true; render();
       try { localStorage.setItem(LS_KEY, JSON.stringify({ done: true })); } catch (err) {}
+      window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (2/3)', game: 'Bắn Tàu', result: 'Hoàn thành', detail: $('bsStats') ? $('bsStats').textContent : '' });
       window.SFX && SFX.win();
       $('modalBody').innerHTML = `<h2>Đô đốc Công chúa thắng rồi! ⚓</h2><p>Em đánh chìm trọn bộ 5 chiến hạm Hoàng Gia của Anh Bot!</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn main" id="mRe">Chơi lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
       $('modal').hidden = false; $('mRe').onclick = start; return;
@@ -305,6 +307,41 @@ window.SFX = (() => {
   const box = document.createElement('div'); box.className = 'uxpill';
   const a = document.createElement('a'); a.href = '../index.html'; a.innerHTML = '← Hộp quà'; box.appendChild(a);
   document.body.appendChild(box);
+})();
+</script>
+<script>
+window.EMIU_LOG = (() => {
+  const URL = 'https://script.google.com/macros/s/AKfycbzVjbojj5F6cut2nzQzmXTWHQkZWYYnSV6I0Ali3blesvOeJuMf3hXeWi3PMkcfc1rb/exec';
+  function deviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    const browser = /Zalo/i.test(ua) ? 'Zalo' : /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Web';
+    return `${os} · ${browser} (${innerWidth}×${innerHeight})`;
+  }
+  function isTest() {
+    try { return location.hash === '#anh-thu' || localStorage.getItem('emiu-test') === '1'; } catch (e) { return false; }
+  }
+  return function log(p) {
+    try {
+      const payload = Object.assign({
+        event: '', drawer: '', game: '', result: '', duration: '', mistakes: '', detail: '',
+        device: deviceInfo()
+      }, p || {});
+      if (isTest()) payload.detail = (payload.detail ? payload.detail + ' ' : '') + '[Chế độ thử]';
+      fetch(URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  };
 })();
 </script>
 </body>

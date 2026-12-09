@@ -300,7 +300,7 @@ let pwTries = 0;
 function unlock() {
   const v = norm($('pw').value);
   if (!v) { $('pwmsg').textContent = 'Em nhập mật khẩu trước đã nha.'; return; }
-  if (v === norm(PASSWORD)) { S.done = true; save(); if ($('replayWrap')) $('replayWrap').hidden = false; window.SFX && SFX.win(); win(); }
+  if (v === norm(PASSWORD)) { S.done = true; save(); if ($('replayWrap')) $('replayWrap').hidden = false; window.SFX && SFX.win(); window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 14 (lớn)', game: 'Ô chữ của Công chúa', result: 'Hoàn thành', mistakes: `Dùng ${3 - S.hints} gợi ý` }); win(); }
   else { window.SFX && SFX.bad(); $('pwmsg').textContent = LINES.pwBad[pwTries++ % LINES.pwBad.length]; }
 }
 $('unlock').onclick = unlock;
@@ -374,6 +374,41 @@ window.SFX = (() => {
   window.coverThen = (fn, x, y) => { if (rm) { fn(); return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { fn(); setTimeout(() => { t.style.pointerEvents = 'none'; t.classList.add('out'); }, 180); }, 820); };
   document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
   addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+<script>
+window.EMIU_LOG = (() => {
+  const URL = 'https://script.google.com/macros/s/AKfycbzVjbojj5F6cut2nzQzmXTWHQkZWYYnSV6I0Ali3blesvOeJuMf3hXeWi3PMkcfc1rb/exec';
+  function deviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    const browser = /Zalo/i.test(ua) ? 'Zalo' : /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Web';
+    return `${os} · ${browser} (${innerWidth}×${innerHeight})`;
+  }
+  function isTest() {
+    try { return location.hash === '#anh-thu' || localStorage.getItem('emiu-test') === '1'; } catch (e) { return false; }
+  }
+  return function log(p) {
+    try {
+      const payload = Object.assign({
+        event: '', drawer: '', game: '', result: '', duration: '', mistakes: '', detail: '',
+        device: deviceInfo()
+      }, p || {});
+      if (isTest()) payload.detail = (payload.detail ? payload.detail + ' ' : '') + '[Chế độ thử]';
+      fetch(URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  };
 })();
 </script>
 </body>

@@ -721,6 +721,8 @@ function end(s) {
   const won = s === 'checkmate' && st.turn === 'b';
   const lost = s === 'checkmate' && st.turn === 'w';
   if (won) { prog.cleared[level] = true; window.SFX && SFX.win(); } else { prog.losses[level] = (prog.losses[level] || 0) + 1; window.SFX && SFX.bad(); }
+  const allCh = prog.cleared.every(Boolean);
+  window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 15', game: 'Cờ Vua 3D', result: won ? (allCh ? 'Hoàn thành' : `Thắng cấp ${level + 1}`) : (lost ? 'Thua lượt' : 'Hòa'), detail: `Cấp: ${LEVELS[level].name}` });
   prog.game = null; save();
   setStatus(won ? 'Em thắng rồi!' : lost ? 'Anh Bot thắng ván này' : 'Hòa cờ');
   say(won ? 'Anh thua tâm phục khẩu phục 🏳️' : lost ? 'Ván này anh may thôi, thử lại nha em 💕' : 'Hòa rồi… nhưng anh vẫn muốn thua em cơ.');
@@ -871,6 +873,41 @@ window.SFX = (() => {
   window.coverThen = (fn, x, y) => { if (rm) { fn(); return; } at(x, y); t.style.pointerEvents = 'auto'; t.classList.remove('out'); setTimeout(() => { fn(); setTimeout(() => { t.style.pointerEvents = 'none'; t.classList.add('out'); }, 180); }, 820); };
   document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target) return; const h = a.getAttribute('href'); if (!/\.html(#.*)?$/.test(h)) return; e.preventDefault(); navTo(h, e.clientX, e.clientY); });
   addEventListener('pageshow', e => { if (e.persisted) { t.classList.add('out'); t.style.pointerEvents = 'none'; } });
+})();
+</script>
+<script>
+window.EMIU_LOG = (() => {
+  const URL = 'https://script.google.com/macros/s/AKfycbzVjbojj5F6cut2nzQzmXTWHQkZWYYnSV6I0Ali3blesvOeJuMf3hXeWi3PMkcfc1rb/exec';
+  function deviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Khác';
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Macintosh/i.test(ua)) os = 'Mac';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    const browser = /Zalo/i.test(ua) ? 'Zalo' : /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Web';
+    return `${os} · ${browser} (${innerWidth}×${innerHeight})`;
+  }
+  function isTest() {
+    try { return location.hash === '#anh-thu' || localStorage.getItem('emiu-test') === '1'; } catch (e) { return false; }
+  }
+  return function log(p) {
+    try {
+      const payload = Object.assign({
+        event: '', drawer: '', game: '', result: '', duration: '', mistakes: '', detail: '',
+        device: deviceInfo()
+      }, p || {});
+      if (isTest()) payload.detail = (payload.detail ? payload.detail + ' ' : '') + '[Chế độ thử]';
+      fetch(URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  };
 })();
 </script>
 </body>
