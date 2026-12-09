@@ -980,6 +980,7 @@ function onTap(x, y) {
 function tryOpenBox(fromRibbon = false) {
   if (S.ribbon) {
     S.ribbon = false; save();
+    ribTime = Math.min(ribTime, 1.7);
     $('btnOpen').hidden = true;
     drawerObjs.forEach(o => { o.targetZ = o.baseZ; });
     cam.targetTheta = 0; cam.targetPhi = 0.17;
@@ -1677,7 +1678,7 @@ const clock = new THREE.Clock();
   sconceR.intensity = 0.8 + Math.cos(t * 1.9) * 0.08;
 
   if (S.ribbon) {
-    ribTime += dt;
+    ribTime = Math.min(2.6, ribTime + dt);
     const p = Math.min(1, ribTime / 1.55);
     const ks = Math.max(0.001, 1 - Math.min(1, ribTime / 0.45));
     silkKnot.scale.setScalar(ks); silkKnot.visible = ks > 0.02;
