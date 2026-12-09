@@ -729,6 +729,13 @@ const knotFoldL = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 10, 20), m
 knotFoldL.position.set(-0.08, 0, -0.02); knotFoldL.rotation.y = 0.5; knotFoldL.userData.kind = 'ribbon'; silkKnot.add(knotFoldL);
 const knotFoldR = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 10, 20), mSilkA);
 knotFoldR.position.set(0.08, 0, -0.02); knotFoldR.rotation.y = -0.5; knotFoldR.userData.kind = 'ribbon'; silkKnot.add(knotFoldR);
+const ribHitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+const ribHitBow = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 0.55), ribHitMat);
+ribHitBow.userData.kind = 'ribbon';
+silkKnot.add(ribHitBow);
+const ribHitBand = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.25, 0.85, 0.35), ribHitMat);
+ribHitBand.userData.kind = 'ribbon';
+silkKnot.add(ribHitBand);
 boxGroup.add(silkKnot);
 
 function updateSilkSash(mesh, dir, p, pullY, t) {
@@ -972,46 +979,63 @@ cvs.addEventListener('pointerdown', e => {
   const hit = hitTest(e.clientX, e.clientY);
   if (!S.ribbon && hit && hit.object.userData.kind === 'ribbon') {
     pullRib = { y0: e.clientY, moved: 0 };
+    cvs.style.cursor = 'grabbing';
     SFX.swish();
     return;
   }
-  drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: 0, lockedAxis: null };
 });
 cvs.addEventListener('pointermove', e => {
   if (pullRib) {
     const dy = Math.max(0, e.clientY - pullRib.y0);
     pullRib.moved = Math.max(pullRib.moved, dy);
-    const maxPull = isOpen(9) ? 110 : 28;
-    ribPullY = Math.min(maxPull, dy) / 110;
-    if (isOpen(9) && dy > 68) {
-      pullRib = null; ribPullY = 0; tryOpenBox(true);
+    const maxPull = isOpen(9) ? 95 : 28;
+    ribPullY = Math.min(maxPull, dy) / 95;
+    if (isOpen(9) && dy > 52) {
+      pullRib = null; ribPullY = 0; cvs.style.cursor = ''; tryOpenBox(true);
     }
     return;
   }
   if (!drag) {
-    if (S.ribbon && $('sheet').hidden && e.pointerType === 'mouse') {
+    if ($('sheet').hidden && e.pointerType === 'mouse') {
       const h = hitTest(e.clientX, e.clientY);
-      const hi = h && h.object.userData.kind === 'drawer' ? h.object.userData.index : -1;
-      cvs.style.cursor = hi >= 0 && isOpen(drawerObjs[hi].data.day) ? 'pointer' : 'grab';
-      drawerObjs.forEach((o, i) => {
-        if (o.targetZ <= o.baseZ + 0.2) o.targetZ = i === hi && isOpen(o.data.day) ? o.baseZ + 0.14 : o.baseZ;
-      });
+      if (!S.ribbon) {
+        cvs.style.cursor = (h && h.object.userData.kind === 'ribbon') ? 'grab' : 'default';
+      } else {
+        const hi = h && h.object.userData.kind === 'drawer' ? h.object.userData.index : -1;
+        cvs.style.cursor = hi >= 0 && isOpen(drawerObjs[hi].data.day) ? 'pointer' : 'grab';
+        drawerObjs.forEach((o, i) => {
+          if (o.targetZ <= o.baseZ + 0.2) o.targetZ = i === hi && isOpen(o.data.day) ? o.baseZ + 0.14 : o.baseZ;
+        });
+      }
     }
     return;
   }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const totalDx = e.clientX - drag.x0, totalDy = e.clientY - drag.y0;
   drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  // If box is closed and user clearly drags downward on the front, switch to pulling the ribbon instead of spinning!
+  if (!S.ribbon && !drag.lockedAxis && (Math.abs(totalDx) > 8 || Math.abs(totalDy) > 8)) {
+    if (totalDy > 10 && totalDy > Math.abs(totalDx) * 1.25) {
+      pullRib = { y0: drag.y0, moved: totalDy };
+      drag = null;
+      cvs.style.cursor = 'grabbing';
+      SFX.swish();
+      return;
+    }
+    drag.lockedAxis = 'spin';
+  }
   const sens = e.pointerType === 'touch' ? 0.0115 : 0.008;
   cam.targetTheta = Math.max(-Math.PI * 0.65, Math.min(Math.PI * 0.65, cam.targetTheta - dx * sens));
 });
 cvs.addEventListener('pointerup', e => {
   if (pullRib) {
-    pullRib = null; ribPullY = 0;
+    pullRib = null; ribPullY = 0; cvs.style.cursor = '';
     if (!isOpen(9)) {
       SFX.bad(); shakeT = 18;
       say(`Hộp sẽ mở vào 0 giờ ngày 9/12. Còn ${until(9)} nữa thôi 🎀`);
     } else {
-      say('Em kéo dải nơ lụa xuống dưới một chút để mở hộp quà nhé 🎀');
+      say('Kéo dải nơ lụa xuống dưới một chút để mở hộp quà nhé 🎀');
     }
     return;
   }
