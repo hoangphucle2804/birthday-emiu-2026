@@ -211,7 +211,7 @@ html,body{overscroll-behavior-x:none}
 .note-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}.note-card{background:linear-gradient(180deg,#fff8f0,#f6e7d8);color:#3a1028;border-radius:14px;padding:16px 18px;box-shadow:inset 0 0 0 1px rgba(179,58,98,.22)}.note-card .nk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a03459;margin-bottom:4px}.note-card h4{margin:0 0 6px;font:700 22px 'Dancing Script',cursive;color:#5a1229}.note-card p{margin:0;font-size:15px;line-height:1.65;white-space:pre-wrap}.replay-bar{display:flex;justify-content:center;margin:0 0 10px}.btn.note-btn{background:linear-gradient(135deg,rgba(255,143,177,.22),rgba(240,195,122,.18));border-color:rgba(240,195,122,.55);color:var(--gold)}
 
 /* Memory */
-.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;perspective:900px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;perspective:900px}@media(min-width:520px){.mem{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .mc{aspect-ratio:3/4;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .48s;position:relative}
 .mc.f{transform:rotateY(180deg)}
 .mc .a,.mc .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:grid;place-items:center}
@@ -450,7 +450,7 @@ Anh luôn ở đây.`;
 const DEFAULT_NOTES = {
   love: { k: 'Ngăn trái tim · Ngày 9', title: 'Một lời nhắn nhỏ', text: LOVE_NOTE },
   b9:   { k: 'Ngăn 9 · Khay ngọc Sudoku', title: 'Ổ khóa đầu tiên đã bật mở', text: 'Em đã lấp đầy khay ngọc Sudoku rồi! Trái tim vàng trong khay là anh gửi em đó.' },
-  m9:   { k: 'Ngăn 9 · Lật thẻ tìm cặp', title: 'Trí nhớ siêu đỉnh!', text: 'Em tìm đủ 8 cặp thẻ toàn những thứ em thích. Còn anh thì chỉ cần nhớ một thứ thôi: em.' },
+  m9:   { k: 'Ngăn 9 · Lật thẻ tìm cặp', title: 'Trí nhớ siêu đỉnh!', text: 'Em tìm đủ 10 cặp thẻ toàn những thứ em thích. Còn anh thì chỉ cần nhớ một thứ thôi: em.' },
   m10:  { k: 'Ngăn 10 · Wordle & Phá Két', title: 'YÊU EM ♥', text: 'Em vừa đoán ra từ bí mật vừa phá két đá quý thành công! Ngăn 10 xong sạch sẽ luôn.' },
   m11:  { k: 'Ngăn 11 · Ngắm bắn & Bắn chữ', title: 'Hoàn thành cả 2 trò!', text: 'Tay bắn tỉa và tay gõ phím đỉnh cao. Công chúa của anh giỏi quá trời!' },
   b11:  { k: 'Ngăn 11 · Cờ Caro', title: 'Ổ khóa thứ hai đã mở ♥', text: 'Đủ 5 trái tim liên tiếp, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.' },
@@ -1443,25 +1443,57 @@ const ICONS = {
   mic: '<rect x="38" y="14" width="24" height="42" rx="12" fill="#3a1028"/><path d="M28 46 a22 22 0 0 0 44 0" fill="none" stroke="#c9974a" stroke-width="5"/><rect x="47" y="68" width="6" height="14" fill="#c9974a"/><rect x="36" y="82" width="28" height="5" rx="2" fill="#c9974a"/>',
   plane: '<path d="M50 10 C 56 10, 56 22, 56 30 L 86 50 L 86 58 L 56 48 L 56 70 L 66 78 L 66 84 L 50 79 L 34 84 L 34 78 L 44 70 L 44 48 L 14 58 L 14 50 L 44 30 C 44 22, 44 10, 50 10Z" fill="#7aa6e8"/>',
   bow: '<path d="M24 20 C 70 26, 70 74, 24 80" fill="none" stroke="#b8743c" stroke-width="5"/><line x1="24" y1="20" x2="24" y2="80" stroke="#d9b3c2" stroke-width="2"/><line x1="14" y1="50" x2="88" y2="50" stroke="#3a1028" stroke-width="4"/><path d="M88 50 l-12 -7 v14z" fill="#3a1028"/>',
-  crown: '<path d="M16 70 L 20 32 L 36 50 L 50 24 L 64 50 L 80 32 L 84 70Z" fill="#f0c37a" stroke="#c9974a" stroke-width="3"/><circle cx="50" cy="58" r="5" fill="#e0607e"/>'
+  crown: '<path d="M16 70 L 20 32 L 36 50 L 50 24 L 64 50 L 80 32 L 84 70Z" fill="#f0c37a" stroke="#c9974a" stroke-width="3"/><circle cx="50" cy="58" r="5" fill="#e0607e"/>',
+  star: '<path d="M50 14 L60 38 L86 40 L66 57 L72 82 L50 68 L28 82 L34 57 L14 40 L40 38Z" fill="#f7c966" stroke="#d49334" stroke-width="3" stroke-linejoin="round"/>',
+  cake: '<rect x="20" y="54" width="60" height="28" rx="6" fill="#f7a8c0" stroke="#c85c80" stroke-width="3"/><rect x="28" y="38" width="44" height="18" rx="5" fill="#fff0f4" stroke="#c85c80" stroke-width="3"/><rect x="47" y="22" width="6" height="16" rx="2" fill="#f0c37a"/><path d="M50 10 C55 16,55 21,50 23 C45 21,45 16,50 10Z" fill="#ff9f43"/>'
 };
 function memory(id) {
-  const keys = Object.keys(ICONS), deck = keys.concat(keys).sort(() => Math.random() - .5);
-  const rb = isDone(id) ? `<div class="replay-bar"><button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button></div>` : '';
-  sheet(`${head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp')}${rb}<p class="lead">Tám cặp thẻ, toàn là những thứ em thích. Lật hai thẻ giống nhau để giữ chúng lại.</p><div class="mem" id="mem">${deck.map((k, i) => `<button class="mc" data-k="${k}" aria-label="Thẻ ${i + 1}"><span class="a"></span><span class="b"><svg viewBox="0 0 100 100">${ICONS[k]}</svg></span></button>`).join('')}</div><div class="stat"><span id="mv">0 lượt lật</span><span id="pr">0/8 cặp</span></div>`);
+  const MAX_MOVES = 22;
+  const keys = Object.keys(ICONS);
+  const deck = [...keys, ...keys];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const totalPairs = keys.length;
+  const rb = `<div class="replay-bar">${isDone(id) ? '<button class="btn sm note-btn" id="mNoteBtn">💌 Xem lại lời nhắn của anh</button>' : ''}<button class="btn sm" id="mShuffleBtn">🔀 Xáo bài mới</button></div>`;
+  sheet(`${head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp')}${rb}<p class="lead">Mười cặp thẻ toàn những thứ em thích. Tìm đủ ${totalPairs} cặp trong tối đa <b>${MAX_MOVES} lượt lật</b> nhé!</p><div class="mem" id="mem">${deck.map((k, i) => `<button class="mc" data-k="${k}" aria-label="Thẻ ${i + 1}"><span class="a"></span><span class="b"><svg viewBox="0 0 100 100">${ICONS[k]}</svg></span></button>`).join('')}</div><div class="stat"><span id="mv">Còn ${MAX_MOVES} lượt</span><span id="pr">0/${totalPairs} cặp</span></div>`);
   if ($('mNoteBtn')) $('mNoteBtn').onclick = () => openSingleNote(id, () => memory(id));
-  let open = [], moves = 0, got = 0, busy = false;
+  if ($('mShuffleBtn')) $('mShuffleBtn').onclick = () => memory(id);
+  let open = [], moves = 0, got = 0, busy = false, over = false;
   $('mem').onclick = e => {
-    const c = e.target.closest('.mc'); if (!c || busy || c.classList.contains('f')) return;
+    const c = e.target.closest('.mc'); if (!c || busy || over || c.classList.contains('f')) return;
     c.classList.add('f'); open.push(c);
     if (open.length === 2) {
-      moves++; $('mv').textContent = moves + ' lượt lật';
+      moves++;
+      const left = MAX_MOVES - moves;
+      $('mv').textContent = `Còn ${Math.max(0, left)} lượt`;
       const [a, b] = open;
       if (a.dataset.k === b.dataset.k) {
-        a.classList.add('m'); b.classList.add('m'); open = []; got++; SFX.chime(); $('pr').textContent = got + '/8 cặp';
+        a.classList.add('m'); b.classList.add('m'); open = []; got++; SFX.chime(); $('pr').textContent = `${got}/${totalPairs} cặp`;
         const r = b.getBoundingClientRect(); burst(18, r.left + r.width / 2, r.top + r.height / 2);
-        if (got === 8) { window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 9 (nhỏ)', game: 'Lật thẻ tìm cặp', result: 'Hoàn thành', duration: `${moves} lượt lật` }); setTimeout(() => { setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + miniWin(id, 'Trí nhớ siêu đỉnh!', `Em tìm đủ 8 cặp sau ${moves} lượt lật. Còn anh thì chỉ cần nhớ một thứ thôi: em.`)); say('Ngăn 9 nhỏ xong rồi! Ngăn 9 lớn vẫn đang chờ em đó.'); }, 650); }
-      } else { busy = true; setTimeout(() => { a.classList.remove('f'); b.classList.remove('f'); open = []; busy = false; }, 750); }
+        if (got === totalPairs) {
+          over = true;
+          window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 9 (nhỏ)', game: 'Lật thẻ tìm cặp', result: 'Hoàn thành', duration: `${moves}/${MAX_MOVES} lượt` });
+          setTimeout(() => {
+            setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + miniWin(id, 'Trí nhớ siêu đỉnh!', `Em tìm đủ ${totalPairs} cặp chỉ sau ${moves} lượt lật. Còn anh thì chỉ cần nhớ một thứ thôi: em.`) + `<div style="text-align:center;margin-top:10px"><button class="btn sm" id="mAgainBtn">🔀 Xáo bài chơi thêm ván mới</button></div>`);
+            if ($('mAgainBtn')) $('mAgainBtn').onclick = () => memory(id);
+            say('Ngăn 9 nhỏ xong rồi! Ngăn 9 lớn vẫn đang chờ em đó.');
+          }, 600);
+        }
+      } else {
+        busy = true;
+        setTimeout(() => {
+          a.classList.remove('f'); b.classList.remove('f'); open = []; busy = false;
+          if (moves >= MAX_MOVES && got < totalPairs) {
+            over = true; SFX.bad();
+            window.rapunzelReact && rapunzelReact('sad');
+            window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 9 (nhỏ)', game: 'Lật thẻ tìm cặp', result: 'Hết lượt', duration: `${got}/${totalPairs} cặp` });
+            setIn(head('Ngăn 9 · trò nhỏ', 'Lật thẻ tìm cặp') + `<div class="win"><h2>Hết ${MAX_MOVES} lượt rồi!</h2><p>Em đã tìm được <b>${got}/${totalPairs} cặp</b> — suýt nữa là thắng rồi đó. Xáo bộ bài mới thử lại nha! 💕</p><button class="btn" id="mRetryBtn" style="margin-top:12px">🔀 Xáo bài mới chơi lại</button></div>`);
+            if ($('mRetryBtn')) $('mRetryBtn').onclick = () => memory(id);
+          }
+        }, 560);
+      }
     }
   };
 }
