@@ -106,8 +106,30 @@ h2{font-size:36px;margin:4px 0 8px}
 
 <script>
 {
-const PUZ = [8,0,5,0,4,0,0,7,0,0,0,0,0,0,1,9,0,0,0,6,0,0,0,0,0,0,5,0,0,4,0,3,0,0,8,0,0,0,9,0,0,0,0,0,7,0,3,0,9,0,0,4,1,0,0,0,0,0,6,7,0,3,0,0,4,0,2,0,0,0,0,0,0,0,0,8,0,0,7,0,6];
-const SOL = [8,1,5,6,4,9,2,7,3,4,7,3,5,2,1,9,6,8,9,6,2,3,7,8,1,4,5,1,2,4,7,3,5,6,8,9,6,8,9,4,1,2,3,5,7,5,3,7,9,8,6,4,1,2,2,9,8,1,6,7,5,3,4,7,4,6,2,5,3,8,9,1,3,5,1,8,9,4,7,2,6];
+const BASE_PUZ = [8,0,5,0,4,0,0,7,0,0,0,0,0,0,1,9,0,0,0,6,0,0,0,0,0,0,5,0,0,4,0,3,0,0,8,0,0,0,9,0,0,0,0,0,7,0,3,0,9,0,0,4,1,0,0,0,0,0,6,7,0,3,0,0,4,0,2,0,0,0,0,0,0,0,0,8,0,0,7,0,6];
+const BASE_SOL = [8,1,5,6,4,9,2,7,3,4,7,3,5,2,1,9,6,8,9,6,2,3,7,8,1,4,5,1,2,4,7,3,5,6,8,9,6,8,9,4,1,2,3,5,7,5,3,7,9,8,6,4,1,2,2,9,8,1,6,7,5,3,4,7,4,6,2,5,3,8,9,1,3,5,1,8,9,4,7,2,6];
+function genRandomBoard() {
+  const digits = [1,2,3,4,5,6,7,8,9];
+  for (let i = digits.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [digits[i], digits[j]] = [digits[j], digits[i]];
+  }
+  if (digits.every((d, i) => d === i + 1)) [digits[0], digits[1]] = [digits[1], digits[0]];
+  const flipH = Math.random() < 0.5;
+  const mapBoard = arr => {
+    const out = new Array(81);
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const sc = flipH ? (8 - c) : c;
+        const v = arr[r * 9 + sc];
+        out[r * 9 + c] = v ? digits[v - 1] : 0;
+      }
+    }
+    return out;
+  };
+  return { puz: mapBoard(BASE_PUZ), sol: mapBoard(BASE_SOL) };
+}
+let PUZ = BASE_PUZ.slice(), SOL = BASE_SOL.slice();
 const HEART = new Set([[1,1],[1,2],[1,6],[1,7],[2,0],[2,3],[2,5],[2,8],[3,0],[3,4],[3,8],[4,0],[4,8],[5,1],[5,7],[6,2],[6,6],[7,3],[7,5],[8,4]].map(([r,c]) => r * 9 + c));
 const LINES = {
   good: ['Ơ, em điền nhanh vậy 😳', 'Chuẩn luôn!', 'Từng viên ngọc vào đúng chỗ rồi đó ✨', 'Giỏi ghê á.'],
@@ -120,11 +142,27 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const $ = id => document.getElementById(id);
 const KEY = 'emiu-sudoku-demo';
 
-let S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0, mistakes: 0 };
+let S = null;
 let sel = -1, noteMode = false, undo = [];
 let resumed = false;
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.vals && s.vals.length === 81) { S = s; if (typeof S.mistakes !== 'number') S.mistakes = 0; resumed = true; } } catch (e) {}
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (s && s.vals && s.vals.length === 81) {
+    S = s;
+    if (Array.isArray(S.puz) && S.puz.length === 81 && Array.isArray(S.sol) && S.sol.length === 81) {
+      PUZ = S.puz; SOL = S.sol;
+    }
+    if (typeof S.mistakes !== 'number') S.mistakes = 0;
+    resumed = true;
+  }
+} catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+if (!S) {
+  const b = genRandomBoard();
+  PUZ = b.puz; SOL = b.sol;
+  S = { puz: PUZ.slice(), sol: SOL.slice(), vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0, mistakes: 0 };
+  save();
+}
 
 const row = i => Math.floor(i / 9), col = i => i % 9, box = i => Math.floor(row(i) / 3) * 3 + Math.floor(col(i) / 3);
 const peers = i => { const o = []; for (let j = 0; j < 81; j++) if (j !== i && (row(j) === row(i) || col(j) === col(i) || box(j) === box(i))) o.push(j); return o; };
@@ -314,7 +352,7 @@ $('modalBody').addEventListener('click', e => {
   if (a.dataset.a === 'close' && Date.now() < modalGuardUntil) return;
   $('modal').classList.add('hide');
   if (a.dataset.a === 'hint') hint();
-  if (a.dataset.a === 'reset') { S = { vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0, mistakes: 0 }; undo = []; sel = -1; save(); render(); say('Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌'); }
+  if (a.dataset.a === 'reset') { const nb = genRandomBoard(); PUZ = nb.puz; SOL = nb.sol; S = { puz: PUZ.slice(), sol: SOL.slice(), vals: PUZ.slice(), notes: Array.from({ length: 81 }, () => []), hints: 3, hinted: [], done: false, started: Date.now(), elapsed: 0, mistakes: 0 }; undo = []; sel = -1; save(); render(); say('Khay ngọc này anh xếp khó lắm đó. Em thử xem 😌'); }
 });
 document.addEventListener('keydown', e => {
   if (!$('modal').classList.contains('hide')) return;
