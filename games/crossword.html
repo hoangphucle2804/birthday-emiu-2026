@@ -271,7 +271,7 @@ $('dirBtn').onclick = () => { const [r, c] = cellsOf(ENTRIES[cur])[pos]; select(
 document.querySelector('.side').addEventListener('click', e => { const b = e.target.closest('.cl'); if (b) { cur = +b.dataset.i; pos = 0; render(); grid.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'pw' || !$('modal').classList.contains('hide')) return;
-  if (/^[a-z]$/i.test(e.key)) { type(e.key.toUpperCase()); e.preventDefault(); }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { const ch = e.key.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'D').toUpperCase(); if (/^[A-Z]$/.test(ch)) { type(ch); e.preventDefault(); } }
   else if (e.key === 'Backspace') { back(); e.preventDefault(); }
   else if (e.key === 'Enter' || e.key === 'Tab') { move(e.shiftKey ? -1 : 1); e.preventDefault(); }
   else if (e.key.startsWith('Arrow')) {
