@@ -839,47 +839,80 @@ window.EMIU_LOG = (() => {
 (() => {
   if (window.__EMIU_GAME_BGM) return;
   window.__EMIU_GAME_BGM = true;
-  const BGM_VOL = 0.22;
+  const TRACKS = [
+    { file: 'rv-feel-my-rhythm-piano.m4a', title: 'Feel My Rhythm (Piano) · Red Velvet' },
+    { file: 'psycho-piano.m4a',            title: 'Psycho (Piano) · Red Velvet' },
+    { file: 'exo-first-snow-piano.m4a',    title: 'The First Snow (Piano) · EXO' },
+    { file: 'bp-stay-piano.m4a',           title: 'STAY (Piano) · BLACKPINK' },
+    { file: 'exo-dont-go-piano.m4a',       title: "Don't Go (Piano) · EXO" },
+    { file: 'rv-bad-boy.m4a',              title: 'Bad Boy · Red Velvet' },
+    { file: 'bp-kill-this-love-piano.m4a', title: 'Kill This Love (Piano) · BLACKPINK' },
+    { file: 'jennie-solo.m4a',             title: 'SOLO · JENNIE' },
+    { file: 'jennie-you-and-me.m4a',       title: 'You & Me · JENNIE' },
+    { file: 'exo-monster.m4a',             title: 'Monster · EXO' },
+    { file: 'jennie-like-jennie.m4a',      title: 'like JENNIE · JENNIE' },
+    { file: 'jennie-mantra.m4a',           title: 'Mantra · JENNIE' },
+    { file: 'exo-love-shot.m4a',           title: 'Love Shot · EXO' },
+    { file: 'friends-piano.m4a',           title: 'Friends (Piano)' }
+  ];
+  const PREFIX = '../audio/';
+  const BGM_VOL = 0.24;
+  let curIdx = 5;
   let bgmOn = true;
   try {
     if (localStorage.getItem('emiu-bgm') === '0') bgmOn = false;
     if (localStorage.getItem('emiu-sound') === '0') bgmOn = false;
   } catch (e) {}
 
-  let aud = null, fadeT = null;
+  let aud = null, fadeT = null, toastEl = null, toastT = null;
+  function showTrackToast(title) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.style.cssText = 'position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:max(12px,env(safe-area-inset-right));z-index:9001;padding:6px 12px;border-radius:999px;background:rgba(30,8,18,.88);border:1px solid rgba(240,195,122,.5);color:#ffe8c2;font:600 12px/1.2 Quicksand,system-ui,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .25s;opacity:0';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = '🎵 ' + title;
+    toastEl.style.opacity = '1';
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; }, 2600);
+  }
   function fade(target) {
     if (!aud) return;
     clearInterval(fadeT);
     fadeT = setInterval(() => {
       if (!aud) return clearInterval(fadeT);
       const d = target - aud.volume;
-      if (Math.abs(d) < 0.02) {
+      if (Math.abs(d) < 0.025) {
         aud.volume = target;
         if (target === 0) aud.pause();
         clearInterval(fadeT);
       } else {
-        aud.volume = Math.max(0, Math.min(1, aud.volume + (d > 0 ? 0.02 : -0.02)));
+        aud.volume = Math.max(0, Math.min(1, aud.volume + (d > 0 ? 0.025 : -0.025)));
       }
-    }, 55);
+    }, 50);
   }
-  function ensureAud() {
-    if (aud) return aud;
-    aud = new Audio('../audio/psycho-piano.m4a');
-    aud.loop = true; aud.preload = 'auto'; aud.playsInline = true;
+  function loadTrack(idx, announce) {
+    curIdx = ((idx % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    const tr = TRACKS[curIdx];
+    if (!aud) {
+      aud = new Audio();
+      aud.preload = 'auto'; aud.playsInline = true;
+      aud.addEventListener('ended', () => { loadTrack(curIdx + 1, false); startPlay(); });
+    }
+    aud.src = PREFIX + tr.file;
     aud.volume = 0;
-    return aud;
+    if (announce) showTrackToast(tr.title);
   }
   function startPlay() {
     if (!bgmOn || document.hidden) return;
     if (window.SFX && !SFX.on) return;
-    const a = ensureAud();
-    const p = a.play();
+    if (!aud) loadTrack(curIdx, false);
+    const p = aud.play();
     if (p && p.then) p.then(() => fade(BGM_VOL)).catch(() => {});
     else fade(BGM_VOL);
   }
   function stopPlay() { fade(0); }
 
-  // Hook into existing SFX.set so muting master sound also pauses BGM
   if (window.SFX && typeof SFX.set === 'function') {
     const origSet = SFX.set.bind(SFX);
     SFX.set = v => { origSet(v); if (!v) stopPlay(); else if (bgmOn) startPlay(); syncBtn(); };
@@ -889,11 +922,12 @@ window.EMIU_LOG = (() => {
   const noteIcon = on => on
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+  const nextIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>';
   function syncBtn() {
     if (!mbtn) return;
     const active = bgmOn && (!window.SFX || SFX.on);
     mbtn.innerHTML = noteIcon(active);
-    mbtn.title = active ? 'Tắt nhạc nền' : 'Bật nhạc nền';
+    mbtn.title = active ? 'Tắt nhạc nền (' + TRACKS[curIdx].title + ')' : 'Bật nhạc nền';
     mbtn.setAttribute('aria-label', mbtn.title);
     mbtn.style.opacity = active ? '1' : '0.62';
   }
@@ -901,17 +935,27 @@ window.EMIU_LOG = (() => {
     const pill = document.querySelector('.uxpill');
     if (!pill || document.getElementById('bgmToggleBtn')) return;
     mbtn = document.createElement('button');
-    mbtn.id = 'bgmToggleBtn';
-    mbtn.type = 'button';
-    mbtn.setAttribute('data-nosfx', '1');
+    mbtn.id = 'bgmToggleBtn'; mbtn.type = 'button'; mbtn.setAttribute('data-nosfx', '1');
     mbtn.onclick = () => {
       bgmOn = !bgmOn;
       try { localStorage.setItem('emiu-bgm', bgmOn ? '1' : '0'); } catch (e) {}
-      if (bgmOn) { if (window.SFX && !SFX.on) SFX.set(true); startPlay(); }
+      if (bgmOn) { if (window.SFX && !SFX.on) SFX.set(true); startPlay(); showTrackToast(TRACKS[curIdx].title); }
       else stopPlay();
       syncBtn();
     };
+    const nbtn = document.createElement('button');
+    nbtn.id = 'bgmNextBtn'; nbtn.type = 'button'; nbtn.setAttribute('data-nosfx', '1');
+    nbtn.innerHTML = nextIcon; nbtn.title = 'Đổi bài nhạc nền'; nbtn.setAttribute('aria-label', 'Đổi bài nhạc nền');
+    nbtn.onclick = () => {
+      bgmOn = true;
+      try { localStorage.setItem('emiu-bgm', '1'); } catch (e) {}
+      if (window.SFX && !SFX.on) SFX.set(true);
+      loadTrack(curIdx + 1, true);
+      startPlay();
+      syncBtn();
+    };
     pill.appendChild(mbtn);
+    pill.appendChild(nbtn);
     syncBtn();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBtn);
