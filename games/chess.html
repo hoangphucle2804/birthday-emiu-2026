@@ -732,6 +732,7 @@ function end(s) {
 function showResult(won, lost) {
   const all = prog.cleared.every(Boolean);
   let html;
+  if (won && all) { if (window.EMIU_VOUCHER) setTimeout(() => EMIU_VOUCHER.open(15, { keyLabel: 'Hoàn thành 3 cấp · Rương quà Sinh nhật đã sẵn sàng!' }), 950); }
   if (won && all) html = `<div class="eyebrow">Cả 3 cấp độ đã bị hạ</div><h2>Rương quà sinh nhật đã sẵn sàng</h2><div class="key spark">${keySvg(3)}</div><p class="lead">Anh Bot xin chịu thua hoàn toàn. Quay về bấm cửa 15 để mở quà ngay em nhé!</p>${window.EMIU_VOUCHER ? `<div style="margin:10px 0">${EMIU_VOUCHER.btnHtml(15)}</div>` : ''}<div class="row"><button class="btn" data-a="menu">Bảng cấp độ</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
   else if (won) html = `<div class="eyebrow">Đã hạ cấp ${LEVELS[level].name}</div><h2>Giỏi quá em ơi!</h2><div class="key">${keySvg(prog.cleared.filter(Boolean).length)}</div><p class="lead">Cấp tiếp theo đã mở khóa.</p><div class="row"><button class="btn" data-a="menu">Về bảng cấp độ</button>${level < 2 ? `<button class="btn main" data-a="next">Đấu cấp ${LEVELS[level + 1].name}</button>` : ''}</div>`;
   else html = `<div class="eyebrow">${lost ? 'Anh Bot thắng ván này' : 'Ván hòa'}</div><h2>Làm lại nha em</h2><p class="lead">Không sao hết, ván sau anh sẽ… cố gắng không thắng 🤭</p><div class="row"><button class="btn" data-a="menu">Về bảng cấp độ</button><button class="btn main" data-a="retry">Đấu lại</button></div>`;

@@ -306,6 +306,7 @@ function unlock() {
 $('unlock').onclick = unlock;
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
 function win() {
+  if (window.EMIU_VOUCHER) setTimeout(() => EMIU_VOUCHER.open(14, { keyLabel: 'Ổ khóa vàng thứ 4 (cuối cùng) đã bật mở!' }), 950);
   $('modalBody').innerHTML = `<div class="eyebrow">Ổ khóa cuối cùng đã bật mở</div><h2>${PW_SHOW}!</h2><div class="key spark"><svg viewBox="0 0 170 64" aria-label="Chìa khóa"><path d="M34 52 C 8 36, 4 18, 18 12 C 27 8, 34 15, 34 20 C 34 15, 41 8, 50 12 C 64 18, 60 36, 34 52Z" fill="none" stroke="#f0c37a" stroke-width="6" stroke-linejoin="round"/><rect x="56" y="24" width="104" height="9" rx="3" fill="#f0c37a"/><rect x="128" y="32" width="8" height="15" rx="2" fill="#f0c37a"/><rect x="144" y="32" width="7" height="11" rx="2" fill="#f0c37a"/></svg></div>${window.EMIU_VOUCHER ? `<div style="margin:10px 0">${EMIU_VOUCHER.btnHtml(14)}</div>` : ''}<p class="lead">Bốn ổ khóa đã mở hết. Ngăn 15 sẽ chờ em vào đúng ngày sinh nhật 💕</p><div class="row"><button class="btn" data-a="close">Ngắm lại ô chữ</button><a class="btn main" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
   $('modal').classList.remove('hide');
 }

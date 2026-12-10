@@ -347,6 +347,7 @@ $('eGrid').addEventListener('click', e => {
       try { localStorage.setItem(LS_KEY, JSON.stringify({ done: true })); } catch (err) {}
       window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (2/3)', game: 'Bắn Tàu', result: 'Hoàn thành', detail: $('bsStats') ? $('bsStats').textContent : '' });
       window.SFX && SFX.win();
+      if (window.EMIU_VOUCHER) setTimeout(() => EMIU_VOUCHER.open(13), 900);
       const clearNote = bsLosses ? `<div class="debt-tag">💕 Phục thù đỉnh cao! Đã xóa sạch ${bsLosses} cái ôm trong sổ nợ!</div>` : '';
       bsLosses = 0;
       $('modalBody').innerHTML = `<h2>Đô đốc Công chúa thắng rồi! ⚓</h2><p>Em đánh chìm trọn bộ 5 chiến hạm Hoàng Gia của Anh Bot!</p>${clearNote}${window.EMIU_VOUCHER ? `<div style="margin:10px 0 4px">${EMIU_VOUCHER.btnHtml(13)}</div>` : ''}<div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="btn main" id="mRe">Chơi lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
