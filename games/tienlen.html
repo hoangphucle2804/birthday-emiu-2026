@@ -307,7 +307,7 @@ function playMove(p, cards) {
       try { localStorage.setItem(LS_KEY, JSON.stringify({ done: true })); } catch (e) {}
       window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (3/3)', game: 'Tiến Lên 3 Bot', result: 'Hoàn thành' });
       window.SFX && SFX.win();
-      $('modalBody').innerHTML = `<h2>Công chúa về Nhất! 👑</h2><p>Em đánh gục cả Anh Bot, Clove Bot lẫn Joey Bot! Ngăn Tiến Lên đã hoàn thành ♥</p><div class="row"><button class="btn main" id="mRe">Đánh ván nữa</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+      $('modalBody').innerHTML = `<h2>Công chúa về Nhất! 👑</h2><p>Em đánh gục cả Anh Bot, Clove Bot lẫn Joey Bot! Ngăn Tiến Lên đã hoàn thành ♥</p>${window.EMIU_VOUCHER ? `<div style="margin:10px 0 4px">${EMIU_VOUCHER.btnHtml(13)}</div>` : ''}<div class="row"><button class="btn main" id="mRe">Đánh ván nữa</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
     } else {
       window.SFX && SFX.bad();
       window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 13 (3/3)', game: 'Tiến Lên 3 Bot', result: 'Thua lượt', detail: `${NAMES[p]} về Nhất` });
@@ -574,5 +574,6 @@ window.EMIU_LOG = (() => {
   });
 })();
 </script>
+<script src="../voucher.js"></script>
 </body>
 </html>

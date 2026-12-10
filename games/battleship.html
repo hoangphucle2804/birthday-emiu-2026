@@ -349,7 +349,7 @@ $('eGrid').addEventListener('click', e => {
       window.SFX && SFX.win();
       const clearNote = bsLosses ? `<div class="debt-tag">💕 Phục thù đỉnh cao! Đã xóa sạch ${bsLosses} cái ôm trong sổ nợ!</div>` : '';
       bsLosses = 0;
-      $('modalBody').innerHTML = `<h2>Đô đốc Công chúa thắng rồi! ⚓</h2><p>Em đánh chìm trọn bộ 5 chiến hạm Hoàng Gia của Anh Bot!</p>${clearNote}<div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="btn main" id="mRe">Chơi lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
+      $('modalBody').innerHTML = `<h2>Đô đốc Công chúa thắng rồi! ⚓</h2><p>Em đánh chìm trọn bộ 5 chiến hạm Hoàng Gia của Anh Bot!</p>${clearNote}${window.EMIU_VOUCHER ? `<div style="margin:10px 0 4px">${EMIU_VOUCHER.btnHtml(13)}</div>` : ''}<div style="display:flex;gap:10px;justify-content:center;margin-top:12px"><button class="btn main" id="mRe">Chơi lại</button><a class="btn" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a></div>`;
       $('modal').hidden = false; $('mRe').onclick = start; return;
     }
   } else { enemy.shots[r][c] = 1; window.SFX && SFX.tap(); $('say').textContent = 'Tõm! Trượt rồi, tới lượt Anh Bot…'; }
@@ -549,5 +549,6 @@ window.EMIU_LOG = (() => {
   });
 })();
 </script>
+<script src="../voucher.js"></script>
 </body>
 </html>

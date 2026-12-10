@@ -699,7 +699,7 @@ function scene(i) {
   if (sc.unlock) { const nd = DOCS.filter(x => x.ph === (i === 1 ? 2 : 3)); h += `<div class="unlock" ${d()}><b>■ PHONG BÌ ĐÃ MỞ · ${nd.length} TÀI LIỆU MỚI</b>${nd.map(x => esc(x.t)).join(' · ')}</div>`; }
   if (sc.final) {
     const mins = Math.max(1, Math.round((Date.now() - S.t0) / 60000)), hints = S.hints.reduce((a, b) => a + b, 0);
-    h += `<div style="text-align:center;margin-top:26px;opacity:0;animation:in .9s forwards;animation-delay:${(delay += 0.8).toFixed(2)}s">${HEARTKEY}<div class="kick" style="margin-top:16px">Ổ khóa thứ ba đã bật mở</div><h2>Chiếc chìa trái tim này mở ổ khóa thứ ba</h2><p class="l" style="margin:0 auto">Em phá án sau khoảng ${mins} phút, dùng ${hints} gợi ý${hints ? '' : '. Không cần anh giúp lần nào'}.</p></div>`;
+    h += `<div style="text-align:center;margin-top:26px;opacity:0;animation:in .9s forwards;animation-delay:${(delay += 0.8).toFixed(2)}s">${HEARTKEY}<div class="kick" style="margin-top:16px">Ổ khóa thứ ba đã bật mở</div><h2>Chiếc chìa trái tim này mở ổ khóa thứ ba</h2><p class="l" style="margin:0 auto">Em phá án sau khoảng ${mins} phút, dùng ${hints} gợi ý${hints ? '' : '. Không cần anh giúp lần nào'}.</p>${window.EMIU_VOUCHER ? `<div style="margin-top:14px">${EMIU_VOUCHER.btnHtml(12)}</div>` : ''}</div>`;
   }
   h += `<div class="acts" style="opacity:0;animation:in .6s forwards;animation-delay:${(delay += 0.6).toFixed(2)}s"><button class="btn gold" id="sceneOk">${sc.final ? 'Xem lại hồ sơ' : 'Tiếp tục điều tra'}</button>${sc.final ? '<a class="btn red" href="../index.html" style="display:inline-flex;align-items:center;text-decoration:none">Về hộp quà</a>' : ''}</div>`;
   $('sceneIn').innerHTML = h; $('sceneOv').classList.add('on'); $('sceneOv').scrollTop = 0;
@@ -971,5 +971,6 @@ window.EMIU_LOG = (() => {
   });
 })();
 </script>
+<script src="../voucher.js"></script>
 </body>
 </html>
