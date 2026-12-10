@@ -1241,6 +1241,7 @@ function miniWin(id, title, text) {
   sheetGuardUntil = Date.now() + 1100;
   const left = Object.keys(MINI).filter(k => !S.minis[k]).length;
   const vDay = ({ m11: 11, m12: 12, m13: 13, m14: 14 })[id];
+  if (vDay && window.EMIU_VOUCHER) setTimeout(() => EMIU_VOUCHER.open(vDay), 900);
   const vBtn = vDay && window.EMIU_VOUCHER ? `<div style="margin:10px 0 6px">${EMIU_VOUCHER.btnHtml(vDay)}</div>` : '';
   return `<div class="win"><h3>${title}</h3><div class="note" style="text-align:left;margin:12px 0">${esc(text)}</div>${vBtn}<p style="font-size:13px">${left ? `Còn ${left} trò nhỏ trong hộp.` : 'Em đã chơi hết các trò nhỏ rồi!'}</p><button class="btn main" data-close>Cất lại vào hộp</button></div>`;
 }
@@ -1472,6 +1473,7 @@ function caro11() {
     S.notes.b11 = { title: 'Công chúa thắng rồi ♥', text: 'Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.' };
     window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Hoàn thành', duration: `${hist.length} nước`, mistakes: `Đi lại còn ${undoLeft}` });
     save();
+    if (window.EMIU_VOUCHER) setTimeout(() => EMIU_VOUCHER.open(11, { keyLabel: 'Ổ khóa vàng thứ 2 đã bật mở!' }), 950);
     setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><div class="note" style="text-align:left;margin:12px 0">Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</div>${window.EMIU_VOUCHER ? `<div style="margin:10px 0 8px">${EMIU_VOUCHER.btnHtml(11)}</div>` : ''}<button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true, guardMs: 1100 });
     say('Ngăn 11 lớn xong rồi! Mai là ngăn 12 nha em.');
   }

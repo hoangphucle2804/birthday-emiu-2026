@@ -132,6 +132,8 @@
 .ev-check{width:52px;height:52px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);box-shadow:0 0 0 6px rgba(255,255,255,.07)}
 .ev-top h2{margin:0 0 4px;font-family:"Dancing Script",Georgia,serif;font-size:30px;font-weight:700;color:#fff7e6;line-height:1.15}
 .ev-top p{margin:0;font-size:13px;opacity:.88}
+.ev-keypill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(246,208,139,.24),rgba(227,155,79,.16));border:1px solid rgba(255,227,168,.65);color:#ffecc2;font-size:12.5px;font-weight:700;box-shadow:0 4px 16px rgba(240,195,122,.22)}
+.ev-keypill svg{width:28px;height:14px;flex:0 0 auto}
 .ev-ticket{position:relative;border-radius:18px 18px 0 0;padding:18px 18px 22px;box-shadow:0 16px 34px rgba(0,0,0,.35);overflow:visible}
 .ev-ticket::before,.ev-ticket::after{content:"";position:absolute;top:110px;width:22px;height:22px;border-radius:50%;background:var(--ev-cut,#1a0a14);z-index:2}
 .ev-ticket::before{left:-11px}
@@ -493,12 +495,15 @@
     }
   }
 
-  function open(day) {
+  const KEY_SVG = '<svg viewBox="0 0 150 56" aria-hidden="true"><circle cx="28" cy="28" r="19" fill="none" stroke="#f6d08b" stroke-width="8"/><path d="M28 19c-3-4-10-2-9 3 1 4 9 9 9 9s8-5 9-9c1-5-6-7-9-3z" fill="#ff9bb8"/><rect x="54" y="22" width="84" height="12" rx="4" fill="#f6d08b"/><rect x="110" y="34" width="8" height="13" rx="2" fill="#f6d08b"/><rect x="128" y="34" width="7" height="10" rx="2" fill="#f6d08b"/></svg>';
+
+  function open(day, opts) {
     const v = VOUCHERS[day];
     if (!v) return;
     ensureStyle();
     const old = document.getElementById('evOverlay');
     if (old) old.remove();
+    const keyHtml = opts && opts.keyLabel ? `<div class="ev-keypill">${KEY_SVG}<span>${opts.keyLabel}</span></div>` : '';
 
     const ov = document.createElement('div');
     ov.className = 'ev-ov';
@@ -509,6 +514,7 @@
           <div class="ev-check">✓</div>
           <h2>Voucher Đã Mở Khóa!</h2>
           <p>Phần thưởng riêng dành cho Công chúa ngày ${v.day}/12</p>
+          ${keyHtml}
         </div>
         <div class="ev-ticket" style="background:${v.paper};color:${v.ink}">
           <div class="ev-hd">
