@@ -405,6 +405,7 @@ html,body{overscroll-behavior-x:none}
   <div class="controls">
     <button class="btn hud main" id="btnOpen" hidden>Khép cánh hộp</button>
     <button class="btn hud" id="btnNotes" hidden>💌 Lời nhắn</button>
+    <button class="btn hud" id="btnVouchers" hidden>🎟️ Voucher</button>
     <button class="btn hud" id="btnSpin">Xoay 180°</button>
   </div>
   <div class="testbar" id="testbar" hidden>
@@ -856,6 +857,11 @@ function renderGrid() {
     $('btnNotes').hidden = !(S.ribbon && unlockedCount > 0);
     $('btnNotes').textContent = `💌 Lời nhắn (${unlockedCount})`;
   }
+  if ($('btnVouchers')) {
+    const vSet = getUnlockedVouchers();
+    $('btnVouchers').hidden = !S.ribbon;
+    $('btnVouchers').textContent = `🎟️ Voucher (${vSet.size}/5)`;
+  }
   $('progCount').textContent = `${doneCount}/12 ngăn`;
   $('locksWrap').innerHTML = Object.entries(BIG).map(([k]) => {
     const ok = bigDone(k);
@@ -1213,7 +1219,18 @@ function openNotesBook() {
   sheet(`${head('Sổ lời nhắn của anh', 'Những lời nhắn em đã mở')} ${body}<div style="text-align:center;margin-top:16px"><button class="btn main" data-close>Đóng lại</button></div>`);
   sheetLockBackdrop = true;
 }
+function getUnlockedVouchers() {
+  const s = new Set();
+  if (isDone('m11') || isDone('b11')) s.add(11);
+  if (isDone('m12') || isDone('b12')) s.add(12);
+  if (isDone('m13') || !!S.minis.m13_friends || !!(readLS('emiu-battleship')?.done) || !!(readLS('emiu-tienlen')?.done)) s.add(13);
+  if (isDone('m14') || isDone('b14')) s.add(14);
+  const ch = readLS('emiu-chess-demo');
+  if (ch && ch.cleared && ch.cleared.every(Boolean)) s.add(15);
+  return s;
+}
 if ($('btnNotes')) $('btnNotes').onclick = openNotesBook;
+if ($('btnVouchers')) $('btnVouchers').onclick = () => window.EMIU_VOUCHER && EMIU_VOUCHER.openWallet(getUnlockedVouchers());
 function miniWin(id, title, text) {
   S.minis[id] = true;
   window.rapunzelReact && rapunzelReact('happy');
@@ -1223,7 +1240,9 @@ function miniWin(id, title, text) {
   sheetLockBackdrop = true;
   sheetGuardUntil = Date.now() + 1100;
   const left = Object.keys(MINI).filter(k => !S.minis[k]).length;
-  return `<div class="win"><h3>${title}</h3><div class="note" style="text-align:left;margin:12px 0">${esc(text)}</div><p style="font-size:13px">${left ? `Còn ${left} trò nhỏ trong hộp.` : 'Em đã chơi hết các trò nhỏ rồi!'}</p><button class="btn main" data-close>Cất lại vào hộp</button></div>`;
+  const vDay = ({ m11: 11, m12: 12, m13: 13, m14: 14 })[id];
+  const vBtn = vDay && window.EMIU_VOUCHER ? `<div style="margin:10px 0 6px">${EMIU_VOUCHER.btnHtml(vDay)}</div>` : '';
+  return `<div class="win"><h3>${title}</h3><div class="note" style="text-align:left;margin:12px 0">${esc(text)}</div>${vBtn}<p style="font-size:13px">${left ? `Còn ${left} trò nhỏ trong hộp.` : 'Em đã chơi hết các trò nhỏ rồi!'}</p><button class="btn main" data-close>Cất lại vào hộp</button></div>`;
 }
 
 /* ===== Drawer Open Dispatch ===== */
@@ -1453,7 +1472,7 @@ function caro11() {
     S.notes.b11 = { title: 'Công chúa thắng rồi ♥', text: 'Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.' };
     window.EMIU_LOG && EMIU_LOG({ event: 'Chơi game', drawer: 'Ngăn 11 (lớn)', game: 'Cờ Caro 11×11', result: 'Hoàn thành', duration: `${hist.length} nước`, mistakes: `Đi lại còn ${undoLeft}` });
     save();
-    setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><div class="note" style="text-align:left;margin:12px 0">Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</div><button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true, guardMs: 1100 });
+    setIn(`${head('Ngăn 11 · chiến thắng!', 'Ổ khóa thứ hai đã mở')}<div class="win"><h3>Công chúa thắng rồi ♥</h3><div class="note" style="text-align:left;margin:12px 0">Đủ 5 trái tim, hạ gục Anh Bot! Ổ khóa vàng thứ hai đã bật mở rồi đó.</div>${window.EMIU_VOUCHER ? `<div style="margin:10px 0 8px">${EMIU_VOUCHER.btnHtml(11)}</div>` : ''}<button class="btn main" data-close>Cất lại vào hộp</button></div>`, { lockBackdrop: true, guardMs: 1100 });
     say('Ngăn 11 lớn xong rồi! Mai là ngăn 12 nha em.');
   }
   setIn(`${head('Ngăn 11 · trò lớn', 'Cờ Caro với Anh Bot')}<p class="lead">Xếp đủ <b>5 trái tim ♥</b> liên tiếp để hạ Anh Bot ★ và mở ổ khóa vàng thứ hai!</p><div class="caro" id="cb"></div><div class="msg" id="cmsg">Lượt của em ♥</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="cundo" disabled>Đi lại (1)</button><button class="btn sm" id="cre">Ván mới</button><button class="btn sm" id="cskip" hidden>Anh Bot nhường em đó ♥</button></div>`);
@@ -2410,5 +2429,6 @@ window.EMIU_LOG = (() => {
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="voucher.js"></script>
 </body>
 </html>
