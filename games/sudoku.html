@@ -278,17 +278,17 @@ function unitDone(i) {
   const groups = [j => row(j) === row(i), j => col(j) === col(i), j => box(j) === box(i)];
   return groups.some(f => { const cs = []; for (let j = 0; j < 81; j++) if (f(j)) cs.push(j); return cs.every(j => S.vals[j] && S.vals[j] === SOL[j]); });
 }
-function erase() {
-  if (sel < 0 || S.done || PUZ[sel] || S.hinted.includes(sel)) return;
-  if (!S.vals[sel] && !S.notes[sel].length) return;
-  undo.push(snapshot()); S.vals[sel] = 0; S.notes[sel] = []; save(); function updateTimer() {
+function updateTimer() {
   const el = $('timer'); if (!el) return;
   const ms = S.done ? (S.elapsed || 0) : Math.max(0, Date.now() - (S.started || Date.now()));
   const sec = Math.floor(ms / 1000), mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
   el.textContent = `${mm}:${ss}`;
 }
 setInterval(() => { if (!S.done) updateTimer(); }, 1000);
-render();
+function erase() {
+  if (sel < 0 || S.done || PUZ[sel] || S.hinted.includes(sel)) return;
+  if (!S.vals[sel] && !S.notes[sel].length) return;
+  undo.push(snapshot()); S.vals[sel] = 0; S.notes[sel] = []; save(); render();
 }
 function checkWin() {
   if (S.vals.some(v => !v)) return;
@@ -367,6 +367,7 @@ document.addEventListener('keydown', e => {
 if (resumed && !S.done) say(pick(LINES.back));
 if (S.done) say('Khay ngọc này em đã lấp đầy rồi 💛');
 render();
+if (!S.done) checkWin();
 }
 </script>
 <style>
