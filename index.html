@@ -1255,6 +1255,11 @@ function openDrawer(obj, x, y) {
     window.rapunzelReact && rapunzelReact('sad', `Ngăn ${d.day} chưa mở đâu công chúa ơi 🤫`);
     return;
   }
+  if (d.id !== 'love' && window.EMIU_LOG) {
+    const gName = d.id === 'c' ? 'Ngăn 15 (Cờ Vua / Sinh nhật)' : BIG[d.id] ? BIG[d.id].title : MINI[d.id] ? MINI[d.id].name : d.id;
+    const dLabel = d.id === 'c' ? 'Ngăn 15' : (BIG[d.id] ? `Ngăn ${d.day} (lớn)` : `Ngăn ${d.day} (nhỏ)`);
+    EMIU_LOG({ event: 'Mở ngăn', drawer: dLabel, game: gName, detail: isDone(d.id) ? 'Mở lại (đã xong)' : 'Bắt đầu vào chơi' });
+  }
   if (d.id === 'c') return center(obj);
   drawerObjs.forEach(o => { o.targetZ = o === obj ? o.baseZ + 0.72 : o.baseZ; });
   SFX.slide(); burst(24, x, y);
@@ -2097,7 +2102,27 @@ if (TEST) {
 
 /* ===== Animation Loop (Cách A: Silk uncurls L & R -> dissolves into gold dust -> slow royal doors open) ===== */
 let doorAng = S.ribbon ? 2.15 : 0, ribTime = S.ribbon ? 2.6 : 0, dustBurstDone = S.ribbon, doorBurstDone = S.ribbon;
-try { if (!sessionStorage.getItem('emiu-logged-visit')) { sessionStorage.setItem('emiu-logged-visit', '1'); setTimeout(() => window.EMIU_LOG && EMIU_LOG({ event: 'Mở web', drawer: 'Trang chủ', game: 'Hộp quà Công chúa', detail: S.ribbon ? 'Hộp đang mở' : 'Hộp đang đóng' }), 400); } } catch (e) {}
+function logVisitIfNeeded(via) {
+  try {
+    const now = Date.now();
+    const today = new Date().toISOString().slice(0, 10);
+    const lastDay = localStorage.getItem('emiu-last-visit-day') || '';
+    const lastTs = +(localStorage.getItem('emiu-last-visit-ts') || '0');
+    if (lastDay !== today || (now - lastTs) >= 30 * 60 * 1000) {
+      localStorage.setItem('emiu-last-visit-day', today);
+      localStorage.setItem('emiu-last-visit-ts', String(now));
+      setTimeout(() => window.EMIU_LOG && EMIU_LOG({
+        event: 'Mở web',
+        drawer: 'Trang chủ',
+        game: 'Hộp quà Công chúa',
+        detail: (S.ribbon ? 'Hộp đang mở' : 'Hộp đang đóng') + (via ? ` (${via})` : '')
+      }), 400);
+    }
+  } catch (e) {}
+}
+logVisitIfNeeded('');
+document.addEventListener('visibilitychange', () => { if (!document.hidden) logVisitIfNeeded('quay lại tab'); });
+window.addEventListener('pageshow', e => { if (e.persisted) logVisitIfNeeded('quay lại trang'); });
 if (S.ribbon) { $('btnOpen').hidden = false; $('btnOpen').textContent = 'Khép cánh hộp'; cam.theta = cam.targetTheta = 0; cam.phi = cam.targetPhi = 0.08; }
 const clock = new THREE.Clock();
 (function animate() {
