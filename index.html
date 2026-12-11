@@ -1781,24 +1781,52 @@ function aim(id) {
 }
 function typeShoot(id) {
   const GOAL = 24;
-  const WAVES = [
-    ['emiuanh', 'yeuem', 'clove', 'ross', 'rachel', 'joey', 'phoebe', 'monica', 'chandler', 'xinh đẹp', 'emiu', 'công chúa'],
-    ['liverpool', 'central perk', 'dễ thương', 'siêu giỏi', 'anh bot', 'sinh nhật', 'hạnh phúc', 'bình yên', 'salah'],
-    ['liverpool vô địch', 'chúc mừng sinh nhật', 'how you doin', 'you never walk alone', 'mãi bên nhau nhé', 'công chúa của anh', 'smelly cat']
+  const WAVES_EN = [
+    ['ross', 'rachel', 'joey', 'phoebe', 'monica', 'chandler', 'clove', 'jennie', 'solo', 'stay', 'mantra', 'psycho'],
+    ['princess', 'birthday', 'liverpool', 'salah', 'monster', 'bad boy', 'love shot', 'you and me', 'smelly cat', 'central perk'],
+    ['happy birthday', 'how you doin', 'feel my rhythm', 'like jennie', 'the first snow', 'my princess', 'you never walk alone']
   ];
+  const WAVES_VI = [
+    ['em iu', 'yeu em', 'anh bot', 'hop qua', 'trai tim', 'banh kem', 'qua tang', 'cong chua', 'xinh dep', 'de thuong', 'sieu gioi', 'binh yen'],
+    ['sinh nhat', 'hanh phuc', 'ngot ngao', 'thuong em', 'nu cuoi', 'anh nho em', 'om mot cai', 'mat ong', 'lung linh'],
+    ['chuc mung sinh nhat', 'mai ben nhau nhe', 'cong chua cua anh', 'yeu em nhieu lam', 'happy birthday em']
+  ];
+  const WAVES_VI_DISPLAY = {
+    'em iu': 'em iu', 'yeu em': 'yêu em', 'anh bot': 'anh bot', 'hop qua': 'hộp quà',
+    'trai tim': 'trái tim', 'banh kem': 'bánh kem', 'qua tang': 'quà tặng', 'cong chua': 'công chúa',
+    'xinh dep': 'xinh đẹp', 'de thuong': 'dễ thương', 'sieu gioi': 'siêu giỏi', 'binh yen': 'bình yên',
+    'sinh nhat': 'sinh nhật', 'hanh phuc': 'hạnh phúc', 'ngot ngao': 'ngọt ngào', 'thuong em': 'thương em',
+    'nu cuoi': 'nụ cười', 'anh nho em': 'anh nhớ em', 'om mot cai': 'ôm một cái', 'mat ong': 'mật ong',
+    'lung linh': 'lung linh', 'chuc mung sinh nhat': 'chúc mừng sinh nhật',
+    'mai ben nhau nhe': 'mãi bên nhau nhé', 'cong chua cua anh': 'công chúa của anh',
+    'yeu em nhieu lam': 'yêu em nhiều lắm', 'happy birthday em': 'chúc em luôn vui'
+  };
+  let lang = 'en';
+  const getWaves = () => lang === 'en' ? WAVES_EN : WAVES_VI.map(w => w.map(k => WAVES_VI_DISPLAY[k] || k));
   const normT = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-  setIn(`${head('Ngăn 11 · trò 2/2', 'Bắn chữ tốc độ')}<p class="lead">Gõ chính xác từ đang rơi trước khi chạm đáy (gõ không dấu cũng được). Càng về cuối càng nhanh!</p><div class="hud"><span>Phá <b id="tscore">0</b>/${GOAL}</span><span id="twave" style="color:var(--rose)">Đợt 1/3 · ×1.0</span><span>Mạng <b id="tlives">♥♥♥</b></span></div><div class="tp-arena" id="tpArena"><div class="tp-live idle" id="tpLive">Đang chờ chữ em gõ…</div><svg class="tp-ship" viewBox="0 0 64 64"><path d="M32 6 L46 46 L32 38 L18 46 Z" fill="#ff8fb1" stroke="#f0c37a" stroke-width="2.5"/><circle cx="32" cy="28" r="5" fill="#fff6dc"/></svg><div class="center" id="tpcen"><div><p class="lead">Sẵn sàng bảo vệ trái tim chưa?</p><button class="btn main" id="tpGo">Bắt đầu</button></div></div></div><input class="tp-inp" id="tpInp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Gõ phím trực tiếp (hoặc chạm vào đây trên iPad)">`);
+  setIn(`${head('Ngăn 11 · trò 2/2', 'Bắn chữ tốc độ')}<p class="lead">Gõ chính xác từ đang rơi trước khi chạm đáy (không cần gõ dấu). Càng về cuối càng nhanh!</p><div class="hud"><span>Phá <b id="tscore">0</b>/${GOAL}</span><span id="twave" style="color:var(--rose)">Đợt 1/3 · ×1.0</span><span>Mạng <b id="tlives">♥♥♥</b></span></div><div class="tp-arena" id="tpArena"><div class="tp-live idle" id="tpLive">Đang chờ chữ em gõ…</div><svg class="tp-ship" viewBox="0 0 64 64"><path d="M32 6 L46 46 L32 38 L18 46 Z" fill="#ff8fb1" stroke="#f0c37a" stroke-width="2.5"/><circle cx="32" cy="28" r="5" fill="#fff6dc"/></svg><div class="center" id="tpcen"><div><p class="lead">Chọn bộ từ rồi bắt đầu nha!</p><div style="display:flex;gap:8px;justify-content:center;margin:8px 0 12px"><button class="btn sm main" id="tpLangEn" type="button">🇬🇧 Tiếng Anh</button><button class="btn sm" id="tpLangVi" type="button">🇻🇳 Tiếng Việt</button></div><button class="btn main" id="tpGo">Bắt đầu</button></div></div></div><input class="tp-inp" id="tpInp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="latin" placeholder="Chạm vào đây để gõ (hoặc gõ trực tiếp trên bàn phím)">`);
   let words = [], locked = null, score = 0, lives = 3, running = false, raf = 0, lastT = 0, spawnAcc = 0;
-  let pools = WAVES.map(w => [...w].sort(() => Math.random() - .5));
+  let pools = getWaves().map(w => [...w].sort(() => Math.random() - .5));
+  const setLang = l => {
+    lang = l;
+    pools = getWaves().map(w => [...w].sort(() => Math.random() - .5));
+    if ($('tpLangEn')) $('tpLangEn').classList.toggle('main', l === 'en');
+    if ($('tpLangVi')) $('tpLangVi').classList.toggle('main', l === 'vi');
+  };
+  if ($('tpLangEn')) $('tpLangEn').onclick = () => setLang('en');
+  if ($('tpLangVi')) $('tpLangVi').onclick = () => setLang('vi');
   const stop = () => { running = false; cancelAnimationFrame(raf); removeEventListener('keydown', onKey); };
   onClose = stop;
-  function pickWord(w) { if (!pools[w].length) pools[w] = [...WAVES[w]].sort(() => Math.random() - .5); return pools[w].pop(); }
+  function pickWord(w) { const ws = getWaves(); if (!pools[w].length) pools[w] = [...ws[w]].sort(() => Math.random() - .5); return pools[w].pop(); }
   function spawnWord() {
     const ar = $('tpArena'); if (!ar) return;
     const text = pickWord(score < 8 ? 0 : score < 16 ? 1 : 2);
     const el = document.createElement('div'); el.className = 'tp-word'; el.textContent = text;
     const x = 18 + Math.random() * 64; el.style.left = x + '%'; el.style.top = '-24px'; ar.appendChild(el);
-    words.push({ text, key: normT(text), typed: 0, x, y: -24, el });
+    const obj = { text, key: normT(text), typed: 0, x, y: -24, el };
+    el.style.cursor = 'pointer';
+    el.onclick = () => { if (!running || !words.includes(obj)) return; if (locked && locked !== obj) { locked.typed = 0; drawWord(locked); } locked = obj; drawWord(locked); syncTypingUI(); if ($('tpInp')) $('tpInp').focus(); };
+    words.push(obj);
   }
   function drawWord(w) {
     if (w === locked) { w.el.classList.add('lock'); w.el.innerHTML = `<span class="done">${w.text.slice(0, w.typed)}</span><span class="rest">${w.text.slice(w.typed)}</span>`; }
@@ -1811,12 +1839,11 @@ function typeShoot(id) {
     l.style.width = Math.hypot(tx - sx, ty - sy) + 'px'; l.style.transform = `rotate(${Math.atan2(ty - sy, tx - sx) * 180 / Math.PI}deg)`;
     ar.appendChild(l); setTimeout(() => l.remove(), 90);
   }
-  let syncedVal = '', errTimer = 0;
+  let errTimer = 0;
   function syncTypingUI(badChar = '') {
     const inp = $('tpInp'), live = $('tpLive');
-    syncedVal = locked ? locked.text.slice(0, locked.typed) : '';
     if (inp) {
-      if (inp.value !== syncedVal) inp.value = syncedVal;
+      inp.value = '';
       inp.classList.toggle('err', !!badChar);
     }
     if (live) {
@@ -1842,6 +1869,16 @@ function typeShoot(id) {
       const cands = words.filter(w => w.key[0] === ch).sort((a, b) => b.y - a.y);
       if (!cands.length) { SFX.bad(); syncTypingUI(raw); return; }
       locked = cands[0];
+    } else if (locked.key[locked.typed] !== ch) {
+      // Smart retarget: if another word matches (already-typed prefix + new char), switch seamlessly!
+      const nextPref = locked.key.slice(0, locked.typed) + ch;
+      const alt = words.filter(w => w !== locked && w.key.startsWith(nextPref)).sort((a, b) => b.y - a.y);
+      if (alt.length) {
+        const prev = locked;
+        prev.typed = 0; drawWord(prev);
+        locked = alt[0];
+        locked.typed = nextPref.length - 1;
+      }
     }
     if (locked.key[locked.typed] === ch) {
       locked.typed++; SFX.tap(); shootLaser(locked);
@@ -1857,15 +1894,32 @@ function typeShoot(id) {
       } else { drawWord(locked); syncTypingUI(); }
     } else { SFX.bad(); syncTypingUI(raw); }
   }
-  function onKey(e) { if (!running || $('sheet').hidden || e.ctrlKey || e.metaKey || e.altKey || document.activeElement === $('tpInp')) return; if (e.key.length === 1) { e.preventDefault(); handleChar(e.key); } }
+  let skipNextInput = false;
+  function onKey(e) {
+    if (!running || $('sheet').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' || (e.key === 'Backspace' && locked)) {
+      e.preventDefault();
+      if (locked) { locked.typed = 0; drawWord(locked); locked = null; syncTypingUI(); }
+      return;
+    }
+    if (document.activeElement === $('tpInp')) return;
+    if (e.key && e.key.length === 1) { e.preventDefault(); handleChar(e.key); }
+  }
+  $('tpInp').addEventListener('beforeinput', e => {
+    if (!running) return;
+    if (e.inputType === 'insertText' && e.data) {
+      e.preventDefault();
+      skipNextInput = true;
+      for (const c of e.data) handleChar(c);
+      $('tpInp').value = '';
+      setTimeout(() => { skipNextInput = false; }, 0);
+    }
+  });
   $('tpInp').addEventListener('input', e => {
     const v = e.target.value;
-    if (!running) { e.target.value = ''; return; }
-    let added = '';
-    if (v.startsWith(syncedVal)) added = v.slice(syncedVal.length);
-    else if (v.length > syncedVal.length) added = v.slice(-1);
-    if (added) { for (const c of added) handleChar(c); }
-    else syncTypingUI();
+    e.target.value = '';
+    if (!running || skipNextInput || !v) return;
+    for (const c of v) handleChar(c);
   });
   function tick(now) {
     if (!running) return;
